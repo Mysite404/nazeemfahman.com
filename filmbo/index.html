@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Nazeem Fahman Box Office</title>
+<style>
+.bo{--ink:#f7f3e8;--sub:#a39d8c;--gold:#e6c36a;--line:rgba(255,255,255,.09);color-scheme:dark;
+  position:relative;isolation:isolate;min-height:100vh;box-sizing:border-box;color:var(--ink);
+  padding:calc(14px + env(safe-area-inset-top)) 18px calc(32px + env(safe-area-inset-bottom));
+  background:radial-gradient(520px 420px at 100% 0,rgba(212,165,62,.34),transparent 70%),
+    radial-gradient(480px 520px at 0 45%,rgba(180,132,40,.22),transparent 70%),
+    radial-gradient(520px 480px at 90% 90%,rgba(212,165,62,.18),transparent 70%),#000;
+  font:16px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+.bo *{box-sizing:border-box}
+.bo main{max-width:520px;margin:0 auto}
+.bo h1{font-size:36px;font-weight:700;letter-spacing:-.03em;margin:0 4px 24px;color:var(--gold)}
+.bo h2,.bo summary{font-size:19px;font-weight:600;letter-spacing:-.01em;margin:32px 6px 10px}
+.bo .card{background:linear-gradient(145deg,rgba(255,255,255,.11),rgba(255,255,255,.035) 55%,rgba(230,195,106,.07));
+  -webkit-backdrop-filter:blur(30px) saturate(180%);backdrop-filter:blur(30px) saturate(180%);
+  border:1px solid var(--line);border-radius:28px;padding:4px 20px;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 18px 40px rgba(0,0,0,.45)}
+.bo .row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:15px 0;border-bottom:1px solid var(--line)}
+.bo .row:last-child,.bo .week:last-child{border:0}
+.bo .row>span:first-child{white-space:nowrap}
+.bo input{border:0;background:transparent;color:var(--gold);font:inherit;font-weight:600;text-align:right;min-width:0;width:100%}
+.bo input::placeholder{color:#777263;font-weight:400}
+.bo input:focus-visible,.bo summary:focus-visible{outline:2px solid var(--gold);outline-offset:2px;border-radius:8px}
+.bo output{font-weight:600;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.bo .hero{font-size:30px;color:var(--gold)}
+.bo .week{padding:18px 0;border-bottom:1px solid var(--line)}
+.bo .top,.bo .split{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.bo .week input{width:52px;background:rgba(255,255,255,.08);border-radius:99px;padding:4px 10px;text-align:center}
+.bo .week .wk{width:100%;text-align:left;margin:12px 0 10px;padding:11px 16px}
+.bo .bar{display:flex;gap:3px;height:6px;margin:10px 0}
+.bo .bar i{background:linear-gradient(90deg,#a87f2c,#f3d98e);border-radius:9px}
+.bo .bar b{flex:1;background:rgba(255,255,255,.22);border-radius:9px}
+.bo .split output{font-size:19px}
+.bo .p{color:var(--gold)} .bo .c{color:var(--ink)}
+.bo small{color:var(--sub);display:inline-block}
+.bo main>small{margin:0 6px 12px}
+.bo details{margin-top:32px}
+.bo summary{cursor:pointer;margin-top:0}
+.bo summary::marker{color:var(--gold)}
+.bo footer{margin-top:44px;text-align:center;font-size:13px;color:var(--sub)}
+.bo footer a{color:var(--gold);font-weight:600;text-decoration:none}
+.bo footer a:hover,.bo footer a:focus-visible{text-decoration:underline}
+.bo nav{position:sticky;top:calc(10px + env(safe-area-inset-top));z-index:10;max-width:520px;margin:0 auto 32px;
+  display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;padding:12px 20px;border-radius:99px;
+  background:rgba(30,27,20,.55);border:1px solid var(--line);box-shadow:inset 0 1px 0 rgba(255,255,255,.2);
+  -webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%)}
+.bo nav a{color:var(--ink);text-decoration:none;font-size:14px}
+.bo nav a:hover,.bo nav a:focus-visible{color:var(--gold)}
+.bo nav .brand{font-weight:700;font-size:16px}
+.bo nav div{display:flex;gap:16px}
+.bo footer{text-align:center;margin-top:48px;color:var(--sub);font-size:13px}
+.bo footer a{color:var(--gold);text-decoration:none}
+</style>
+</head>
+<body style="margin:0;background:#000">
+
+<div class="bo">
+<nav>
+  <a class="brand" href="https://nazeemfahman.com/#top">Nazeem Fahman</a>
+  <div>
+    <a href="https://nazeemfahman.com/#work">Work</a>
+    <a href="https://nazeemfahman.com/#about">About</a>
+    <a href="https://nazeemfahman.com/#contact">Contact</a>
+  </div>
+</nav>
+<main>
+  <h1>Box Office</h1>
+
+  <div class="card">
+    <label class="row"><span>GBO (RM)</span><input id="gbo" inputmode="decimal" placeholder="2,000,000"></label>
+    <label class="row"><span>Cukai hiburan (%)</span><input id="tax" inputmode="decimal" value="20"></label>
+  </div>
+
+  <h2>Ringkasan</h2>
+  <div class="card" aria-live="polite">
+    <div class="row"><span>Tax</span><output id="oTax"></output></div>
+    <div class="row"><span>GAT</span><output id="oGat" class="hero"></output></div>
+  </div>
+
+  <h2>Anggaran sebulan</h2>
+  <div class="card">
+    <div class="row"><span>Producer (%)</span><input id="avg" inputmode="decimal" value="47"></div>
+    <div class="week" id="month"></div>
+  </div>
+
+  <h2>Setiap minggu</h2>
+  <small>Isi GBO minggu itu untuk kiraan sebenar. Kalau kosong, kiraan guna jumlah GBO di atas sebagai contoh.</small>
+  <div class="card" id="weeks"></div>
+
+  <h2>Jumlah ikut minggu yang diisi</h2>
+  <div class="card"><div class="week" id="total"></div></div>
+
+  <details>
+    <summary>Bajet dan keuntungan</summary>
+    <div class="card">
+      <label class="row"><span>Bajet filem (RM)</span><input id="budget" inputmode="decimal" placeholder="500,000"></label>
+      <div class="week" id="profit" aria-live="polite"></div>
+    </div>
+  </details>
+
+  <footer>Developed by <a href="https://nazeemfahman.com" target="_blank" rel="noopener">NazeemFahman</a></footer>
+</main>
+</div>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const num = v => Math.max(0, parseFloat(String(v).replace(/[^0-9.]/g, '')) || 0);
+  const pct = v => Math.min(100, num(v));
+  const rm = n => 'RM ' + n.toLocaleString('en-MY', {maximumFractionDigits: 2});
+
+  const split = (gat, p) =>
+    `<div class="bar"><i style="width:${p}%"></i><b></b></div>
+     <div class="split">
+       <span class="p">Producer ${+p.toFixed(2)}%<br><output>${rm(gat * p / 100)}</output></span>
+       <span class="c" style="text-align:right">Cinema ${+(100 - p).toFixed(2)}%<br><output>${rm(gat * (100 - p) / 100)}</output></span>
+     </div>`;
+
+  // Peratus producer minggu 1–4 (boleh ubah di page)
+  const weeks = [50, 45, 40, 35].map((p, i) => {
+    const el = document.createElement('div');
+    el.className = 'week';
+    el.innerHTML = `<div class="top"><strong>Minggu ${i + 1}</strong>
+      <label>Producer <input class="rate" inputmode="decimal" value="${p}">%</label></div>
+      <input class="wk" inputmode="decimal" placeholder="GBO minggu ${i + 1} (pilihan)" aria-label="GBO minggu ${i + 1}">
+      <div class="res"></div>`;
+    $('weeks').appendChild(el);
+    return el;
+  });
+
+  function calc() {
+    const rate = pct($('tax').value) / 100;
+    const gbo = num($('gbo').value);
+    const gat = gbo * (1 - rate);
+    $('oTax').textContent = rm(gbo * rate);
+    $('oGat').textContent = rm(gat);
+    $('month').innerHTML = split(gat, pct($('avg').value));
+
+    let tg = 0, tp = 0;
+    weeks.forEach(el => {
+      const p = pct(el.querySelector('.rate').value);
+      const own = el.querySelector('.wk').value.trim();
+      const g = (own ? num(own) : gbo) * (1 - rate);
+      el.querySelector('.res').innerHTML = `<small>GAT ${rm(g)}${own ? '' : ' (contoh)'}</small>` + split(g, p);
+      if (own) { tg += g; tp += g * p / 100; }
+    });
+    $('total').innerHTML = tg
+      ? `<small>GAT ${rm(tg)}</small>` + split(tg, tp / tg * 100)
+      : '<small>Isi GBO sekurang-kurangnya satu minggu.</small>';
+
+    const budget = num($('budget').value);
+    const avgP = pct($('avg').value) / 100;
+    const line = (label, share) => {
+      const u = share - budget;
+      return `<div class="row"><span>${label}<br><small>ROI ${(u / budget * 100).toFixed(1)}%</small></span>
+        <output style="color:${u < 0 ? '#ff3b30' : '#34c759'}">${u < 0 ? 'Rugi' : 'Untung'} ${rm(Math.abs(u))}</output></div>`;
+    };
+    const net = (1 - rate) * avgP;
+    $('profit').innerHTML = !budget ? '<small>Isi bajet untuk lihat anggaran.</small>'
+      : (gbo ? line('Anggaran sebulan', gat * avgP) : '')
+      + (tg ? line('Ikut minggu yang diisi', tp) : '')
+      + (net ? `<div class="row"><span>GBO untuk balik modal</span><output>${rm(budget / net)}</output></div>` : '');
+  }
+
+  document.querySelector('.bo').addEventListener('input', calc);
+  calc();
+})();
+</script>
+</body>
+</html>
