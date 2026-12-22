@@ -39,48 +39,7 @@
             display: block;
         }
 
-        /* ---- optional tiny overlay with ad-block toggle (cosmetic, doesn’t affect iframe) ---- */
-        .adblock-badge {
-            position: absolute;
-            bottom: 16px;
-            right: 16px;
-            z-index: 10000;
-            background: rgba(30, 30, 35, 0.85);
-            backdrop-filter: blur(4px);
-            color: #eaeef2;
-            font-size: 13px;
-            font-weight: 500;
-            padding: 8px 14px;
-            border-radius: 40px;
-            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4);
-            border: 1px solid rgba(255, 255, 255, 0.15);
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            pointer-events: none;   /* lets clicks pass through to iframe */
-            user-select: none;
-        }
-
-        .adblock-badge .dot {
-            width: 10px;
-            height: 10px;
-            background-color: #4caf50;
-            border-radius: 50%;
-            box-shadow: 0 0 6px #4caf50;
-        }
-
-        .adblock-badge .label {
-            letter-spacing: 0.3px;
-            opacity: 0.9;
-        }
-
-        /* subtle hint that it's a placeholder – no interaction */
-        .adblock-badge small {
-            font-size: 11px;
-            opacity: 0.7;
-            font-weight: 400;
-            margin-left: 4px;
-        }
+    
     </style>
 </head>
 <body>
@@ -99,38 +58,10 @@
             referrerpolicy="no-referrer-when-downgrade"
         ></iframe>
 
-        <!-- 
-            AD‑BLOCK PLACEHOLDER – purely visual indicator.
-            The actual ad‑blocking logic would be implemented via browser extension,
-            service worker, or proxy — not directly inside the iframe due to same‑origin policy.
-            This badge is just a placeholder to show where the UI could live.
-        -->
-        <div class="adblock-badge">
-            <span class="dot"></span>
-            <span class="label">Ad‑block active</span>
-            <small>(placeholder)</small>
-        </div>
+        
+        
     </div>
 
-    <!-- 
-        ============================================================
-        AD‑BLOCK PLACEHOLDER – SCRIPT SECTION
-        ============================================================
-        Due to browser security (same‑origin policy), you cannot 
-        manipulate the content inside a cross‑origin iframe.
-        This means you cannot remove ads from the loaded page with 
-        JavaScript from this parent document.
-        
-        To actually block ads you would need:
-          1. A browser extension (content script) 
-          2. A service worker with a proxy (e.g., Cloudflare Workers)
-          3. A local proxy server that strips ads before serving
-          4. Or use a same‑origin page that you control.
-        
-        Below is a placeholder function / comment block for you 
-        to integrate your own ad‑block mechanism if needed.
-        ============================================================
-    -->
     
 </body>
 </html>
