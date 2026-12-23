@@ -59,6 +59,9 @@ path{fill:none;stroke-linecap:round}
 dialog{margin:auto;padding:20px;max-width:320px;color:var(--ink)}
 dialog div{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
 #empty{position:fixed;inset:0;display:grid;place-content:center;text-align:center;color:var(--mute);pointer-events:none;padding:30px;line-height:1.8}
+#toast{position:fixed;z-index:9;top:80px;left:50%;transform:translate(-50%,-8px);padding:10px 18px;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;white-space:nowrap}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+@media(prefers-reduced-motion:reduce){#toast{transition:none}}
 </style>
 </head>
 <body>
@@ -72,6 +75,7 @@ dialog div{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
 </header>
 <nav id="zoom" class="bar glass"><button id="out" aria-label="Zoom out">−</button><button id="pct" title="Reset to 100%">100%</button><button id="in" aria-label="Zoom in">+</button><button id="fit">Fit to screen</button><span class="credit">© 2026 PRAESTO FILMS. Developed by <a href="https://nazeemfahman.com" target="_blank" rel="noopener">Nazeem Fahman</a></span></nav>
 <aside id="panel" class="glass" hidden></aside>
+<div id="toast" class="glass" role="status"></div>
 <dialog id="dlg" class="glass"><form method="dialog"><p id="msg"></p><div><button value="no">Cancel</button><button class="primary" value="yes" id="yes"></button></div></form></dialog>
 <script>
 'use strict';
@@ -206,8 +210,8 @@ function remove(){
 
 /* Creating cards */
 const toWorld=(x,y)=>[(x-S.view.x)/S.view.z,(y-S.view.y)/S.view.z];
-function add(props,x=innerWidth/2,y=innerHeight/2){
-  const[wx,wy]=toWorld(x,y),off=(S.nodes.length%6)*24;
+function add(props,x=innerWidth/2,y=innerHeight/2,cascade=true){
+  const[wx,wy]=toWorld(x,y),off=cascade?(S.nodes.length%6)*24:0;
   const n={id:uid(),type:'note',w:270,h:220,title:'',text:'',img:'',bg:'#ffffff',color:'#1d1d1f',size:14,mono:false,...props};
   n.x=snap(wx-n.w/2+off);n.y=snap(wy-n.h/2+off);
   S.nodes.push(n);sel=n.id;render();save();
@@ -221,6 +225,42 @@ function addImages(files,x,y){
     r.readAsDataURL(f);
   });
 }
+
+/* Clipboard paste */
+let toastTimer;
+function toast(t){const e=$('toast');e.textContent=t;e.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>e.classList.remove('show'),1800)}
+function compress(file){
+  return new Promise((ok,no)=>{
+    const url=URL.createObjectURL(file),im=new Image();
+    im.onload=()=>{
+      URL.revokeObjectURL(url);
+      const k=Math.min(1,1200/im.naturalWidth),c=document.createElement('canvas');
+      c.width=Math.max(1,Math.round(im.naturalWidth*k));c.height=Math.max(1,Math.round(im.naturalHeight*k));
+      const g=c.getContext('2d');g.drawImage(im,0,0,c.width,c.height);
+      let data=c.toDataURL('image/webp',.8);
+      if(!data.startsWith('data:image/webp')){ /* no WebP support: use JPEG on white */
+        g.globalCompositeOperation='destination-over';g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);
+        data=c.toDataURL('image/jpeg',.8);
+      }
+      ok({data,w:c.width,h:c.height});
+    };
+    im.onerror=()=>{URL.revokeObjectURL(url);no(Error('decode'))};
+    im.src=url;
+  });
+}
+addEventListener('paste',async e=>{
+  if($('dlg').open||e.target.closest?.('input,textarea,[contenteditable]:not([contenteditable="false"])'))return;
+  const files=[...e.clipboardData?.items||[]].filter(i=>i.type.startsWith('image/')).map(i=>i.getAsFile()).filter(Boolean);
+  if(!files.length)return;
+  e.preventDefault();
+  for(const [i,f] of files.entries()){
+    try{
+      const{data,w,h}=await compress(f);
+      add({type:'image',img:data,title:'Pasted image',w:320,h:Math.min(480,Math.round(304*h/w)+56)},innerWidth/2+i*40,innerHeight/2+i*40,false);
+      toast('Image pasted');
+    }catch(err){toast('Could not read that image')}
+  }
+});
 
 /* Pointer: drag, resize, link, pan */
 view.addEventListener('pointerdown',e=>{
