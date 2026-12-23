@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<!--
+  PRAESTO FILMS Pre-Production Whiteboard
+  Copyright (c) 2026 PRAESTO FILMS. All rights reserved.
+  Developed by Nazeem Fahman (https://nazeemfahman.com)
+-->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PRAESTO FILMS | Pre-Production Whiteboard</title>
+<meta name="author" content="Nazeem Fahman">
+<meta name="copyright" content="© 2026 PRAESTO FILMS">
+<style>
+:root{--ink:#1D1D1F;--mute:#86868B;--accent:#0A66D8;--line:rgba(0,0,0,.08)}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:#F8F9FA;color:var(--ink);font:13px -apple-system,BlinkMacSystemFont,"SF Pro Display","Inter",sans-serif}
+[hidden]{display:none!important}
+#view{position:fixed;inset:0;touch-action:none;cursor:grab}
+#view.panning{cursor:grabbing}
+#view.space *{cursor:grab!important}
+#world{position:absolute;left:0;top:0;transform-origin:0 0}
+#links{position:absolute;overflow:visible;width:1px;height:1px}
+.glass{background:rgba(255,255,255,.72);-webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%);border:1px solid var(--line);box-shadow:0 1px 2px rgba(0,0,0,.05),0 12px 32px rgba(0,0,0,.08);border-radius:18px}
+.bar{position:fixed;z-index:5;display:flex;gap:4px;padding:6px;align-items:center;flex-wrap:wrap}
+#top{top:12px;left:12px;right:12px}
+#top strong{padding:0 10px;margin-right:auto;font-size:15px}
+#zoom{bottom:14px;left:14px}
+#top small{color:var(--mute);font-weight:400;font-size:13px;margin-left:8px}
+.credit{color:var(--mute);padding:0 10px;font-size:12px}.credit a{color:var(--accent);text-decoration:none}.credit a:hover{text-decoration:underline}
+#zoom{max-width:calc(100% - 28px)}
+#status{color:var(--mute);padding:0 8px}
+button,select{font:inherit;color:inherit;border:0;background:transparent;border-radius:11px;padding:7px 11px;cursor:pointer}
+button:hover,select,button.on{background:rgba(0,0,0,.06)}
+button.primary{background:var(--accent);color:#fff}
+:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.card{position:absolute;display:flex;flex-direction:column;background:#fff;border:1px solid var(--line);border-radius:18px;box-shadow:0 1px 3px rgba(0,0,0,.06),0 10px 28px rgba(0,0,0,.08)}
+.card.sel{outline:2px solid var(--accent)}
+.head{padding:10px 12px 8px;cursor:move;border-bottom:1px solid var(--line);border-radius:17px 17px 0 0;background:rgba(255,255,255,.5);-webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%)}
+.head input{width:100%;border:0;background:transparent;font:600 13px inherit;font-family:inherit;color:inherit}
+.card textarea{flex:1;min-height:0;border:0;resize:none;background:transparent;color:inherit;font:inherit;line-height:1.5;padding:10px 14px}
+.card.mono textarea{font-family:"Courier Prime","Courier New",monospace}
+.card img{flex:1;min-height:0;width:100%;object-fit:contain;padding:8px;cursor:move;-webkit-user-drag:none}
+.port{position:absolute;width:13px;height:13px;border-radius:50%;background:#fff;border:2px solid var(--accent);opacity:0;cursor:crosshair;z-index:2}
+.card:hover .port,.card.sel .port,.linking .port{opacity:1}
+@media(hover:none){.port{opacity:1}}
+.port[data-p=t]{left:50%;top:-7px;margin-left:-6px}.port[data-p=b]{left:50%;bottom:-7px;margin-left:-6px}
+.port[data-p=l]{top:50%;left:-7px;margin-top:-6px}.port[data-p=r]{top:50%;right:-7px;margin-top:-6px}
+.size{position:absolute;right:3px;bottom:3px;width:16px;height:16px;cursor:nwse-resize;border-right:2px solid var(--mute);border-bottom:2px solid var(--mute);border-radius:0 0 12px 0}
+path{fill:none;stroke-linecap:round}
+.hit{stroke:transparent;stroke-width:18;cursor:pointer}
+.animated{stroke-dasharray:10 8;animation:flow .7s linear infinite}
+@keyframes flow{to{stroke-dashoffset:-18}}
+@media(prefers-reduced-motion:reduce){.animated{animation:none}}
+#panel{position:fixed;z-index:6;right:14px;bottom:14px;width:250px;max-height:70vh;overflow:auto;padding:14px;display:grid;gap:10px}
+#panel label{display:flex;justify-content:space-between;align-items:center;gap:8px}
+#panel .row{display:flex;gap:6px;flex-wrap:wrap}
+.swatch{width:28px;height:28px;border-radius:50%;border:1px solid var(--line)}
+dialog{margin:auto;padding:20px;max-width:320px;color:var(--ink)}
+dialog div{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
+#empty{position:fixed;inset:0;display:grid;place-content:center;text-align:center;color:var(--mute);pointer-events:none;padding:30px;line-height:1.8}
+</style>
+</head>
+<body>
+<main id="view"><div id="world"><svg id="links"></svg><div id="cards"></div></div></main>
+<div id="empty"><div><b>Your board is empty.</b><br>Add a note, or drop reference images anywhere.<br>Drag from a blue dot to another card to link them.</div></div>
+<header id="top" class="bar glass">
+<strong>PRAESTO FILMS <small>Pre-Production Whiteboard</small></strong><span id="status" role="status"></span>
+<button class="primary" id="addNote">Add note</button><button id="addImg">Add images</button><button id="canvasBtn">Canvas</button>
+<button id="exp">Export project</button><button id="imp">Import project</button><button id="clear">Clear board</button>
+<input type="file" id="imgFile" accept="image/*" multiple hidden><input type="file" id="jsonFile" accept=".json,application/json" hidden>
+</header>
+<nav id="zoom" class="bar glass"><button id="out" aria-label="Zoom out">−</button><button id="pct" title="Reset to 100%">100%</button><button id="in" aria-label="Zoom in">+</button><button id="fit">Fit to screen</button><span class="credit">© 2026 PRAESTO FILMS. Developed by <a href="https://nazeemfahman.com" target="_blank" rel="noopener">Nazeem Fahman</a></span></nav>
+<aside id="panel" class="glass" hidden></aside>
+<dialog id="dlg" class="glass"><form method="dialog"><p id="msg"></p><div><button value="no">Cancel</button><button class="primary" value="yes" id="yes"></button></div></form></dialog>
+<script>
+'use strict';
+const $=id=>document.getElementById(id), view=$('view'), world=$('world'), svg=$('links'), box=$('cards'), panel=$('panel');
+const fresh=()=>({nodes:[],links:[],view:{x:0,y:0,z:1},grid:'dots',snap:false});
+let S=fresh(), sel=null, drag=null, space=false, canSave=false, timer, db;
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const node=id=>S.nodes.find(n=>n.id===id);
+const snap=v=>S.snap?Math.round(v/32)*32:Math.round(v);
+const status=t=>$('status').textContent=t;
+
+/* Storage */
+const openDB=()=>new Promise((ok,no)=>{const r=indexedDB.open('preprod-board',1);r.onupgradeneeded=()=>r.result.createObjectStore('s');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
+function save(){clearTimeout(timer);if(canSave){status('Saving…');timer=setTimeout(write,350)}}
+function write(){
+  if(!canSave)return;
+  try{const t=db.transaction('s','readwrite');t.objectStore('s').put(S,'board');
+    t.oncomplete=()=>status('Saved');t.onerror=t.onabort=()=>status('Not saved. Export a backup.')}
+  catch(e){status('Not saved. Export a backup.')}
+}
+async function load(){
+  try{db=await openDB();
+    const data=await new Promise((ok,no)=>{const r=db.transaction('s').objectStore('s').get('board');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
+    if(data)S=clean(data);canSave=true}
+  catch(e){status('Auto-save unavailable. Export to keep your work.')}
+  render();
+}
+/* Validate saved or imported data */
+function clean(d){
+  if(!d||!Array.isArray(d.nodes)||!Array.isArray(d.links))throw Error('bad file');
+  const num=(v,f)=>Number.isFinite(v)?v:f, str=(v,f='')=>typeof v==='string'?v:f;
+  const nodes=d.nodes.map(n=>({id:str(n.id,uid()),type:n.type==='image'?'image':'note',x:num(n.x,0),y:num(n.y,0),w:num(n.w,260),h:num(n.h,220),title:str(n.title),text:str(n.text),img:str(n.img).startsWith('data:image/')?n.img:'',bg:str(n.bg,'#ffffff'),color:str(n.color,'#1d1d1f'),size:num(n.size,14),mono:!!n.mono}));
+  const ids=new Set(nodes.map(n=>n.id)), v=d.view||{};
+  return{nodes,links:d.links.filter(l=>ids.has(l.a)&&ids.has(l.b)).map(l=>({id:str(l.id,uid()),a:l.a,b:l.b,ap:'tlbr'.includes(l.ap)?l.ap:'r',bp:'tlbr'.includes(l.bp)?l.bp:'l',color:str(l.color,'#86868b'),width:num(l.width,2),style:str(l.style,'solid')})),
+    view:{x:num(v.x,0),y:num(v.y,0),z:Math.min(3,Math.max(.1,num(v.z,1)))},grid:['dots','lines','none'].includes(d.grid)?d.grid:'dots',snap:!!d.snap};
+}
+
+/* Drawing */
+function el(tag,props={},kids=[]){const e=Object.assign(document.createElement(tag),props);e.append(...kids);return e}
+function place(n,c){Object.assign(c.style,{left:n.x+'px',top:n.y+'px',width:n.w+'px',height:n.h+'px',background:n.bg,color:n.color,fontSize:n.size+'px'});c.classList.toggle('mono',n.mono)}
+function card(n){
+  const title=el('input',{value:n.title,placeholder:n.type==='image'?'Scene label':'Note title',oninput:e=>{n.title=e.target.value;save()}});
+  title.setAttribute('aria-label','Title');
+  const body=n.type==='image'?el('img',{src:n.img,alt:n.title||'Reference image',draggable:false})
+    :el('textarea',{value:n.text,placeholder:'Scene description, director’s note or script beat',oninput:e=>{n.text=e.target.value;save()}});
+  const c=el('article',{className:'card'+(sel===n.id?' sel':'')},[el('div',{className:'head'},[title]),body,...[...'tlbr'].map(p=>{const d=el('div',{className:'port'});d.dataset.p=p;return d}),el('div',{className:'size'})]);
+  c.dataset.id=n.id;place(n,c);return c;
+}
+const DIR={t:[0,-1],b:[0,1],l:[-1,0],r:[1,0]};
+const port=(n,p)=>[n.x+n.w*(DIR[p][0]+1)/2,n.y+n.h*(DIR[p][1]+1)/2];
+function curve(a,p,b,q){
+  const k=Math.max(40,Math.hypot(b[0]-a[0],b[1]-a[1])/2.5);
+  return`M${a} C${a[0]+DIR[p][0]*k},${a[1]+DIR[p][1]*k} ${b[0]+DIR[q][0]*k},${b[1]+DIR[q][1]*k} ${b}`;
+}
+function path(d,cls,color,width,dash){
+  const e=document.createElementNS('http://www.w3.org/2000/svg','path');
+  e.setAttribute('d',d);e.setAttribute('class',cls);
+  if(color){e.style.stroke=color;e.style.strokeWidth=width}
+  if(dash)e.style.strokeDasharray=dash;
+  svg.append(e);return e;
+}
+function drawLinks(){
+  svg.textContent='';
+  for(const l of S.links){
+    const d=curve(port(node(l.a),l.ap),l.ap,port(node(l.b),l.bp),l.bp);
+    if(sel===l.id)path(d,'','rgba(10,102,216,.25)',l.width+8);
+    path(d,l.style==='animated'?'animated':'',l.color,l.width,l.style==='dashed'?'10 8':'');
+    path(d,'hit').dataset.id=l.id;
+  }
+}
+function applyView(){
+  const{x,y,z}=S.view,g=32*z,dot=S.grid==='dots';
+  world.style.transform=`translate(${x}px,${y}px) scale(${z})`;
+  view.style.backgroundImage=S.grid==='none'?'none':dot?'radial-gradient(circle,#c5c7cc 1.2px,transparent 1.5px)':'linear-gradient(#e4e6e9 1px,transparent 1px),linear-gradient(90deg,#e4e6e9 1px,transparent 1px)';
+  view.style.backgroundSize=`${g}px ${g}px`;
+  view.style.backgroundPosition=dot?`${x-g/2}px ${y-g/2}px`:`${x}px ${y}px`;
+  $('pct').textContent=Math.round(z*100)+'%';
+}
+function render(){box.replaceChildren(...S.nodes.map(card));drawLinks();applyView();inspector();$('empty').hidden=S.nodes.length>0}
+
+/* Inspector */
+function select(id){
+  sel=id;
+  box.querySelectorAll('.card').forEach(c=>c.classList.toggle('sel',c.dataset.id===id));
+  drawLinks();inspector();
+}
+function field(label,type,value,set,extra={}){
+  const i=el('input',{type,...extra});
+  if(type==='checkbox')i.checked=value;else i.value=value;
+  i.oninput=()=>{set(type==='checkbox'?i.checked:type==='range'?+i.value:i.value);save()};
+  return el('label',{},[label,i]);
+}
+function choice(label,options,value,set){
+  const s=el('select',{},options.map(o=>el('option',{value:o,textContent:o})));
+  s.value=value;s.onchange=()=>{set(s.value);save()};
+  return el('label',{},[label,s]);
+}
+const button=(t,fn)=>el('button',{type:'button',textContent:t,onclick:fn});
+function inspector(){
+  const n=node(sel),l=S.links.find(k=>k.id===sel);
+  panel.hidden=!(n||l||sel==='canvas');
+  if(panel.hidden)return;
+  const items=[el('b',{textContent:n?'Card':l?'Connection':'Canvas'})];
+  if(n){
+    const paint=()=>place(n,box.querySelector(`[data-id="${CSS.escape(n.id)}"]`));
+    const set=k=>v=>{n[k]=v;paint()};
+    items.push(el('div',{className:'row'},['#ffffff','#fff4c2','#ffe0e6','#dcefff','#e0f5e4','#eee5ff'].map(c=>{
+      const b=button('',()=>{n.bg=c;paint();inspector();save()});b.className='swatch';b.style.background=c;b.ariaLabel='Tint '+c;return b})),
+      field('Custom tint','color',n.bg,set('bg')),field('Text color','color',n.color,set('color')),
+      field('Font size','range',n.size,set('size'),{min:10,max:32}));
+    if(n.type==='note'){
+      const insert=t=>{const a=box.querySelector(`[data-id="${CSS.escape(n.id)}"] textarea`);n.mono=true;paint();
+        a.setRangeText((a.value&&a.selectionStart?'\n\n':'')+t,a.selectionStart,a.selectionEnd,'end');n.text=a.value;a.focus();inspector();save()};
+      items.push(field('Screenplay font','checkbox',n.mono,set('mono')),el('div',{className:'row'},[
+        button('Slugline',()=>insert('INT. LOCATION - NIGHT')),button('Action',()=>insert('Describe what we see and hear.')),button('Dialogue',()=>insert('                    CHARACTER\n          Line of dialogue.'))]));
+    }
+  }else if(l){
+    const set=k=>v=>{l[k]=v;drawLinks()};
+    items.push(field('Line color','color',l.color,set('color')),field('Thickness','range',l.width,set('width'),{min:1,max:10}),choice('Style',['solid','dashed','animated'],l.style,set('style')));
+  }else{
+    items.push(choice('Grid',['dots','lines','none'],S.grid,v=>{S.grid=v;applyView()}),field('Snap to grid','checkbox',S.snap,v=>S.snap=v));
+  }
+  if(n||l)items.push(button(n?'Delete card':'Delete connection',remove));
+  items.push(button('Close',()=>select(null)));
+  panel.replaceChildren(...items);
+}
+function remove(){
+  S.nodes=S.nodes.filter(n=>n.id!==sel);
+  S.links=S.links.filter(l=>l.id!==sel&&l.a!==sel&&l.b!==sel);
+  sel=null;render();save();
+}
+
+/* Creating cards */
+const toWorld=(x,y)=>[(x-S.view.x)/S.view.z,(y-S.view.y)/S.view.z];
+function add(props,x=innerWidth/2,y=innerHeight/2){
+  const[wx,wy]=toWorld(x,y),off=(S.nodes.length%6)*24;
+  const n={id:uid(),type:'note',w:270,h:220,title:'',text:'',img:'',bg:'#ffffff',color:'#1d1d1f',size:14,mono:false,...props};
+  n.x=snap(wx-n.w/2+off);n.y=snap(wy-n.h/2+off);
+  S.nodes.push(n);sel=n.id;render();save();
+}
+function addImages(files,x,y){
+  [...files].filter(f=>f.type.startsWith('image/')).forEach((f,i)=>{
+    const r=new FileReader();
+    r.onload=()=>{const im=new Image();
+      im.onload=()=>add({type:'image',img:r.result,title:f.name.replace(/\.[^.]+$/,''),w:320,h:Math.min(480,Math.round(304*im.height/im.width)+56)},x&&x+i*40,y&&y+i*40);
+      im.onerror=()=>status('Could not read '+f.name);im.src=r.result};
+    r.readAsDataURL(f);
+  });
+}
+
+/* Pointer: drag, resize, link, pan */
+view.addEventListener('pointerdown',e=>{
+  if(drag||e.button>1)return;
+  const t=e.target,c=t.closest('.card'),n=c&&node(c.dataset.id),start={sx:e.clientX,sy:e.clientY,pid:e.pointerId};
+  if(space||e.button===1||(!c&&!t.dataset.id)){
+    e.preventDefault();document.activeElement.blur();
+    if(!space&&e.button===0&&sel)select(null);
+    drag={...start,type:'pan',x:S.view.x,y:S.view.y};view.classList.add('panning');return;
+  }
+  if(!c){select(t.dataset.id);return}
+  if(sel!==n.id)select(n.id);
+  if(t.matches('.port')){drag={...start,type:'link',n,p:t.dataset.p};view.classList.add('linking')}
+  else if(t.matches('.size'))drag={...start,type:'size',n,c,w:n.w,h:n.h};
+  else if(t.matches('.head,img'))drag={...start,type:'move',n,c,x:n.x,y:n.y};
+  if(drag){e.preventDefault();document.activeElement.blur()}
+});
+addEventListener('pointermove',e=>{
+  if(!drag||e.pointerId!==drag.pid)return;
+  const dx=e.clientX-drag.sx,dy=e.clientY-drag.sy,z=S.view.z,{n,c,type}=drag;
+  if(type==='pan'){S.view.x=drag.x+dx;S.view.y=drag.y+dy;applyView();return}
+  if(type==='link'){drawLinks();const end=toWorld(e.clientX,e.clientY);path(curve(port(n,drag.p),drag.p,end,{t:'b',b:'t',l:'r',r:'l'}[drag.p]),'','#0A66D8',2,'6 6');return}
+  if(type==='move'){n.x=snap(drag.x+dx/z);n.y=snap(drag.y+dy/z)}
+  else{n.w=Math.max(180,snap(drag.w+dx/z));n.h=Math.max(130,snap(drag.h+dy/z))}
+  place(n,c);drawLinks();
+});
+function end(e){
+  if(!drag||e.pointerId!==drag.pid)return;
+  if(drag.type==='link'){
+    const t=document.elementFromPoint(e.clientX,e.clientY),c=t&&t.closest('.card'),m=c&&node(c.dataset.id),a=drag.n;
+    if(m&&m!==a){
+      const w=toWorld(e.clientX,e.clientY),dist=p=>Math.hypot(port(m,p)[0]-w[0],port(m,p)[1]-w[1]);
+      const bp=t.dataset.p||[...'tlbr'].sort((p,q)=>dist(p)-dist(q))[0];
+      if(!S.links.some(l=>(l.a===a.id&&l.b===m.id)||(l.a===m.id&&l.b===a.id))){
+        const l={id:uid(),a:a.id,ap:drag.p,b:m.id,bp,color:'#86868b',width:2,style:'solid'};S.links.push(l);select(l.id)}
+    }
+    drawLinks();
+  }
+  drag=null;view.classList.remove('panning','linking');save();
+}
+addEventListener('pointerup',end);addEventListener('pointercancel',end);
+
+/* Zoom */
+function zoom(z,x=innerWidth/2,y=innerHeight/2){
+  z=Math.min(3,Math.max(.1,z));const[wx,wy]=toWorld(x,y);
+  S.view={x:x-wx*z,y:y-wy*z,z};applyView();save();
+}
+view.addEventListener('wheel',e=>{
+  if(e.target.matches('textarea')&&!e.ctrlKey&&e.target.scrollHeight>e.target.clientHeight)return;
+  e.preventDefault();zoom(S.view.z*Math.exp(-e.deltaY*(e.deltaMode?.05:.0015)),e.clientX,e.clientY);
+},{passive:false});
+$('in').onclick=()=>zoom(S.view.z*1.2);
+$('out').onclick=()=>zoom(S.view.z/1.2);
+$('pct').onclick=()=>zoom(1);
+$('fit').onclick=()=>{
+  if(!S.nodes.length){S.view={x:0,y:0,z:1}}else{
+    const x=Math.min(...S.nodes.map(n=>n.x)),y=Math.min(...S.nodes.map(n=>n.y)),w=Math.max(...S.nodes.map(n=>n.x+n.w))-x,h=Math.max(...S.nodes.map(n=>n.y+n.h))-y;
+    const z=Math.max(.1,Math.min(1.5,(innerWidth-80)/w,(innerHeight-200)/h));
+    S.view={z,x:(innerWidth-w*z)/2-x*z,y:(innerHeight-h*z)/2-y*z};
+  }
+  applyView();save();
+};
+
+/* Keyboard, drop, toolbar */
+const typing=()=>document.activeElement.matches('input,textarea,select,button');
+addEventListener('keydown',e=>{
+  if($('dlg').open)return;
+  if(e.code==='Space'&&!typing()){e.preventDefault();space=true;view.classList.add('space')}
+  if((e.key==='Delete'||e.key==='Backspace')&&!typing()&&sel&&sel!=='canvas')remove();
+  if(e.key==='Escape')select(null);
+});
+const release=()=>{space=false;view.classList.remove('space')};
+addEventListener('keyup',e=>{if(e.code==='Space')release()});addEventListener('blur',release);
+addEventListener('dragover',e=>e.preventDefault());
+addEventListener('drop',e=>{e.preventDefault();addImages(e.dataTransfer.files,e.clientX,e.clientY)});
+$('addNote').onclick=()=>add({});
+$('addImg').onclick=()=>$('imgFile').click();
+$('imgFile').onchange=e=>{addImages(e.target.files);e.target.value=''};
+$('canvasBtn').onclick=()=>select('canvas');
+$('exp').onclick=()=>{
+  const url=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'}));
+  el('a',{href:url,download:`praesto-films-project-${new Date().toISOString().slice(0,10)}.json`}).click();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+};
+function ask(msg,label,then){
+  const d=$('dlg');$('msg').textContent=msg;$('yes').textContent=label;d.returnValue='';
+  d.onclose=()=>{if(d.returnValue==='yes')then()};d.showModal();
+}
+$('imp').onclick=()=>$('jsonFile').click();
+$('jsonFile').onchange=async e=>{
+  const f=e.target.files[0];e.target.value='';if(!f)return;
+  try{const data=clean(JSON.parse(await f.text()));
+    ask('Replace the current board with this project? Export first if you want to keep it.','Replace board',()=>{S=data;sel=null;render();save()})}
+  catch(err){status('That file is not a whiteboard project.')}
+};
+$('clear').onclick=()=>ask('Clear every card and connection? This cannot be undone.','Clear board',()=>{S=fresh();sel=null;render();save()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)write()});
+load();
+</script>
+</body>
+</html>
