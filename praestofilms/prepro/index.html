@@ -62,6 +62,9 @@ dialog div{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
 #toast{position:fixed;z-index:9;top:80px;left:50%;transform:translate(-50%,-8px);padding:10px 18px;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;white-space:nowrap}
 #toast.show{opacity:1;transform:translate(-50%,0)}
 @media(prefers-reduced-motion:reduce){#toast{transition:none}}
+#online{padding:5px 11px;border-radius:99px;background:#e0f5e4;color:#14672c;font-weight:600}
+#live input{font:600 18px monospace;letter-spacing:3px;text-transform:uppercase;width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:11px;margin:12px 0 8px}
+#live section{display:grid;gap:8px;min-width:240px}
 </style>
 </head>
 <body>
@@ -69,19 +72,25 @@ dialog div{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
 <div id="empty"><div><b>Your board is empty.</b><br>Add a note, or drop reference images anywhere.<br>Drag from a blue dot to another card to link them.</div></div>
 <header id="top" class="bar glass">
 <strong>PRAESTO FILMS <small>Pre-Production Whiteboard</small></strong><span id="status" role="status"></span>
+<span id="online" role="status" hidden></span><button id="liveBtn">Live Collab</button>
 <button class="primary" id="addNote">Add note</button><button id="addImg">Add images</button><button id="canvasBtn">Canvas</button>
 <button id="exp">Export project</button><button id="imp">Import project</button><button id="clear">Clear board</button>
 <input type="file" id="imgFile" accept="image/*" multiple hidden><input type="file" id="jsonFile" accept=".json,application/json" hidden>
 </header>
 <nav id="zoom" class="bar glass"><button id="out" aria-label="Zoom out">−</button><button id="pct" title="Reset to 100%">100%</button><button id="in" aria-label="Zoom in">+</button><button id="fit">Fit to screen</button><span class="credit">© 2026 PRAESTO FILMS. Developed by <a href="https://nazeemfahman.com" target="_blank" rel="noopener">Nazeem Fahman</a></span></nav>
 <aside id="panel" class="glass" hidden></aside>
+<dialog id="live" class="glass">
+<section id="off"><b>Live Collab</b><button type="button" class="primary" id="create">Create Room</button><input id="code" maxlength="6" placeholder="CODE" aria-label="Room code" autocomplete="off"><button type="button" id="join">Join Room</button></section>
+<section id="on" hidden><b>Room <span id="roomName"></span></b><input id="link" readonly aria-label="Share link" style="font:12px monospace;letter-spacing:0;text-transform:none"><button type="button" class="primary" id="copy">Copy link</button><button type="button" id="leave">Leave room</button></section>
+<form method="dialog"><div><button>Close</button></div></form>
+</dialog>
 <div id="toast" class="glass" role="status"></div>
 <dialog id="dlg" class="glass"><form method="dialog"><p id="msg"></p><div><button value="no">Cancel</button><button class="primary" value="yes" id="yes"></button></div></form></dialog>
 <script>
 'use strict';
 const $=id=>document.getElementById(id), view=$('view'), world=$('world'), svg=$('links'), box=$('cards'), panel=$('panel');
 const fresh=()=>({nodes:[],links:[],view:{x:0,y:0,z:1},grid:'dots',snap:false});
-let S=fresh(), sel=null, drag=null, space=false, canSave=false, timer, db;
+let live=null, S=fresh(), sel=null, drag=null, space=false, canSave=false, timer, db;
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const node=id=>S.nodes.find(n=>n.id===id);
 const snap=v=>S.snap?Math.round(v/32)*32:Math.round(v);
@@ -89,9 +98,9 @@ const status=t=>$('status').textContent=t;
 
 /* Storage */
 const openDB=()=>new Promise((ok,no)=>{const r=indexedDB.open('preprod-board',1);r.onupgradeneeded=()=>r.result.createObjectStore('s');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
-function save(){clearTimeout(timer);if(canSave){status('Saving…');timer=setTimeout(write,350)}}
+function save(){if(live){live.push();return}clearTimeout(timer);if(canSave){status('Saving…');timer=setTimeout(write,350)}}
 function write(){
-  if(!canSave)return;
+  if(live||!canSave)return;
   try{const t=db.transaction('s','readwrite');t.objectStore('s').put(S,'board');
     t.oncomplete=()=>status('Saved');t.onerror=t.onabort=()=>status('Not saved. Export a backup.')}
   catch(e){status('Not saved. Export a backup.')}
@@ -140,6 +149,7 @@ function path(d,cls,color,width,dash){
 function drawLinks(){
   svg.textContent='';
   for(const l of S.links){
+    if(!node(l.a)||!node(l.b))continue;
     const d=curve(port(node(l.a),l.ap),l.ap,port(node(l.b),l.bp),l.bp);
     if(sel===l.id)path(d,'','rgba(10,102,216,.25)',l.width+8);
     path(d,l.style==='animated'?'animated':'',l.color,l.width,l.style==='dashed'?'10 8':'');
@@ -218,11 +228,8 @@ function add(props,x=innerWidth/2,y=innerHeight/2,cascade=true){
 }
 function addImages(files,x,y){
   [...files].filter(f=>f.type.startsWith('image/')).forEach((f,i)=>{
-    const r=new FileReader();
-    r.onload=()=>{const im=new Image();
-      im.onload=()=>add({type:'image',img:r.result,title:f.name.replace(/\.[^.]+$/,''),w:320,h:Math.min(480,Math.round(304*im.height/im.width)+56)},x&&x+i*40,y&&y+i*40);
-      im.onerror=()=>status('Could not read '+f.name);im.src=r.result};
-    r.readAsDataURL(f);
+    compress(f).then(({data,w,h})=>add({type:'image',img:data,title:f.name.replace(/\.[^.]+$/,''),w:320,h:Math.min(480,Math.round(304*h/w)+56)},x&&x+i*40,y&&y+i*40))
+      .catch(()=>status('Could not read '+f.name));
   });
 }
 
@@ -249,7 +256,7 @@ function compress(file){
   });
 }
 addEventListener('paste',async e=>{
-  if($('dlg').open||e.target.closest?.('input,textarea,[contenteditable]:not([contenteditable="false"])'))return;
+  if($('dlg').open||$('live').open||e.target.closest?.('input,textarea,[contenteditable]:not([contenteditable="false"])'))return;
   const files=[...e.clipboardData?.items||[]].filter(i=>i.type.startsWith('image/')).map(i=>i.getAsFile()).filter(Boolean);
   if(!files.length)return;
   e.preventDefault();
@@ -285,7 +292,7 @@ addEventListener('pointermove',e=>{
   if(type==='link'){drawLinks();const end=toWorld(e.clientX,e.clientY);path(curve(port(n,drag.p),drag.p,end,{t:'b',b:'t',l:'r',r:'l'}[drag.p]),'','#0A66D8',2,'6 6');return}
   if(type==='move'){n.x=snap(drag.x+dx/z);n.y=snap(drag.y+dy/z)}
   else{n.w=Math.max(180,snap(drag.w+dx/z));n.h=Math.max(130,snap(drag.h+dy/z))}
-  place(n,c);drawLinks();
+  place(n,c);drawLinks();live?.push();
 });
 function end(e){
   if(!drag||e.pointerId!==drag.pid)return;
@@ -327,7 +334,7 @@ $('fit').onclick=()=>{
 /* Keyboard, drop, toolbar */
 const typing=()=>document.activeElement.matches('input,textarea,select,button');
 addEventListener('keydown',e=>{
-  if($('dlg').open)return;
+  if($('dlg').open||$('live').open)return;
   if(e.code==='Space'&&!typing()){e.preventDefault();space=true;view.classList.add('space')}
   if((e.key==='Delete'||e.key==='Backspace')&&!typing()&&sel&&sel!=='canvas')remove();
   if(e.key==='Escape')select(null);
@@ -353,12 +360,141 @@ $('imp').onclick=()=>$('jsonFile').click();
 $('jsonFile').onchange=async e=>{
   const f=e.target.files[0];e.target.value='';if(!f)return;
   try{const data=clean(JSON.parse(await f.text()));
-    ask('Replace the current board with this project? Export first if you want to keep it.','Replace board',()=>{S=data;sel=null;render();save()})}
+    ask(live?'Replace the room board for everyone with this project?':'Replace the current board with this project? Export first if you want to keep it.','Replace board',()=>{S=data;sel=null;render();save()})}
   catch(err){status('That file is not a whiteboard project.')}
 };
-$('clear').onclick=()=>ask('Clear every card and connection? This cannot be undone.','Clear board',()=>{S=fresh();sel=null;render();save()});
+$('clear').onclick=()=>ask(live?'Clear this room for everyone? This cannot be undone.':'Clear every card and connection? This cannot be undone.','Clear board',()=>{S=fresh();sel=null;render();save()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)write()});
-load();
+const ready=load();
+$('liveBtn').onclick=()=>toast('Live Collab is unavailable. Check your connection.');
+</script>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+import { getDatabase, ref, set, update, remove, onValue, onDisconnect } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-database.js";
+
+const db=getDatabase(initializeApp({
+  apiKey:"AIzaSyBI7D05TGGT_T-hvMQzvVJJKkkEWsxNghY",
+  authDomain:"praesto-prepro.firebaseapp.com",
+  databaseURL:"https://praesto-prepro-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId:"praesto-prepro",
+  storageBucket:"praesto-prepro.firebasestorage.app",
+  messagingSenderId:"799283735525",
+  appId:"1:799283735525:web:8bfdf8da9e2bd03f719d0c"
+}));
+const CHARS='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+const newCode=()=>[...crypto.getRandomValues(new Uint8Array(6))].map(v=>CHARS[v%32]).join('');
+const KINDS={nodes:'nodes',edges:'links'}; /* database name : local name */
+const shadow={nodes:new Map(),edges:new Map()}; /* what the database already has */
+const remote={nodes:{},edges:{}};
+let room=null,pending=null;
+const at=p=>ref(db,`rooms/${room}/${p}`);
+const failed=()=>toast('Sync failed. Check your database rules.');
+
+/* Send only what changed, so dragging never re-sends an image */
+function flush(){
+  pending=null;
+  for(const [kind,key] of Object.entries(KINDS)){
+    const seen=shadow[kind],ids=new Set();
+    for(const item of S[key]){
+      ids.add(item.id);
+      const old=seen.get(item.id);
+      if(!old){seen.set(item.id,{...item});set(at(`${kind}/${item.id}`),{...item}).catch(failed);continue}
+      const patch={};
+      for(const k in item)if(item[k]!==old[k])patch[k]=old[k]=item[k];
+      if(Object.keys(patch).length)update(at(`${kind}/${item.id}`),patch).catch(failed);
+    }
+    for(const id of [...seen.keys()])if(!ids.has(id)){seen.delete(id);remove(at(`${kind}/${id}`)).catch(failed)}
+  }
+}
+const push=()=>{pending??=setTimeout(flush,60)};
+
+/* Merge remote changes without rebuilding the board */
+function apply(){
+  const data=clean({nodes:Object.values(remote.nodes).filter(n=>n.type),links:Object.values(remote.edges).filter(l=>l.a&&l.b)});
+  for(const [kind,key] of Object.entries(KINDS)){
+    const seen=shadow[kind],ids=new Set();
+    for(const r of data[key]){
+      ids.add(r.id);
+      const item=S[key].find(i=>i.id===r.id),old=seen.get(r.id);
+      if(!item){if(!old){S[key].push(r);seen.set(r.id,{...r})}continue}
+      if(old)for(const k in r){if(item[k]===old[k])item[k]=r[k];old[k]=r[k]}
+    }
+    S[key]=S[key].filter(i=>ids.has(i.id)||!seen.has(i.id));
+    for(const id of [...seen.keys()])if(!ids.has(id))seen.delete(id);
+  }
+  paint();
+}
+function paint(){
+  const els=new Map([...box.children].map(c=>[c.dataset.id,c]));
+  for(const n of S.nodes){
+    const c=els.get(n.id);
+    if(!c){box.append(card(n));continue}
+    els.delete(n.id);place(n,c);
+    for(const [field,value] of [[c.querySelector('input'),n.title],[c.querySelector('textarea'),n.text]]){
+      if(!field||field.value===value)continue;
+      const a=field.selectionStart,b=field.selectionEnd;
+      field.value=value;
+      if(field===document.activeElement)field.setSelectionRange(a,b);
+    }
+  }
+  els.forEach(c=>c.remove());
+  drawLinks();
+  $('empty').hidden=S.nodes.length>0;
+  if(sel&&sel!=='canvas'&&!node(sel)&&!S.links.some(l=>l.id===sel)){sel=null;inspector()}
+}
+
+const readOnce=r=>new Promise((ok,no)=>{
+  const t=setTimeout(()=>no(Error('timeout')),10000);
+  onValue(r,s=>{clearTimeout(t);ok(s.val())},e=>{clearTimeout(t);no(e)},{onlyOnce:true});
+});
+
+async function enter(code,creating){
+  if(room)return;
+  await ready;
+  try{
+    if(creating){
+      /* shrink large images already on the board before sharing them */
+      for(const n of S.nodes)if(n.img.length>1e6)n.img=(await compress(await (await fetch(n.img)).blob())).data;
+      await set(ref(db,`rooms/${code}/meta`),{created:Date.now()});
+    }else if(!await readOnce(ref(db,`rooms/${code}/meta`))){toast('Room not found');return}
+  }catch(e){toast('Cannot reach the room. Check connection and database rules.');return}
+  clearTimeout(timer);write(); /* keep a copy of the private board */
+  room=code;live={push};sel=null;
+  if(!creating){S.nodes=[];S.links=[];render()}
+  history.replaceState(null,'','?room='+code);
+  $('off').hidden=true;$('on').hidden=false;$('roomName').textContent=code;$('link').value=location.href;
+  $('liveBtn').textContent='Room '+code;$('liveBtn').classList.add('on');status('Live');
+
+  let first=!creating;
+  for(const kind in KINDS)onValue(at(kind),snap=>{
+    remote[kind]=snap.val()||{};apply();
+    if(first&&kind==='nodes'&&S.nodes.length){first=false;$('fit').click()}
+  },failed);
+  if(creating)flush();
+
+  const me=at('presence/'+uid());
+  onValue(ref(db,'.info/connected'),s=>{
+    status(s.val()?'Live':'Reconnecting…');
+    if(s.val())onDisconnect(me).remove().then(()=>set(me,true)).catch(failed);
+  });
+  onValue(at('presence'),s=>{const n=Object.keys(s.val()||{}).length;$('online').textContent=n+' online';$('online').hidden=false},failed);
+}
+
+$('liveBtn').onclick=()=>$('live').showModal();
+$('create').onclick=async()=>{$('create').disabled=true;await enter(newCode(),true);$('create').disabled=false;
+  if(room&&location.protocol==='file:')toast('Host this file online so the link works for others')};
+function joinCode(){
+  const c=$('code').value.trim().toUpperCase();
+  if(!/^[A-Z0-9]{6}$/.test(c)){$('code').focus();return}
+  enter(c,false).then(()=>{if(room)$('live').close()});
+}
+$('join').onclick=joinCode;
+$('code').onkeydown=e=>{if(e.key==='Enter')joinCode()};
+$('copy').onclick=()=>navigator.clipboard.writeText($('link').value).then(()=>{$('copy').textContent='Copied'},()=>$('link').select());
+$('leave').onclick=()=>location.assign(location.pathname); /* reload restores the private board */
+
+const wanted=new URLSearchParams(location.search).get('room')?.toUpperCase();
+if(wanted&&/^[A-Z0-9]{6}$/.test(wanted))enter(wanted,false);
 </script>
 </body>
 </html>
