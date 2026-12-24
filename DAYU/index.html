@@ -118,10 +118,29 @@ body:not(.home) #hub{opacity:0;transform:scale(.98);visibility:hidden}
 @media(prefers-reduced-motion:reduce){#hub,.pc,.acts,#hubSet svg{transition:none}}
 #share{margin-right:auto}.wrap .seg{align-self:start;max-width:100%}.go em{justify-self:start;font-style:normal;font-size:11px;padding:3px 9px;border-radius:20px;background:rgba(10,102,216,.14);border:1px solid var(--hi)}
 #toast{position:fixed;z-index:12;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 72px);transform:translate(-50%,8px);padding:11px 18px;max-width:92vw;width:max-content;opacity:0;pointer-events:none;transition:opacity .22s,transform .22s}#toast.show{opacity:1;transform:translate(-50%,0)}
+html,body{overscroll-behavior:none}
+.links{display:flex;flex-wrap:wrap;gap:4px;padding:4px 8px}.links:empty{display:none}.links a{font-size:12px;padding:3px 9px;border-radius:20px;background:rgba(10,102,216,.14);color:inherit;text-decoration:none;max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.pic{position:relative;padding:4px}.thumb{display:block;width:100%;height:64px;object-fit:contain;cursor:zoom-in}.pic .x{position:absolute;top:2px;right:2px;padding:0 7px}
+.cam{position:absolute;right:2px;bottom:2px;padding:1px 5px;font-size:12px;opacity:0}td:hover .cam,td:focus-within .cam{opacity:1}@media(hover:none){.cam{opacity:.6}}
+#light{padding:0;border:0;background:none;max-width:94vw;max-height:94vh}#light img{display:block;max-width:94vw;max-height:90vh;border-radius:16px}#light::backdrop,#pw::backdrop{background:rgba(0,0,0,.55);backdrop-filter:blur(8px)}
+#pw{width:min(340px,92vw)}#pwIn{width:100%;margin-top:12px;padding:11px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:16px}#pwErr{color:#ff453a;min-height:1.2em}#pwForm p:last-child{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}#pw .primary{background:var(--accent);color:#fff}
+.tl{flex:1;min-height:0;overflow:auto;padding:8px}.prog{height:7px;border-radius:9px;background:var(--line);margin-bottom:8px}.prog i{display:block;height:100%;border-radius:9px;background:#30d158;transition:width .25s}
+.ms{display:grid;grid-template-columns:auto 1fr auto;gap:4px 6px;align-items:center;border-left:3px solid;padding:4px 0 4px 8px;margin-bottom:8px}.ms input{min-width:0;border:0;background:transparent;color:inherit;font:inherit}.ms input[type=datetime-local]{grid-column:1/3;font-size:.85em}
+.tag{width:12px;height:12px;padding:0;border-radius:50%}.st{font-size:.8em;padding:3px 8px;border-radius:20px}.st.s1{background:rgba(255,214,10,.35)}.st.s2{background:rgba(48,209,88,.35)}
+#dock{display:none}
+@media(max-width:1024px),(pointer:coarse){
+#dock{display:flex;flex-direction:column;flex-wrap:nowrap;position:fixed;right:calc(env(safe-area-inset-right,0px) + 6px);top:calc(env(safe-area-inset-top,0px) + 76px);bottom:auto;max-height:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px) - 150px);overflow-y:auto;overscroll-behavior:contain;padding:5px}
+#dock .grp{display:flex;flex-direction:column;flex-wrap:nowrap;gap:3px}#dock button{min-width:44px;min-height:44px;flex:none;display:grid;place-items:center}#dock span{display:none}
+#dock svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#panel{right:calc(env(safe-area-inset-right,0px) + 66px)!important}
+#top{flex-wrap:nowrap;justify-content:flex-start}#top span{display:none}#share{margin-right:0}#pname{min-width:0;flex:1}}
+body.home #dock,.hideui #dock,.busy #dock{visibility:hidden}
 </style>
 </head>
 <body class="home">
-<div id="toast" class="glass" role="status"></div><div id="hub"><div class="wrap">
+<dialog id="pw" class="glass"><form id="pwForm"><label for="pwIn" id="pwTitle"></label><input id="pwIn" type="password" autocomplete="off" required><p id="pwErr" role="alert"></p><p><button type="button" id="pwNo"></button><button type="button" id="pwCopy"></button><button class="primary" id="pwOk"></button></p></form></dialog>
+<dialog id="light" onclick="this.close()"><img alt=""></dialog>
+<div id="dock" class="bar glass"></div><div id="toast" class="glass" role="status"></div><div id="hub"><div class="wrap">
 <header><div class="logo"><img id="hlogo" alt="D'Ayu Pictures"><b hidden>D'Ayu Pictures</b></div><button id="hubSet" class="glass" aria-haspopup="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="6.5"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></svg><span data-t="Settings"></span></button></header>
 <div class="hero"><h1 data-t="Pre-Production Projects"></h1><button id="newP" class="primary">+ <span data-t="New Project"></span></button></div>
 <nav class="seg"><button data-f="all" data-t="All"></button><button data-f="mine" data-t="My Projects"></button><button data-f="shared" data-t="Shared"></button></nav><p id="hnote" role="status"></p><div id="grid"></div>
@@ -132,7 +151,7 @@ body:not(.home) #hub{opacity:0;transform:scale(.98);visibility:hidden}
 <div id="empty"><div><b>Your board is empty.</b><br>Add a note, or drop reference images anywhere.<br>Drag from a blue dot to another card to link them.</div></div>
 <header id="top" class="bar glass">
 <div id="brand"><img id="logo" alt="D'Ayu Pictures"><b hidden>D'Ayu Pictures</b></div><button id="back"><svg viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg><span>Projects</span></button><b id="pname"></b><button id="share"><svg viewBox="0 0 24 24"><path d="M12 15V3M7 8l5-5 5 5M5 12v9h14v-9"/></svg><span>Share</span></button><span id="status" role="status"></span>
-<div class="grp"><button id="addNote" ><svg viewBox="0 0 24 24"><path d="M5 4h14v16H5zM9 9h6M9 13h6"/></svg><span>Note</span></button><button id="addImg" ><svg viewBox="0 0 24 24"><path d="M4 5h16v14H4zM4 16l5-5 5 5 3-3 3 3"/></svg><span>Image</span></button><button id="addTbl"><svg viewBox="0 0 24 24"><path d="M4 5h16v14H4zM4 10h16M10 10v9"/></svg><span>Schedule</span></button><button id="t-select" data-tool="select"><svg viewBox="0 0 24 24"><path d="M5 3l14 8-6 2-3 6z"/></svg><span>Select</span></button><button id="t-area" data-tool="area" title="Area" aria-label="Area"><svg viewBox="0 0 24 24"><path d="M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4"/></svg><span>Area</span></button><button id="t-pan" data-tool="pan"><svg viewBox="0 0 24 24"><path d="M12 3v18M3 12h18"/></svg><span>Pan</span></button><button id="t-pen" data-tool="pen"><svg viewBox="0 0 24 24"><path d="M4 20l4-1L19 8l-3-3L5 16z"/></svg><span>Pen</span></button><button id="t-hl" data-tool="hl"><svg viewBox="0 0 24 24"><path d="M9 15l-4 4h6l2-2M9 15l8-10 3 3-8 10z"/></svg><span>Highlight</span></button><button id="t-arrow" data-tool="arrow"><svg viewBox="0 0 24 24"><path d="M5 19L19 5M9 5h10v10"/></svg><span>Arrow</span></button><button id="t-erase" data-tool="erase"><svg viewBox="0 0 24 24"><path d="M8 20h12M4 15l10-10 6 6-9 9H9z"/></svg><span>Eraser</span></button><button id="t-line" data-tool="line"><svg viewBox="0 0 24 24"><path d="M4 8c5-8 9 14 16 4M5 19l14-14"/></svg><span>Line eraser</span></button></div><div class="grp"><button id="undo"  title="Undo" aria-label="Undo"><svg viewBox="0 0 24 24"><path d="M9 7L4 12l5 5M4 12h10a6 6 0 016 6"/></svg><span>Undo</span></button><button id="redo"  title="Redo" aria-label="Redo"><svg viewBox="0 0 24 24"><path d="M15 7l5 5-5 5M20 12H10a6 6 0 00-6 6"/></svg><span>Redo</span></button><button id="canvasBtn" ><svg viewBox="0 0 24 24"><path d="M4 9h16M4 15h16M9 4v16M15 4v16"/></svg><span>Canvas</span></button><button id="guideBtn"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.1"/></svg><span>Guide</span></button><button id="settingsBtn" aria-haspopup="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="6.5"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></svg><span>Settings</span></button></div><div class="grp"><button id="save"  title="Save / Export" aria-label="Save / Export"><svg viewBox="0 0 24 24"><path d="M12 4v11m-5-4l5 5 5-5M5 20h14"/></svg><span>Save / Export</span></button><button id="imp" ><svg viewBox="0 0 24 24"><path d="M4 7h6l2 3h8v9H4z"/></svg><span>Import</span></button><button id="clear" ><svg viewBox="0 0 24 24"><path d="M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13"/></svg><span>Clear</span></button></div>
+<div class="grp"><button id="addNote" ><svg viewBox="0 0 24 24"><path d="M5 4h14v16H5zM9 9h6M9 13h6"/></svg><span>Note</span></button><button id="addImg" ><svg viewBox="0 0 24 24"><path d="M4 5h16v14H4zM4 16l5-5 5 5 3-3 3 3"/></svg><span>Image</span></button><button id="addTl"><svg viewBox="0 0 24 24"><path d="M6 3v18M6 7h12M6 12h9M6 17h12"/></svg><span>Timeline</span></button><button id="addTbl"><svg viewBox="0 0 24 24"><path d="M4 5h16v14H4zM4 10h16M10 10v9"/></svg><span>Schedule</span></button><button id="t-select" data-tool="select"><svg viewBox="0 0 24 24"><path d="M5 3l14 8-6 2-3 6z"/></svg><span>Select</span></button><button id="t-area" data-tool="area" title="Area" aria-label="Area"><svg viewBox="0 0 24 24"><path d="M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4"/></svg><span>Area</span></button><button id="t-pan" data-tool="pan"><svg viewBox="0 0 24 24"><path d="M12 3v18M3 12h18"/></svg><span>Pan</span></button><button id="t-pen" data-tool="pen"><svg viewBox="0 0 24 24"><path d="M4 20l4-1L19 8l-3-3L5 16z"/></svg><span>Pen</span></button><button id="t-hl" data-tool="hl"><svg viewBox="0 0 24 24"><path d="M9 15l-4 4h6l2-2M9 15l8-10 3 3-8 10z"/></svg><span>Highlight</span></button><button id="t-arrow" data-tool="arrow"><svg viewBox="0 0 24 24"><path d="M5 19L19 5M9 5h10v10"/></svg><span>Arrow</span></button><button id="t-erase" data-tool="erase"><svg viewBox="0 0 24 24"><path d="M8 20h12M4 15l10-10 6 6-9 9H9z"/></svg><span>Eraser</span></button><button id="t-line" data-tool="line"><svg viewBox="0 0 24 24"><path d="M4 8c5-8 9 14 16 4M5 19l14-14"/></svg><span>Line eraser</span></button></div><div class="grp"><button id="undo"  title="Undo" aria-label="Undo"><svg viewBox="0 0 24 24"><path d="M9 7L4 12l5 5M4 12h10a6 6 0 016 6"/></svg><span>Undo</span></button><button id="redo"  title="Redo" aria-label="Redo"><svg viewBox="0 0 24 24"><path d="M15 7l5 5-5 5M20 12H10a6 6 0 00-6 6"/></svg><span>Redo</span></button><button id="canvasBtn" ><svg viewBox="0 0 24 24"><path d="M4 9h16M4 15h16M9 4v16M15 4v16"/></svg><span>Canvas</span></button><button id="guideBtn"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.1"/></svg><span>Guide</span></button><button id="settingsBtn" aria-haspopup="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="6.5"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></svg><span>Settings</span></button></div><div class="grp"><button id="save"  title="Save / Export" aria-label="Save / Export"><svg viewBox="0 0 24 24"><path d="M12 4v11m-5-4l5 5 5-5M5 20h14"/></svg><span>Save / Export</span></button><button id="imp" ><svg viewBox="0 0 24 24"><path d="M4 7h6l2 3h8v9H4z"/></svg><span>Import</span></button><button id="clear" ><svg viewBox="0 0 24 24"><path d="M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13"/></svg><span>Clear</span></button></div>
 <input type="file" id="imgFile" accept="image/*" multiple hidden><input type="file" id="jsonFile" accept=".json,application/json" hidden>
 </header><button id="hide" class="glass" aria-label="Hide toolbars"></button><div id="marquee" hidden></div><div id="menu" class="glass" hidden></div>
 <nav id="zoom" class="bar glass"><button id="out" aria-label="Zoom out">−</button><button id="pct" title="Reset to 100%">100%</button><button id="in" aria-label="Zoom in">+</button><button id="fit">Fit to screen</button><span class="credit">By D'Ayu Pictures</span></nav>
@@ -148,16 +167,16 @@ body:not(.home) #hub{opacity:0;transform:scale(.98);visibility:hidden}
 // PASTE D'AYU PICTURES FIREBASE CONFIG HERE
 // ==========================================
 const FIREBASE_CONFIG = {
-  apiKey: "YOUR_API_KEY",
-  authDomain: "YOUR_AUTH_DOMAIN",
-  databaseURL: "YOUR_DATABASE_URL",
-  projectId: "YOUR_PROJECT_ID",
-  storageBucket: "YOUR_STORAGE_BUCKET",
-  messagingSenderId: "YOUR_SENDER_ID",
-  appId: "YOUR_APP_ID"
+  apiKey: "AIzaSyCXOrr8w8roNCBZ_2WUJRwkkM7cIY9RzGc",
+  authDomain: "dayu-temp.firebaseapp.com",
+  databaseURL: "https://dayu-temp-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "dayu-temp",
+  storageBucket: "dayu-temp.firebasestorage.app",
+  messagingSenderId: "720998137989",
+  appId: "1:720998137989:web:1cc03c8e26afa4f365a9ec"
 };
-/* Realtime Database rules to publish (anyone who has a project's link can read AND edit it):
-{"rules":{"boards":{"$id":{".read":true,".write":true}},"images":{"$id":{".read":true,".write":true}}}}
+/* Realtime Database rules to publish. Board data sits under a key derived from the password:
+{"rules":{"boards":{"$id":{".write":true,"passHash":{".read":true},"s":{"$key":{".read":true}}}},"images":{"$id":{".write":true,"$key":{".read":true}}}}}
 */
 const $=id=>document.getElementById(id), view=$('view'), world=$('world'), svg=$('links'), box=$('cards'), panel=$('panel');
 const fresh=()=>({ink:[],nodes:[],links:[],view:{x:0,y:0,z:1},grid:'dots',snap:false});
@@ -202,10 +221,11 @@ const note=t=>$('hnote').textContent=T(t);
 async function openProject(id){
   if(busy)return;busy=true;
   try{
-    const p=projects.find(x=>x.id===id);let data=await get('p:'+id);
+    const p=projects.find(x=>x.id===id);if(p&&p.isShared&&!await unlock(p)){busy=false;return}
+    let data=await get('p:'+id);
     if(p&&!data&&p.isShared){
       if(!CLOUD){note('This shared board will load once Firebase is set up.');busy=false;return}
-      note('Loading…');data=await pull(id);await refresh();Object.assign(p,projects.find(x=>x.id===id))}
+      note('Loading…');data=await pull(p);await refresh();Object.assign(p,projects.find(x=>x.id===id))}
     if(!p||!data)throw Error('missing');
     if(p.isShared){p.lastOpened=Date.now();await edit(l=>{const x=l.find(x=>x.id===id);if(x)x.lastOpened=p.lastOpened})}
     S=clean(data);cur={...p};hist=[];hi=-1;row=null;drag=null;sel=null;picked.clear();canSave=true;sig=JSON.stringify(state());
@@ -231,7 +251,7 @@ async function submitName(e){
   const id=p?p.id:uid();
   try{
     await edit((l,st)=>{if(p){const x=l.find(x=>x.id===id);if(x){x.name=name;x.updatedAt=Date.now()}}else{l.push({id,name,updatedAt:Date.now(),count:0});st.put(fresh(),'p:'+id)}});
-    await refresh();if(!p)await openProject(id);else if(p.cloud&&CLOUD)fb().then(d=>d.ref(`boards/${id}/name`).set(name)).catch(()=>toast('Could not sync. Your work is saved on this device.'));
+    await refresh();if(!p)await openProject(id);else if(p.cloud&&CLOUD)fb().then(d=>d.ref(root(p)+'/name').set(name)).catch(()=>toast('Could not sync. Your work is saved on this device.'));
   }catch(err){note('Not saved. Export a backup.')}
 }
 function removeProject(p){
@@ -268,7 +288,7 @@ function fb(){ /* SDK is downloaded only when configured and needed */
 }
 const newId=()=>[...crypto.getRandomValues(new Uint8Array(16))].map(b=>b.toString(16).padStart(2,'0')).join('');
 function toast(t){const e=$('toast');e.textContent=T(t);e.classList.add('show');clearTimeout(e.t);e.t=setTimeout(()=>e.classList.remove('show'),2600)}
-const norm=d=>{const c=clean(d);return{nodes:c.nodes.map(n=>({...n,img:''})),links:c.links,ink:c.ink,grid:c.grid,snap:c.snap}};
+const norm=d=>{const c=clean(d);pics(c.nodes).forEach(([o,k])=>o[k]='');return{nodes:c.nodes,links:c.links,ink:c.ink,grid:c.grid,snap:c.snap}};
 /* Three-way merge per card, line and drawing: my changes win, everything else follows the team */
 function merge(b,m,t){
   const out={};
@@ -280,24 +300,48 @@ function merge(b,m,t){
   return out;
 }
 const keep=(id,v)=>edit((l,st)=>st.put(v,'b:'+id));
-async function image(d,id,n){const v=(await within(d.ref(`images/${id}/${n}`).get(),30000)).val();return typeof v==='string'&&v.startsWith('data:image/')?v:''}
-async function upImages(d,id,nodes){
-  for(const n of nodes)if(n.img&&!sent.has(id+n.id)){await d.ref(`images/${id}/${n.id}`).set(n.img);sent.add(id+n.id)}
+const root=p=>`boards/${p.id}/s/${p.key||'open'}`,imgRoot=p=>`images/${p.id}/${p.key||'open'}`;
+const pics=nodes=>nodes.flatMap(n=>n.type==='image'?[[n,'img',n.id]]:n.type==='table'?n.rows.flatMap(r=>(r.m||[]).filter(Boolean).map(m=>[m,'src',m.id])):[]);
+async function image(d,path){const v=(await within(d.ref(path).get(),30000)).val();return typeof v==='string'&&v.startsWith('data:image/')?v:''}
+async function upImages(d,p,nodes){
+  for(const[o,k,i]of pics(nodes))if(o[k]&&!sent.has(p.id+i)){await d.ref(imgRoot(p)+'/'+i).set(o[k]);sent.add(p.id+i)}
 }
 async function upload(p){
   const d=await fb(),mine=norm(S),doc=J(mine);
   if(doc.length>9e6)throw Error('too large');
-  await within(upImages(d,p.id,S.nodes),60000);
-  await within(d.ref('boards/'+p.id).set({name:p.name,doc}));
+  await within(upImages(d,p,S.nodes),60000);
+  await within(d.ref(root(p)).set({name:p.name,doc}));
+  if(p.hash)await within(d.ref(`boards/${p.id}/passHash`).set(p.hash));
   base=mine;await keep(p.id,mine);
 }
-async function pull(id){
-  const d=await fb(),r=(await within(d.ref('boards/'+id).get())).val();
+async function pull(p){
+  const d=await fb(),r=(await within(d.ref(root(p)).get())).val(),id=p.id;
   if(!r)throw Error('gone');
   const data=clean(JSON.parse(r.doc));
-  for(const n of data.nodes)if(n.type==='image'){n.img=await image(d,id,n.id);sent.add(id+n.id)}
+  for(const[o,k,i]of pics(data.nodes)){o[k]=await image(d,imgRoot(p)+'/'+i);sent.add(id+i)}
   await edit((l,st)=>{st.put(data,'p:'+id);st.put(norm(data),'b:'+id);const x=l.find(x=>x.id===id);if(x){x.name=String(r.name).slice(0,80);x.count=data.nodes.length;x.updatedAt=Date.now()}});
   return data;
+}
+const sha=async t=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t)))].map(b=>b.toString(16).padStart(2,'0')).join('');
+/* Password modal: resolves with the typed text, 'copy', or null when cancelled */
+function askPass({title,ok,copy,check,onClick}){
+  return new Promise(done=>{const d=$('pw'),i=$('pwIn');let out=null;
+    $('pwTitle').textContent=T(title);$('pwOk').textContent=T(ok);$('pwCopy').textContent=T('Copy link');$('pwCopy').hidden=!copy;$('pwNo').textContent=T('Cancel');i.value='';$('pwErr').textContent='';
+    $('pwForm').onsubmit=async e=>{e.preventDefault();const v=i.value,r=await check(v);if(r!==true){$('pwErr').textContent=T(r);return}if(onClick)onClick();out={v};d.close()};
+    $('pwCopy').onclick=()=>{onClick();out={v:'copy',copy:true};d.close()};$('pwNo').onclick=()=>d.close();
+    d.onclose=()=>done(out);d.showModal();i.focus()});
+}
+async function unlock(p){
+  if(!CLOUD)return true;
+  const sk='k:'+p.id;let saved=null,h;try{saved=JSON.parse(sessionStorage.getItem(sk))}catch(e){}
+  try{h=(await within((await fb()).ref(`boards/${p.id}/passHash`).get())).val()}
+  catch(e){if(saved){p.key=saved.k;return true}note('Cannot check the password while offline.');return false}
+  if(!h){p.key='open';return true}
+  if(saved&&saved.h===h){p.key=saved.k;return true}
+  const r=await askPass({title:'Enter Project Password',ok:'Unlock',check:async v=>await sha(v+'|pass|'+p.id)===h||'Incorrect password'});
+  if(!r)return false;
+  p.key=await sha(r.v+'|key|'+p.id);try{sessionStorage.setItem(sk,J({k:p.key,h}))}catch(e){}
+  return true;
 }
 function unwatch(){if(watch)watch.off();watch=incoming=base=null;clearTimeout(retry)}
 async function listen(p){
@@ -305,7 +349,7 @@ async function listen(p){
   try{
     const d=await fb(),b=await get('b:'+p.id);
     if(!cur||cur.id!==p.id)return;
-    unwatch();base=b||null;watch=d.ref('boards/'+p.id);
+    unwatch();base=b||null;watch=d.ref(root(p));
     watch.on('value',snap=>{
       const v=snap.val();
       if(v){incoming=v;apply()}
@@ -320,14 +364,14 @@ async function apply(){
   if(applying||drag||typing()||document.querySelector('dialog[open]')){retry=setTimeout(apply,800);return}
   applying=true;const id=cur.id,v=incoming;
   try{
-    const theirs=norm(JSON.parse(v.doc)),imgs=new Map(S.nodes.filter(n=>n.img).map(n=>[n.id,n.img]));
-    for(const n of theirs.nodes)if(n.type==='image'){if(!imgs.has(n.id))imgs.set(n.id,await image(await fb(),id,n.id));sent.add(id+n.id)}
+    const theirs=norm(JSON.parse(v.doc)),imgs=new Map(pics(S.nodes).filter(([o,k])=>o[k]).map(([o,k,i])=>[i,o[k]]));
+    for(const[,,i]of pics(theirs.nodes)){if(!imgs.has(i))imgs.set(i,await image(await fb(),imgRoot(cur)+'/'+i));sent.add(id+i)}
     if(!cur||cur.id!==id)return;
     if(drag||typing()){retry=setTimeout(apply,800);return}
     const mine=norm(S),m=merge(base||mine,mine,theirs),changed=J(m)!==J(mine);
     base=theirs;await keep(id,theirs);
     if(v.name&&v.name!==cur.name){cur.name=String(v.name).slice(0,80);$('pname').textContent=cur.name;await edit(l=>{const x=l.find(x=>x.id===id);if(x)x.name=cur.name})}
-    if(changed){Object.assign(S,m,{nodes:m.nodes.map(n=>n.type==='image'?{...n,img:imgs.get(n.id)||''}:n)});hist=[];hi=-1;picked.clear();if(sel!=='canvas'&&![...S.nodes,...S.links,...S.ink].some(o=>o.id===sel))sel=null;record();render();save()}
+    if(changed){const next=structuredClone(m);pics(next.nodes).forEach(([o,k,i])=>o[k]=imgs.get(i)||'');Object.assign(S,next);hist=[];hi=-1;picked.clear();if(sel!=='canvas'&&![...S.nodes,...S.links,...S.ink].some(o=>o.id===sel))sel=null;record();render();save()}
     if(J(m)!==J(theirs))push();
   }catch(e){toast('Could not sync. Your work is saved on this device.')}
   finally{applying=false}
@@ -335,11 +379,11 @@ async function apply(){
 async function push(){
   if(!watch||!cur||!base)return;
   if(pushing){again=true;return}
-  pushing=true;const id=cur.id,b=base,mine=norm(S),nodes=S.nodes;
+  pushing=true;const p=cur,id=p.id,b=base,mine=norm(S),nodes=S.nodes;
   try{
     if(J(mine)!==J(b)){
-      const d=await fb();await upImages(d,id,nodes);
-      const res=await d.ref(`boards/${id}/doc`).transaction(c=>{if(c===null)return c;const doc=J(merge(b,mine,norm(JSON.parse(c))));return doc.length>9e6?undefined:doc},undefined,false);
+      const d=await fb();await upImages(d,p,nodes);
+      const res=await d.ref(root(p)+'/doc').transaction(c=>{if(c===null)return c;const doc=J(merge(b,mine,norm(JSON.parse(c))));return doc.length>9e6?undefined:doc},undefined,false);
       if(!res.committed)toast('Board is too large to sync.');
       else if(cur&&cur.id===id&&base===b&&res.snapshot.val()){base=mine;await keep(id,mine);incoming={...incoming,doc:res.snapshot.val()};apply()}
     }
@@ -348,25 +392,38 @@ async function push(){
 }
 async function share(){
   if(!cur||busy)return;busy=true;
-  const p=cur,old=p.id,first=!p.cloud&&!p.isShared,id=first&&old.length<32?newId():old;
-  const url=window.location.origin+window.location.pathname+'?project='+id;
-  const copied=navigator.clipboard?navigator.clipboard.writeText(url).then(()=>true,()=>false):Promise.resolve(false);
+  const p=cur,old=p.id,id=!p.cloud&&!p.isShared&&old.length<32?newId():old;
+  const url=location.origin+location.pathname+'?project='+id;let copied=Promise.resolve(false);
+  const copyIt=()=>{if(navigator.clipboard)copied=navigator.clipboard.writeText(url).then(()=>true,()=>false)};
+  const finish=async()=>{if(!await copied)prompt(T('Copy this link'),url);else toast(CLOUD?'Link copied!':'Link copied! It works for others after Firebase is set up.')};
+  const was={key:p.key,hash:p.hash,cloud:p.cloud};
   try{
-    clearTimeout(timer);record();
-    if(!await write())throw Error('save');
-    if(id!==old){await edit((l,st)=>{const x=l.find(x=>x.id===old);if(x)x.id=id;st.put(S,'p:'+id);st.delete('p:'+old)});p.id=id}
-    if(CLOUD&&first){await upload(p);p.cloud=true;await edit(l=>{const x=l.find(x=>x.id===id);if(x)x.cloud=true});listen(p)}
-    if(p.cloud)history.replaceState(null,'','?project='+id);
-    if(!await copied)prompt(T('Copy this link'),url);
-    else toast(CLOUD?'Link copied!':'Link copied! It works for others after Firebase is set up.');
-  }catch(e){toast('Sharing failed. Check your connection and try again.')}
+    if(p.isShared){copyIt();await finish()}
+    else{
+      const r=await askPass({title:p.hash?'Update project password':'Set a project password',ok:'Save & copy link',copy:!!p.hash,onClick:copyIt,check:v=>v.length>=6||'Use at least 6 characters.'});
+      if(r&&r.copy)await finish();
+      else if(r){
+        clearTimeout(timer);record();
+        if(!await write())throw Error('save');
+        if(id!==old){await edit((l,st)=>{const x=l.find(x=>x.id===old);if(x)x.id=id;st.put(S,'p:'+id);st.delete('p:'+old)});p.id=id}
+        p.hash=await sha(r.v+'|pass|'+id);p.key=await sha(r.v+'|key|'+id);
+        if(CLOUD){
+          unwatch();sent.clear();await upload(p);p.cloud=true;
+          if(was.cloud&&was.key!==p.key){const d=await fb(),o={id,key:was.key};await within(Promise.all([d.ref(root(o)).remove(),d.ref(imgRoot(o)).remove()])).catch(()=>{})}
+          history.replaceState(null,'','?project='+id);
+        }
+        await edit(l=>{const x=l.find(x=>x.id===id);if(x)Object.assign(x,{key:p.key,hash:p.hash,cloud:p.cloud})});
+        listen(p);await finish();
+      }
+    }
+  }catch(e){Object.assign(p,was);listen(p);toast('Sharing failed. Check your connection and try again.')}
   busy=false;
 }
 async function join(id){
   if(!/^[\w-]{6,64}$/.test(id))return note('Invalid project link.');
   if(!projects.some(p=>p.id===id)){
     let name=lang==='ms'?'Projek Dikongsi':'Shared Project';
-    if(CLOUD)try{const r=(await within((await fb()).ref(`boards/${id}/name`).get())).val();if(r===null)return note('This shared project is no longer available.');name=String(r).slice(0,80)}catch(e){}
+    if(CLOUD)try{const d=await fb();if(!(await within(d.ref(`boards/${id}/passHash`).get())).val()){const r=(await within(d.ref(`boards/${id}/s/open/name`).get())).val();if(r===null)return note('This shared project is no longer available.');name=String(r).slice(0,80)}}catch(e){}
     await edit(l=>{if(!l.some(x=>x.id===id))l.push({id,name,isShared:true,cloud:true,lastOpened:Date.now(),updatedAt:Date.now(),count:0})});
     await refresh();
   }
@@ -376,13 +433,15 @@ function blocked(){return !cur||!!document.querySelector('dialog[open]')}
 const hex=(v,f)=>/^#[0-9a-f]{6}$/i.test(v)?v:f;
 function tableData(n,str){
   const cols=(Array.isArray(n.cols)&&n.cols.length?n.cols:['']).slice(0,12).map(v=>str(v));
-  return{cols,head:hex(n.head,'#0a66d8'),zebra:hex(n.zebra,'#8e8e93'),rows:(Array.isArray(n.rows)?n.rows:[]).map(r=>({tag:TAGS[r&&r.tag]?r.tag:'',c:cols.map((_,i)=>str(r&&r.c&&r.c[i]))}))};
+  return{cols,head:hex(n.head,'#0a66d8'),zebra:hex(n.zebra,'#8e8e93'),rows:(Array.isArray(n.rows)?n.rows:[]).map(r=>({tag:TAGS[r&&r.tag]?r.tag:'',c:cols.map((_,i)=>str(r&&r.c&&r.c[i])),m:cols.map((_,i)=>{const m=r&&r.m&&r.m[i];return m&&m.id?{id:str(m.id),src:/^data:image\//.test(m.src)?m.src:''}:null})}))};
 }
 /* Validate saved or imported data */
 function clean(d){
   if(!d||!Array.isArray(d.nodes)||!Array.isArray(d.links))throw Error('bad file');
   const num=(v,f)=>Number.isFinite(v)?v:f, str=(v,f='')=>typeof v==='string'?v:f;
-  const nodes=d.nodes.map(n=>({id:str(n.id,uid()),type:['image','table'].includes(n.type)?n.type:'note',...(n.type==='table'?tableData(n,str):{}),x:num(n.x,0),y:num(n.y,0),w:num(n.w,260),h:num(n.h,220),title:str(n.title),text:str(n.text),img:str(n.img).startsWith('data:image/')?n.img:'',bg:str(n.bg,'#ffffff'),color:str(n.color,'#1d1d1f'),size:num(n.size,14),mono:!!n.mono}));
+  const nodes=d.nodes.map(n=>({id:str(n.id,uid()),type:['image','table','timeline'].includes(n.type)?n.type:'note',...(n.type==='table'?tableData(n,str):{}),
+    urls:(Array.isArray(n.urls)?n.urls:[]).filter(x=>x&&/^https?:\/\//.test(x.u)).map(x=>({u:str(x.u),l:str(x.l)})),
+    ...(n.type==='timeline'?{items:(Array.isArray(n.items)?n.items:[]).map(x=>({id:str(x.id,uid()),title:str(x.title),date:str(x.date),status:[0,1,2].includes(x.status)?x.status:0,color:hex(x.color,'#0a84ff')}))}:{}),x:num(n.x,0),y:num(n.y,0),w:num(n.w,260),h:num(n.h,220),title:str(n.title),text:str(n.text),img:str(n.img).startsWith('data:image/')?n.img:'',bg:str(n.bg,'#ffffff'),color:str(n.color,'#1d1d1f'),size:num(n.size,14),mono:!!n.mono}));
   const ids=new Set(nodes.map(n=>n.id)), v=d.view||{};
   const ink=(Array.isArray(d.ink)?d.ink:[]).filter(k=>k&&Array.isArray(k.pts)&&k.pts.length>1&&k.pts.every(p=>Array.isArray(p)&&p.every(Number.isFinite))).map(k=>({...k,id:str(k.id,uid()),color:str(k.color,'auto'),width:num(k.width,3),op:num(k.op,1)}));
   return{ink,nodes,links:d.links.filter(l=>ids.has(l.a)&&ids.has(l.b)).map(l=>({id:str(l.id,uid()),a:l.a,b:l.b,ap:'tlbr'.includes(l.ap)?l.ap:'r',bp:'tlbr'.includes(l.bp)?l.bp:'l',color:str(l.color,'#86868b'),width:num(l.width,2),style:str(l.style,'solid')})),
@@ -395,13 +454,13 @@ function place(n,c){Object.assign(c.style,{left:n.x+'px',top:n.y+'px',width:n.w+
 const TAGS={'':['None',''],y:['Break / Meal','#ffd60a'],b:['Night shoot','#0a84ff'],r:['Priority / Action','#ff453a'],g:['Wrapped / Done','#30d158']};
 let row=null;
 const cardEl=n=>box.querySelector(`[data-id="${CSS.escape(n.id)}"]`);
-function redraw(n){cardEl(n).replaceWith(card(n));drawLinks();inspector();save()}
+function redraw(n){cardEl(n).replaceWith(card(n));fit(n);drawLinks();inspector();save()}
 function table(n){
   const lum=[1,3,5].reduce((a,i,k)=>a+parseInt(n.head.slice(i,i+2),16)*[.3,.59,.11][k],0);
   const th=n.cols.map((v,j)=>el('th',{},[el('input',{value:v,ariaLabel:T('Column')+' '+(j+1),oninput:e=>{n.cols[j]=e.target.value;save()}})]));
   const hr=el('tr',{},th);Object.assign(hr.style,{background:n.head,color:lum>150?'#1d1d1f':'#fff'});
   const rows=n.rows.map((r,i)=>{
-    const tr=el('tr',{},r.c.map((v,j)=>el('td',{},[el('textarea',{value:v,rows:2,ariaLabel:(n.cols[j]||'')+' '+(i+1),oninput:e=>{r.c[j]=e.target.value;save()},onfocus:()=>{row={id:n.id,i};inspector()}})])));
+    const tr=el('tr',{},r.c.map((v,j)=>el('td',{},[el('textarea',{value:v,rows:2,ariaLabel:(n.cols[j]||'')+' '+(i+1),oninput:e=>{r.c[j]=e.target.value;save()},onfocus:()=>{row={id:n.id,i};inspector()},onpaste:e=>{const f=[...e.clipboardData.files].find(f=>f.type.startsWith('image/'));if(f){e.preventDefault();e.stopPropagation();cellImage(n,i,j,f)}}}),...cellExtras(n,r,i,j,v)])));
     tr.style.background=r.tag?TAGS[r.tag][1]+'59':i%2?n.zebra+'24':'';
     const dot=el('button',{type:'button',className:'dot',title:T('Row colour'),onclick:()=>{const k=Object.keys(TAGS);r.tag=k[(k.indexOf(r.tag)+1)%k.length];row={id:n.id,i};redraw(n)}});
     if(r.tag)dot.style.background=TAGS[r.tag][1];
@@ -416,7 +475,7 @@ function tableTools(n){
     act('+ Row',()=>{n.rows.push({tag:'',c:n.cols.map(()=>'')});n.h+=46}),
     act('- Row',()=>{if(n.rows.length>1){n.rows.splice(i??n.rows.length-1,1);row=null;n.h=Math.max(130,n.h-46)}}),
     act('+ Column',()=>{if(n.cols.length<12){n.cols.push('');n.rows.forEach(r=>r.c.push(''));n.w+=120}}),
-    act('- Column',()=>{if(n.cols.length>1){n.cols.pop();n.rows.forEach(r=>r.c.pop());n.w=Math.max(180,n.w-120)}})])];
+    act('- Column',()=>{if(n.cols.length>1){n.cols.pop();n.rows.forEach(r=>{r.c.pop();if(r.m)r.m.length=r.c.length});n.w=Math.max(180,n.w-120)}})])];
   for(const[k,label]of[['head','Header colour'],['zebra','Stripe tint']]){
     if(k==='head')out.push(el('div',{className:'row'},['#0a66d8','#1d1d1f','#bf5af2','#ff453a','#ff9f0a','#248a3d'].map(c=>{const b=act('',()=>n.head=c);b.className='swatch';b.style.background=c;b.ariaLabel=c;return b})));
     const f=field(label,'color',n[k],v=>n[k]=v);f.lastChild.onchange=()=>redraw(n);out.push(f);
@@ -425,10 +484,50 @@ function tableTools(n){
   out.push(el('label',{},[T('Row'),pick]),el('div',{className:'row'},Object.entries(TAGS).map(([k,[name,c]])=>{const b=act(c?'':name,()=>{const r=n.rows[+pick.value];if(r)r.tag=k});if(c){b.className='swatch';b.style.background=c;b.title=b.ariaLabel=T(name)}return b})));
   return out;
 }
-function card(n){
+const URLS=/https?:\/\/[^\s<>"']+/g;
+function chips(text,extra=[]){
+  const all=new Map([...(text.match(URLS)||[]).map(u=>[u.replace(/[.,;:)\]]+$/,''),'']),...extra.map(x=>[x.u,x.l])]);
+  return el('div',{className:'links'},[...all].map(([u,l])=>el('a',{href:u,target:'_blank',rel:'noopener noreferrer',title:u,textContent:'🔗 '+(l||u.replace(/^https?:\/\/(www\.)?/,'').slice(0,28))})));
+}
+function fit(n){
+  const c=cardEl(n),b=c&&c.querySelector('table,.tl-body');
+  if(b){n.h=Math.max(n.h,b.offsetHeight+c.querySelector('.head').offsetHeight+(n.type==='timeline'?16:4));place(n,c)}
+}
+async function cellImage(n,i,j,file){
+  if(!file||!file.type.startsWith('image/'))return;
+  try{
+    const b=await createImageBitmap(file),k=Math.min(1,400/Math.max(b.width,b.height)),cv=el('canvas',{width:b.width*k,height:b.height*k});
+    cv.getContext('2d').drawImage(b,0,0,cv.width,cv.height);
+    let src=cv.toDataURL('image/webp',.75);if(!src.startsWith('data:image/webp'))src=cv.toDataURL('image/jpeg',.75);
+    if(!S.nodes.includes(n)||!n.rows[i])return;
+    (n.rows[i].m||(n.rows[i].m=[]))[j]={id:uid(),src};redraw(n);
+  }catch(e){toast('Could not read that image.')}
+}
+function cellExtras(n,r,i,j,v){
+  const m=r.m&&r.m[j];
+  const zone=m&&m.src?el('div',{className:'pic'},[el('img',{className:'thumb',src:m.src,alt:'',onclick:()=>{$('light').firstElementChild.src=m.src;$('light').showModal()}}),el('button',{type:'button',className:'x',textContent:'×',ariaLabel:T('Remove image'),onclick:()=>{r.m[j]=null;redraw(n)}})])
+    :el('button',{type:'button',className:'cam',textContent:'📷',ariaLabel:T('Add image'),onclick:()=>el('input',{type:'file',accept:'image/*',onchange:e=>cellImage(n,i,j,e.target.files[0])}).click()});
+  setTimeout(()=>{const td=zone.parentElement;if(td){td.ondragover=e=>e.preventDefault();td.ondrop=e=>{e.preventDefault();e.stopPropagation();cellImage(n,i,j,e.dataTransfer.files[0])}}});
+  return[zone,chips(v)];
+}
+const STATUS=['To Do','In Progress','Done'];
+function timeline(n){
+  const done=n.items.reduce((a,x)=>a+x.status/2,0)/(n.items.length||1);
+  const bar=el('div',{className:'prog',title:Math.round(done*100)+'%'},[el('i')]);bar.firstChild.style.width=done*100+'%';
+  const field=(x,k,type,label)=>el('input',{type,value:x[k],placeholder:T(label),ariaLabel:T(label),oninput:e=>{x[k]=e.target.value;save()}});
+  return el('div',{className:'tl'},[el('div',{className:'tl-body'},[bar,...n.items.map((x,i)=>{
+    const dot=el('button',{type:'button',className:'tag',ariaLabel:T('Colour tag'),onclick:()=>{const c=['#0a84ff','#ffd60a','#ff453a','#30d158','#bf5af2'];x.color=c[(c.indexOf(x.color)+1)%5];redraw(n)}});dot.style.background=x.color;
+    const li=el('div',{className:'ms'},[dot,field(x,'title','text','Phase / task'),el('button',{type:'button',className:'x',textContent:'×',ariaLabel:T('Delete'),onclick:()=>{n.items.splice(i,1);redraw(n)}}),
+      field(x,'date','datetime-local','Date / time'),el('button',{type:'button',className:'st s'+x.status,textContent:T(STATUS[x.status]),onclick:()=>{x.status=(x.status+1)%3;redraw(n)}})]);
+    li.style.borderColor=x.color;return li;
+  }),el('button',{type:'button',className:'add',textContent:T('+ Add Milestone'),onclick:()=>{n.items.push(milestone(''));redraw(n)}})])]);
+}
+const milestone=title=>({id:uid(),title,date:'',status:0,color:'#0a84ff'});
+function card(n){const c=baseCard(n);if(n.type==='note')c.append(chips(n.text,n.urls));return c}
+function baseCard(n){
   const title=el('input',{value:n.title,placeholder:T(n.type==='image'?'Scene label':n.type==='table'?'Schedule title':'Note title'),oninput:e=>{n.title=e.target.value;save()}});
   title.setAttribute('aria-label','Title');
-  const body=n.type==='table'?table(n):n.type==='image'?el('img',{src:n.img,alt:n.title||'Reference image',draggable:false})
+  const body=n.type==='timeline'?timeline(n):n.type==='table'?table(n):n.type==='image'?el('img',{src:n.img,alt:n.title||'Reference image',draggable:false})
     :el('textarea',{value:n.text,placeholder:T('Scene description, director’s note or script beat'),oninput:e=>{n.text=e.target.value;save()}});
   const c=el('article',{className:'card'+(sel===n.id?' sel':'')+(picked.has(n.id)?' picked':'')},[el('div',{className:'head'},[title]),body,...[...'tlbr'].map(p=>{const d=el('div',{className:'port'});d.dataset.p=p;return d}),el('div',{className:'size'})]);
   c.dataset.id=n.id;place(n,c);return c;
@@ -503,6 +602,8 @@ function inspector(){
       field('Custom tint','color',n.bg,set('bg')),field('Text color','color',n.color,set('color')),
       field('Font size','range',n.size,set('size'),{min:10,max:32}));
     if(n.type==='table')items.push(...tableTools(n));
+    if(n.type==='note')items.push(button('Add Link',()=>{let u=(prompt(T('Link address (URL)'))||'').trim();if(!u)return;if(!/^https?:\/\//i.test(u))u='https://'+u;(n.urls||(n.urls=[])).push({u,l:(prompt(T('Label (optional)'))||'').trim()});redraw(n)}));
+    if(n.type==='note'&&n.urls&&n.urls.length)items.push(button('Remove last link',()=>{n.urls.pop();redraw(n)}));
     if(n.type==='note'){
       const insert=t=>{const a=box.querySelector(`[data-id="${CSS.escape(n.id)}"] textarea`);n.mono=true;paint();
         a.setRangeText((a.value&&a.selectionStart?'\n\n':'')+t,a.selectionStart,a.selectionEnd,'end');n.text=a.value;a.focus();inspector();save()};
@@ -583,7 +684,7 @@ function addImages(files,x,y){
 view.addEventListener('pointerdown',e=>{
   if(drag||e.button>1)return;
   const t=e.target,c=t.closest('.card'),n=c&&node(c.dataset.id),start={sx:e.clientX,sy:e.clientY,pid:e.pointerId};
-  if(!space&&e.button===0&&!['select','pan'].includes(tool)&&!t.matches('.port,.size')){
+  if(!space&&e.button===0&&!['select','pan'].includes(tool)&&!t.matches('.port,.size,a')){
     e.preventDefault();document.activeElement.blur();const p=toWorld(e.clientX,e.clientY);
     if(tool==='erase'||tool==='line'){drag={...start,type:'erase'};erase(p)}
     else{const k={...opt[tool],id:uid(),pts:[p,[p[0]+.1,p[1]]]};S.ink.push(k);drag={...start,type:'draw',k};drawInk();$('empty').hidden=true}
@@ -599,7 +700,7 @@ view.addEventListener('pointerdown',e=>{
   if(sel!==n.id)select(n.id);
   if(t.matches('.port')){drag={...start,type:'link',n,p:t.dataset.p};view.classList.add('linking')}
   else if(t.matches('.size'))drag={...start,type:'size',n,c,w:n.w,h:n.h};
-  else if(t.matches('.head,img'))drag={...start,type:'move',n,c,x:n.x,y:n.y};
+  else if(t.matches('.head,img:not(.thumb)'))drag={...start,type:'move',n,c,x:n.x,y:n.y};
   if(drag){e.preventDefault();document.activeElement.blur()}
 });
 addEventListener('pointermove',e=>{
@@ -644,7 +745,7 @@ function zoom(z,x=innerWidth/2,y=innerHeight/2){
   S.view={x:x-wx*z,y:y-wy*z,z};applyView();save();
 }
 view.addEventListener('wheel',e=>{
-  const sc=e.target.closest('textarea,.tw');if(sc&&!e.ctrlKey&&sc.scrollHeight>sc.clientHeight)return;
+  const sc=e.target.closest('textarea,.tw,.tl');if(sc&&!e.ctrlKey&&sc.scrollHeight>sc.clientHeight)return;
   e.preventDefault();zoom(S.view.z*Math.exp(-e.deltaY*(e.deltaMode?.05:.0015)),e.clientX,e.clientY);
 },{passive:false});
 $('in').onclick=()=>zoom(S.view.z*1.2);
@@ -657,6 +758,7 @@ $('fit').onclick=()=>{
 };
 
 /* Keyboard, drop, toolbar */
+addEventListener('keydown',e=>{if(!e.altKey||e.code!=='KeyS'||blocked())return;e.preventDefault();e.stopImmediatePropagation();document.activeElement.blur();add({});cardEl(S.nodes.at(-1)).querySelector('input').focus()},true);
 const typing=()=>document.activeElement.matches('input,textarea,select');
 addEventListener('keydown',e=>{const t={v:'select',h:'pan',p:'pen',e:'erase',a:'arrow'}[e.key.toLowerCase()];if(t&&!typing()&&!blocked()&&!e.ctrlKey&&!e.metaKey)setTool(t)});
 addEventListener('keydown',e=>{
@@ -699,10 +801,10 @@ function bounds(){
 }
 async function shot(type){
   let q=bounds();if(!q)return status('Nothing to export yet.');
-  const x=q[0]-120,y=q[1]-120,w=q[2]+240,h=q[3]+240,old=sel;select(null);status('Exporting…');exporting=true;
+  const x=q[0]-120,y=q[1]-120,w=q[2]+240,h=q[3]+240,old=sel;select(null);S.nodes.forEach(fit);status('Exporting…');exporting=true;
   for(const v of [svg,ink]){Object.assign(v.style,{left:x+'px',top:y+'px',width:w+'px',height:h+'px'});v.setAttribute('viewBox',`${x} ${y} ${w} ${h}`)}
   try{
-    const url=await htmlToImage.toPng(world,{width:w,height:h,pixelRatio:Math.min(2,Math.sqrt(6e7/(w*h))),backgroundColor:getComputedStyle(document.body).backgroundColor,style:{transform:`translate(${-x}px,${-y}px)`},filter:e=>!(e.classList&&(e.classList.contains('port')||e.classList.contains('size')||e.classList.contains('dot')))});
+    const url=await htmlToImage.toPng(world,{width:w,height:h,pixelRatio:Math.min(2,Math.sqrt(6e7/(w*h))),backgroundColor:getComputedStyle(document.body).backgroundColor,style:{transform:`translate(${-x}px,${-y}px)`},filter:e=>!(e.classList&&(e.classList.contains('port')||e.classList.contains('size')||['dot','cam','x','add'].some(k=>e.classList.contains(k))))});
     const name='dayu-pictures-whiteboard';
     if(type==='pdf'){const d=new jspdf.jsPDF({orientation:w>h?'landscape':'portrait',unit:'px',format:[w,h],hotfixes:['px_scaling']});d.addImage(url,'PNG',0,0,w,h);d.save(name+'.pdf')}
     else if(type==='jpg'){const im=new Image();im.src=url;await im.decode();const cv=el('canvas',{width:im.width,height:im.height});cv.getContext('2d').drawImage(im,0,0);el('a',{href:cv.toDataURL('image/jpeg',.92),download:name+'.jpg'}).click()}
@@ -754,7 +856,7 @@ function menu(x,y,list){
 addEventListener('pointerdown',e=>{if(!$('menu').contains(e.target))$('menu').hidden=true},true);
 function context(x,y){
   const has=ids().size;
-  menu(x,y,[...(has?[['Copy',copy],['Delete',del]]:[]),['Paste',()=>paste(null,x,y)],['Arrange',arrange],['Select all',()=>{[...S.nodes,...S.ink].forEach(o=>picked.add(o.id));sel=null;render()}]]);
+  menu(x,y,[['Add Note',()=>{add({},x,y);const n=S.nodes.at(-1);[n.x,n.y]=toWorld(x,y);render();save()}],...(has?[['Copy',copy],['Delete',del]]:[]),['Paste',()=>paste(null,x,y)],['Arrange',arrange],['Select all',()=>{[...S.nodes,...S.ink].forEach(o=>picked.add(o.id));sel=null;render()}]]);
 }
 function del(){const d=ids();S.nodes=S.nodes.filter(n=>!d.has(n.id));S.ink=S.ink.filter(k=>!d.has(k.id));S.links=S.links.filter(l=>!d.has(l.id)&&!d.has(l.a)&&!d.has(l.b));picked.clear();sel=null;render();save()}
 const png=src=>new Promise(ok=>{const im=new Image();im.onload=()=>{const cv=el('canvas',{width:im.width,height:im.height});cv.getContext('2d').drawImage(im,0,0);cv.toBlob(ok,'image/png')};im.src=src});
@@ -796,7 +898,7 @@ function arrange(){
 /* Pointer: area tool, group move, pinch zoom */
 const touches=new Map();let pinch=null;
 view.addEventListener('pointerdown',e=>{
-  if(e.target.matches('.port, .size'))return;
+  if(e.target.matches('.port, .size, a'))return;
   if(e.pointerType==='touch'){touches.set(e.pointerId,e);if(touches.size>1){if(drag&&drag.type==='draw')S.ink=S.ink.filter(k=>k!==drag.k);drag=pinch=null;$('marquee').hidden=true;drawInk();e.stopImmediatePropagation();return}}
   if(e.button!==0||space||drag)return;
   const c=e.target.closest('.card'),id=c?c.dataset.id:e.target.dataset.id,start={sx:e.clientX,sy:e.clientY,pid:e.pointerId};
@@ -833,9 +935,9 @@ for(const id of ['addTbl','guideBtn','settingsBtn','addNote','addImg','imp','cle
 /* Language, settings, guide */
 var lang='ms';try{if(localStorage.getItem('lang')==='en')lang='en'}catch(e){}
 function T(t){return lang==='ms'&&MS[t]||t}
-const NAV={share:['Share','Kongsi'],back:['Projects','Projek'],addNote:['Note','Nota'],addImg:['Image','Imej'],addTbl:['Schedule','Jadual'],'t-select':['Select','Pilih','V'],'t-area':['Area','Kawasan','S'],'t-pan':['Pan','Gerak','H'],'t-pen':['Pen','Pen','P'],'t-hl':['Highlight','Serlah'],'t-arrow':['Arrow','Anak panah','A'],'t-erase':['Eraser','Pemadam','E'],'t-line':['Line eraser','Padam garisan'],undo:['Undo','Buat asal','Ctrl+Z'],redo:['Redo','Buat semula','Ctrl+Y'],canvasBtn:['Canvas','Kanvas'],save:['Save / Export','Simpan / Eksport'],imp:['Import','Import'],clear:['Clear','Kosongkan'],guideBtn:['Guide','Panduan'],settingsBtn:['Settings','Tetapan']};
-const HELP={share:['Copy the project link for your team','Salin pautan projek untuk pasukan'],back:['Save and return to the project list','Simpan dan kembali ke senarai projek'],addNote:['Add a note or script beat','Tambah nota atau babak skrip'],addImg:['Add reference images (or drop them in)','Tambah imej rujukan (atau seret masuk)'],addTbl:['Add a shooting schedule','Tambah jadual penggambaran'],'t-select':['Select and drag cards','Pilih dan seret kad'],'t-area':['Drag a box to select many','Seret kotak untuk pilih banyak'],'t-pan':['Move around the board','Gerakkan papan'],'t-pen':['Draw freehand','Lukis bebas'],'t-hl':['Highlight ideas','Serlahkan idea'],'t-arrow':['Draw an arrow','Lukis anak panah'],'t-erase':['Erase parts of a drawing','Padam sebahagian lukisan'],'t-line':['Erase a whole stroke','Padam satu garisan penuh'],undo:['Undo / Redo (Ctrl+Z / Ctrl+Y)','Buat asal / semula (Ctrl+Z / Ctrl+Y)'],canvasBtn:['Grid and snap','Grid dan lekat ke grid'],save:['Export PDF, PNG, JPG or JSON','Eksport PDF, PNG, JPG atau JSON'],imp:['Open a JSON project','Buka projek JSON'],clear:['Empty the board','Kosongkan papan'],settingsBtn:['Theme and language','Tema dan bahasa']};
-const MS={'All':'Semua','My Projects':'Projek Saya','Shared':'Dikongsi','Remove from List':'Buang dari Senarai','Link copied!':'Pautan disalin!','Link copied! It works for others after Firebase is set up.':'Pautan disalin! Orang lain boleh guna selepas Firebase disediakan.','Copy this link':'Salin pautan ini','Loading…':'Memuatkan…','Invalid project link.':'Pautan projek tidak sah.','This shared project is no longer available.':'Projek dikongsi ini tidak lagi tersedia.','This shared board will load once Firebase is set up.':'Papan dikongsi ini akan dimuatkan selepas Firebase disediakan.','Offline. Changes are saved on this device.':'Luar talian. Perubahan disimpan pada peranti ini.','Could not sync. Your work is saved on this device.':'Gagal segerak. Kerja anda disimpan pada peranti ini.','Board is too large to sync.':'Papan terlalu besar untuk disegerak.','Sharing failed. Check your connection and try again.':'Gagal kongsi. Semak sambungan dan cuba lagi.','Could not delete. Check your connection and try again.':'Gagal padam. Semak sambungan dan cuba lagi.','No shared projects yet. Open a link from your team to add one.':'Belum ada projek dikongsi. Buka pautan daripada pasukan untuk menambahnya.','Settings':'Tetapan','Pre-Production Projects':'Projek Pra-Produksi','New Project':'Projek Baru','New project':'Projek baru','Rename project':'Namakan semula projek','Rename':'Namakan semula','Save':'Simpan','Create':'Cipta','Film or drama title':'Tajuk filem / drama','No projects yet. Create your first one to start planning.':'Belum ada projek. Cipta projek pertama untuk mula merancang.','Could not load your projects. Reload to try again.':'Projek tidak dapat dimuatkan. Muat semula untuk cuba lagi.','Could not open this project.':'Projek ini tidak dapat dibuka.','Card':'Kad','Connection':'Sambungan','Drawing':'Lukisan','Canvas':'Kanvas','Color':'Warna','Thickness':'Ketebalan','Opacity':'Kelegapan','Heads':'Hujung','Arrowhead':'Kepala panah','Style':'Gaya','Soft glow':'Cahaya lembut','single':'satu','double':'dua','chevron':'terbuka','triangle':'segi tiga','solid':'penuh','dashed':'putus-putus','dotted':'bertitik','animated':'beranimasi','dots':'titik','lines':'garisan','none':'tiada','Delete drawing':'Padam lukisan','Custom tint':'Warna latar','Text color':'Warna teks','Font size':'Saiz huruf','Screenplay font':'Fon skrip','Slugline':'Tajuk babak','Action':'Aksi','Dialogue':'Dialog','Line color':'Warna garisan','Grid':'Grid','Snap to grid':'Lekat ke grid','Delete card':'Padam kad','Delete connection':'Padam sambungan','Close':'Keluar','Cancel':'Batal','Copy':'Salin','Delete':'Padam','Paste':'Tampal','Arrange':'Susun','Select all':'Pilih semua','Replace board':'Ganti papan','Clear board':'Kosongkan papan','Replace the current board with this project? Export first if you want to keep it.':'Ganti papan semasa dengan projek ini? Eksport dahulu jika mahu simpan.','Clear every card, connection and drawing? This cannot be undone.':'Padam semua kad, sambungan dan lukisan? Tindakan ini tidak boleh dibatalkan.','Saving…':'Menyimpan…','Saved':'Disimpan','Not saved. Export a backup.':'Tidak disimpan. Eksport sandaran.','Auto-save unavailable. Export to keep your work.':'Auto-simpan tiada. Eksport untuk simpan kerja anda.','Nothing to export yet.':'Belum ada apa untuk dieksport.','Exporting…':'Mengeksport…','Exported':'Sudah dieksport','Export failed. Check your connection and try again.':'Eksport gagal. Semak sambungan dan cuba lagi.','That file is not a whiteboard project.':'Fail itu bukan projek papan putih.','Copied':'Disalin','Copied in this board only':'Disalin dalam papan ini sahaja','Nothing to paste yet.':'Belum ada apa untuk ditampal.','Scene label':'Label babak','Note title':'Tajuk nota','Schedule title':'Tajuk jadual','Scene description, director’s note or script beat':'Huraian babak, nota pengarah atau skrip','+ Row':'+ Baris','- Row':'- Baris','+ Column':'+ Lajur','- Column':'- Lajur','Column':'Lajur','Row':'Baris','Row colour':'Warna baris','Header colour':'Warna kepala','Stripe tint':'Warna jalur','None':'Tiada','Break / Meal':'Rehat / Makan','Night shoot':'Syuting malam','Priority / Action':'Keutamaan / Aksi','Wrapped / Done':'Selesai','Appearance':'Tema','Light':'Cerah','Dark':'Gelap','Language':'Bahasa'};
+const NAV={addTl:['Timeline','Garis Masa'],share:['Share','Kongsi'],back:['Projects','Projek'],addNote:['Note','Nota'],addImg:['Image','Imej'],addTbl:['Schedule','Jadual'],'t-select':['Select','Pilih','V'],'t-area':['Area','Kawasan','S'],'t-pan':['Pan','Gerak','H'],'t-pen':['Pen','Pen','P'],'t-hl':['Highlight','Serlah'],'t-arrow':['Arrow','Anak panah','A'],'t-erase':['Eraser','Pemadam','E'],'t-line':['Line eraser','Padam garisan'],undo:['Undo','Buat asal','Ctrl+Z'],redo:['Redo','Buat semula','Ctrl+Y'],canvasBtn:['Canvas','Kanvas'],save:['Save / Export','Simpan / Eksport'],imp:['Import','Import'],clear:['Clear','Kosongkan'],guideBtn:['Guide','Panduan'],settingsBtn:['Settings','Tetapan']};
+const HELP={addTl:['Add a production timeline','Tambah garis masa produksi'],share:['Copy the project link for your team','Salin pautan projek untuk pasukan'],back:['Save and return to the project list','Simpan dan kembali ke senarai projek'],addNote:['Add a note or script beat','Tambah nota atau babak skrip'],addImg:['Add reference images (or drop them in)','Tambah imej rujukan (atau seret masuk)'],addTbl:['Add a shooting schedule','Tambah jadual penggambaran'],'t-select':['Select and drag cards','Pilih dan seret kad'],'t-area':['Drag a box to select many','Seret kotak untuk pilih banyak'],'t-pan':['Move around the board','Gerakkan papan'],'t-pen':['Draw freehand','Lukis bebas'],'t-hl':['Highlight ideas','Serlahkan idea'],'t-arrow':['Draw an arrow','Lukis anak panah'],'t-erase':['Erase parts of a drawing','Padam sebahagian lukisan'],'t-line':['Erase a whole stroke','Padam satu garisan penuh'],undo:['Undo / Redo (Ctrl+Z / Ctrl+Y)','Buat asal / semula (Ctrl+Z / Ctrl+Y)'],canvasBtn:['Grid and snap','Grid dan lekat ke grid'],save:['Export PDF, PNG, JPG or JSON','Eksport PDF, PNG, JPG atau JSON'],imp:['Open a JSON project','Buka projek JSON'],clear:['Empty the board','Kosongkan papan'],settingsBtn:['Theme and language','Tema dan bahasa']};
+const MS={'Add Note':'Tambah Nota','Add Link':'Tambah Pautan','Remove last link':'Buang pautan akhir','Link address (URL)':'Alamat pautan (URL)','Label (optional)':'Label (pilihan)','Add image':'Tambah imej','Remove image':'Buang imej','Could not read that image.':'Imej tidak dapat dibaca.','To Do':'Belum Mula','In Progress':'Sedang Jalan','Done':'Selesai','+ Add Milestone':'+ Tambah Fasa','Phase / task':'Fasa / tugasan','Date / time':'Tarikh / masa','Colour tag':'Warna tag','Undo':'Buat asal','Copy link':'Salin pautan','Unlock':'Buka','Enter Project Password':'Masukkan Kata Laluan Projek','Incorrect password':'Kata laluan salah','Set a project password':'Tetapkan kata laluan projek','Update project password':'Kemas kini kata laluan projek','Save & copy link':'Simpan & salin pautan','Use at least 6 characters.':'Guna sekurang-kurangnya 6 aksara.','Cannot check the password while offline.':'Kata laluan tidak dapat disemak tanpa internet.','All':'Semua','My Projects':'Projek Saya','Shared':'Dikongsi','Remove from List':'Buang dari Senarai','Link copied!':'Pautan disalin!','Link copied! It works for others after Firebase is set up.':'Pautan disalin! Orang lain boleh guna selepas Firebase disediakan.','Copy this link':'Salin pautan ini','Loading…':'Memuatkan…','Invalid project link.':'Pautan projek tidak sah.','This shared project is no longer available.':'Projek dikongsi ini tidak lagi tersedia.','This shared board will load once Firebase is set up.':'Papan dikongsi ini akan dimuatkan selepas Firebase disediakan.','Offline. Changes are saved on this device.':'Luar talian. Perubahan disimpan pada peranti ini.','Could not sync. Your work is saved on this device.':'Gagal segerak. Kerja anda disimpan pada peranti ini.','Board is too large to sync.':'Papan terlalu besar untuk disegerak.','Sharing failed. Check your connection and try again.':'Gagal kongsi. Semak sambungan dan cuba lagi.','Could not delete. Check your connection and try again.':'Gagal padam. Semak sambungan dan cuba lagi.','No shared projects yet. Open a link from your team to add one.':'Belum ada projek dikongsi. Buka pautan daripada pasukan untuk menambahnya.','Settings':'Tetapan','Pre-Production Projects':'Projek Pra-Produksi','New Project':'Projek Baru','New project':'Projek baru','Rename project':'Namakan semula projek','Rename':'Namakan semula','Save':'Simpan','Create':'Cipta','Film or drama title':'Tajuk filem / drama','No projects yet. Create your first one to start planning.':'Belum ada projek. Cipta projek pertama untuk mula merancang.','Could not load your projects. Reload to try again.':'Projek tidak dapat dimuatkan. Muat semula untuk cuba lagi.','Could not open this project.':'Projek ini tidak dapat dibuka.','Card':'Kad','Connection':'Sambungan','Drawing':'Lukisan','Canvas':'Kanvas','Color':'Warna','Thickness':'Ketebalan','Opacity':'Kelegapan','Heads':'Hujung','Arrowhead':'Kepala panah','Style':'Gaya','Soft glow':'Cahaya lembut','single':'satu','double':'dua','chevron':'terbuka','triangle':'segi tiga','solid':'penuh','dashed':'putus-putus','dotted':'bertitik','animated':'beranimasi','dots':'titik','lines':'garisan','none':'tiada','Delete drawing':'Padam lukisan','Custom tint':'Warna latar','Text color':'Warna teks','Font size':'Saiz huruf','Screenplay font':'Fon skrip','Slugline':'Tajuk babak','Action':'Aksi','Dialogue':'Dialog','Line color':'Warna garisan','Grid':'Grid','Snap to grid':'Lekat ke grid','Delete card':'Padam kad','Delete connection':'Padam sambungan','Close':'Keluar','Cancel':'Batal','Copy':'Salin','Delete':'Padam','Paste':'Tampal','Arrange':'Susun','Select all':'Pilih semua','Replace board':'Ganti papan','Clear board':'Kosongkan papan','Replace the current board with this project? Export first if you want to keep it.':'Ganti papan semasa dengan projek ini? Eksport dahulu jika mahu simpan.','Clear every card, connection and drawing? This cannot be undone.':'Padam semua kad, sambungan dan lukisan? Tindakan ini tidak boleh dibatalkan.','Saving…':'Menyimpan…','Saved':'Disimpan','Not saved. Export a backup.':'Tidak disimpan. Eksport sandaran.','Auto-save unavailable. Export to keep your work.':'Auto-simpan tiada. Eksport untuk simpan kerja anda.','Nothing to export yet.':'Belum ada apa untuk dieksport.','Exporting…':'Mengeksport…','Exported':'Sudah dieksport','Export failed. Check your connection and try again.':'Eksport gagal. Semak sambungan dan cuba lagi.','That file is not a whiteboard project.':'Fail itu bukan projek papan putih.','Copied':'Disalin','Copied in this board only':'Disalin dalam papan ini sahaja','Nothing to paste yet.':'Belum ada apa untuk ditampal.','Scene label':'Label babak','Note title':'Tajuk nota','Schedule title':'Tajuk jadual','Scene description, director’s note or script beat':'Huraian babak, nota pengarah atau skrip','+ Row':'+ Baris','- Row':'- Baris','+ Column':'+ Lajur','- Column':'- Lajur','Column':'Lajur','Row':'Baris','Row colour':'Warna baris','Header colour':'Warna kepala','Stripe tint':'Warna jalur','None':'Tiada','Break / Meal':'Rehat / Makan','Night shoot':'Syuting malam','Priority / Action':'Keutamaan / Aksi','Wrapped / Done':'Selesai','Appearance':'Tema','Light':'Cerah','Dark':'Gelap','Language':'Bahasa'};
 function applyLang(){
   const k=lang==='ms'?1:0;document.documentElement.lang=lang;
   for(const[id,v]of Object.entries(NAV)){const b=$(id);b.querySelector('span').textContent=v[k];b.ariaLabel=v[k];b.title=v[k]+(v[2]?` (${v[2]})`:'')}
@@ -846,7 +948,7 @@ function applyLang(){
   $('out').ariaLabel=k?'Zum keluar':'Zoom out';$('in').ariaLabel=k?'Zum masuk':'Zoom in';$('hide').ariaLabel=k?'Sembunyi / tunjuk bar alat':'Hide / show toolbars';
   document.querySelector('.credit').textContent=(k?'Oleh':'By')+" D'Ayu Pictures";$('status').textContent='';$('menu').hidden=true;
   const rows=Object.entries(HELP).map(([id,v])=>`<div class="g">${$(id).querySelector('svg').outerHTML}<span><b>${NAV[id][k]}</b>${NAV[id][2]&&id!=='undo'?` (${NAV[id][2]})`:''}: ${v[k]}</span></div>`).join('');
-  $('guide').firstElementChild.innerHTML=`<h2>${k?'Panduan':'Guide'}</h2><div class="tip">💡 <b>${k?'Klik Tengah Tetikus (roda skrol) + seret':'Middle click (scroll wheel) + drag'}</b> ${k?'atau':'or'} <b>${k?'Space + seret':'Spacebar + drag'}</b>: ${k?'gerakkan papan bila-bila masa. Titik biru pada kad boleh diseret untuk menyambung.':'move around the board at any time. Drag a card’s blue dot to link it.'}</div>${rows}<form method="dialog"><button class="primary">${k?'Keluar':'Close'}</button></form>`;
+  $('guide').firstElementChild.innerHTML=`<h2>${k?'Panduan':'Guide'}</h2><div class="tip">💡 <b>${k?'Klik Tengah Tetikus (roda skrol) + seret':'Middle click (scroll wheel) + drag'}</b> ${k?'atau':'or'} <b>${k?'Space + seret':'Spacebar + drag'}</b>: ${k?'gerakkan papan bila-bila masa. Titik biru pada kad boleh diseret untuk menyambung.':'move around the board at any time. Drag a card’s blue dot to link it.'}<br><b>Alt+S</b> ${k?'atau klik kanan → Tambah Nota':'or right-click → Add Note'}. ${k?'Skrin sentuh: ketik dua kali dengan dua jari untuk buat asal.':'Touch: double-tap with two fingers to undo.'}</div>${rows}<form method="dialog"><button class="primary">${k?'Keluar':'Close'}</button></form>`;
   render();hub();$('hnote').textContent='';
 }
 const pane=$('settings');
@@ -861,6 +963,19 @@ $('guideBtn').onclick=()=>$('guide').showModal();
 $('guide').onclick=e=>{if(e.target===$('guide'))$('guide').close()};
 $('addTbl').onclick=()=>add({type:'table',w:560,h:300,size:13,title:lang==='ms'?'Jadual Penggambaran':'Shooting Schedule',head:'#0a66d8',zebra:'#8e8e93',cols:lang==='ms'?['Masa','Babak / Scene','Lokasi','Catatan']:['Time','Scene','Location','Notes'],rows:[1,2,3,4].map(()=>({tag:'',c:['','','','']}))});
 applyLang();
+$('addTl').onclick=()=>add({type:'timeline',w:340,h:390,size:13,title:lang==='ms'?'Garis Masa':'Timeline',items:(lang==='ms'?['Pra-produksi','Penggambaran','Pasca-produksi']:['Pre-production','Shooting','Post-production']).map(milestone)});
+box.addEventListener('input',e=>{if(!e.target.matches('textarea'))return;const td=e.target.closest('td'),old=(td||e.target.closest('[data-id]')).querySelector('.links');if(old){const n=S.nodes.find(n=>n.id===e.target.closest('[data-id]').dataset.id);old.replaceWith(chips(e.target.value,td?[]:n.urls))}});
+/* Compact screens: tools move to the right-hand dock */
+const compact=matchMedia('(max-width:1024px),(pointer:coarse)'),groups=[...document.querySelectorAll('#top .grp')];
+$('top').append($('settingsBtn'));const anchor=$('imgFile');
+function layout(){for(const g of groups)compact.matches?$('dock').append(g):$('top').insertBefore(g,anchor);if(!compact.matches)$('top').insertBefore($('settingsBtn'),anchor)}
+compact.addEventListener('change',layout);layout();
+/* Two-finger double-tap = undo */
+let tap=null,lastTap=0;
+view.addEventListener('touchstart',e=>{if(e.touches.length===2)tap={t:Date.now(),p:new Map([...e.touches].map(t=>[t.identifier,[t.clientX,t.clientY]]))};else if(e.touches.length>2)tap=null},{passive:true});
+view.addEventListener('touchmove',e=>{if(tap)for(const t of e.touches){const p=tap.p.get(t.identifier);if(p&&Math.hypot(t.clientX-p[0],t.clientY-p[1])>14)tap=null}},{passive:true});
+view.addEventListener('touchcancel',()=>tap=null);
+view.addEventListener('touchend',e=>{if(!tap||e.touches.length)return;const now=Date.now();if(now-tap.t<350){if(now-lastTap<350){travel(-1);toast('Undo');lastTap=0}else lastTap=now}tap=null});
 boot();
 </script>
 </body>
