@@ -151,6 +151,19 @@ body.home #dock,.hideui #dock,.busy #dock{visibility:hidden}
 #me{width:min(340px,92vw);margin:auto;padding:20px;border-radius:28px;color:var(--ink)}#me form{display:grid;gap:12px}#me input:not([type=color]){padding:11px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:16px}
 #me .sw{display:flex;flex-wrap:wrap;gap:7px;align-items:center}#me .sw button{width:30px;height:30px;border-radius:50%;padding:0}#me .sw .on{outline:3px solid var(--ink)}#mePic svg{width:72px;height:72px;display:block;margin:auto}
 #curs{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:4}.cur{position:absolute;left:0;top:0;transition:transform 80ms linear}.cur>svg{width:18px;height:18px;display:block}.cur b{display:flex;gap:4px;align-items:center;margin-left:12px;padding:2px 9px 2px 3px;border-radius:20px;color:#fff;font-size:12px;white-space:nowrap;text-shadow:0 1px 2px #0008}.cur b svg{width:20px;height:20px}
+#selui{position:fixed;z-index:4;pointer-events:none}body.home #selui{display:none}
+#selui button{pointer-events:auto;touch-action:none;position:absolute;display:grid;place-items:center;padding:0}
+#selui .h{width:30px;height:30px;margin:-15px;background:none}.h:before{content:"";width:13px;height:13px;border-radius:9px;background:#fff;border:2px solid var(--accent)}
+#selui .h[data-d=e]:before,#selui .h[data-d=w]:before{width:8px;height:24px}
+.h[data-d=nw]{left:0;top:0;cursor:nwse-resize}.h[data-d=ne]{left:100%;top:0;cursor:nesw-resize}.h[data-d=sw]{left:0;top:100%;cursor:nesw-resize}.h[data-d=se]{left:100%;top:100%;cursor:nwse-resize}.h[data-d=w]{left:0;top:50%;cursor:ew-resize}.h[data-d=e]{left:100%;top:50%;cursor:ew-resize}
+#selui .pill{position:absolute;left:50%;transform:translateX(-50%);display:flex;gap:2px;padding:4px;pointer-events:auto;border-radius:30px}#selui .pill button{position:static;width:40px;height:36px;border-radius:20px}#selui .pill .on{background:var(--accent);color:#fff}
+#selui svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#selui .mv{left:50%;margin-left:-22px;width:44px;height:44px;border-radius:50%;cursor:move;color:var(--ink)}
+#selui.locked .h,#selui.locked .mv,.card.sel .size{display:none}
+.card.sel .port[data-p=t]{top:-30px}.card.sel .port[data-p=b]{bottom:-30px}.card.sel .port[data-p=l]{left:-30px}.card.sel .port[data-p=r]{right:-30px}
+@media(pointer:coarse){#selui .h{width:40px;height:40px;margin:-20px}}
+#gone{margin:auto;width:min(360px,90vw);padding:30px 24px;border-radius:30px;text-align:center;color:var(--ink)}#gone::backdrop{background:rgba(0,0,0,.3);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+#gone form{display:grid;gap:12px;justify-items:center}#gone svg{width:52px;height:52px;fill:none;stroke:#ff9f0a;stroke-width:1.6;stroke-linecap:round}#gone p{color:var(--mute);line-height:1.5}#gone button{padding:12px 22px}
 </style>
 </head>
 <body class="home">
@@ -229,7 +242,7 @@ async function boot(){
   try{
     if(db)await edit((l,st)=>{const g=st.get('board');g.onsuccess=()=>{const d=g.result;if(!d)return;const id=uid();l.push({id,name:'Projek Pertama',updatedAt:Date.now(),count:d.nodes?.length||0});st.put(d,'p:'+id);st.put(l,'index');st.delete('board')}});
     await refresh();
-    const q=new URLSearchParams(location.search).get('project');if(q)await join(q);
+    const q=new URLSearchParams(location.search).get('project');if(q!==null)await join(q);
     if(!db)note('Auto-save unavailable. Export to keep your work.');
   }catch(e){note('Could not load your projects. Reload to try again.')}
 }
@@ -237,7 +250,8 @@ const note=t=>$('hnote').textContent=T(t);
 async function openProject(id){
   if(busy)return;busy=true;
   try{
-    const p=projects.find(x=>x.id===id);if(p&&p.isShared&&!await unlock(p)){busy=false;return}
+    const p=projects.find(x=>x.id===id);if(p&&p.isShared&&CLOUD&&await exists(id)===false){dead(id);busy=false;return}
+    if(p&&p.isShared&&!await unlock(p)){busy=false;return}
     let data=await get('p:'+id);
     if(p&&!data&&p.isShared){
       if(!CLOUD){note('This shared board will load once Firebase is set up.');busy=false;return}
@@ -248,7 +262,7 @@ async function openProject(id){
     $('pname').textContent=$('pname').title=p.name;$('settings').hidden=true;note('');
     setTool('select');status('');record();document.body.classList.remove('home');
     if(p.cloud){history.replaceState(null,'','?project='+id);listen(cur)}
-  }catch(e){note(e.message==='gone'?'This shared project is no longer available.':'Could not open this project.')}
+  }catch(e){e.message==='gone'?dead(id):note('Could not open this project.')}
   busy=false;
 }
 async function leave(){
@@ -369,7 +383,7 @@ async function listen(p){
     watch.on('value',snap=>{
       const v=snap.val();
       if(v&&v.doc){start(p);if(!incoming||v.doc!==incoming.doc||v.name!==incoming.name){incoming=v;apply()}}
-      else if(p.isShared){toast('This shared project is no longer available.');unwatch()}
+      else if(p.isShared)vanished(p);
       else upload(cur).catch(()=>toast('Could not sync. Your work is saved on this device.'));
     },()=>toast('Could not sync. Your work is saved on this device.'));
   }catch(e){toast('Offline. Changes are saved on this device.')}
@@ -436,10 +450,10 @@ async function share(){
   busy=false;
 }
 async function join(id){
-  if(!/^[\w-]{6,64}$/.test(id))return note('Invalid project link.');
+  if(!/^[\w-]{6,64}$/.test(id))return dead();
   if(!projects.some(p=>p.id===id)){
     let name=lang==='ms'?'Projek Dikongsi':'Shared Project';
-    if(CLOUD)try{const d=await fb();if(!(await within(d.ref(`boards/${id}/passHash`).get())).val()){const r=(await within(d.ref(`boards/${id}/s/open/name`).get())).val();if(r===null)return note('This shared project is no longer available.');name=String(r).slice(0,80)}}catch(e){}
+    if(CLOUD)try{const d=await fb();if(!(await within(d.ref(`boards/${id}/passHash`).get())).val()){const r=(await within(d.ref(`boards/${id}/s/open/name`).get())).val();if(r===null)return dead(id);name=String(r).slice(0,80)}}catch(e){}
     await edit(l=>{if(!l.some(x=>x.id===id))l.push({id,name,isShared:true,cloud:true,lastOpened:Date.now(),updatedAt:Date.now(),count:0})});
     await refresh();
   }
@@ -457,7 +471,7 @@ function clean(d){
   const num=(v,f)=>Number.isFinite(v)?v:f, str=(v,f='')=>typeof v==='string'?v:f;
   const nodes=d.nodes.map(n=>({id:str(n.id,uid()),type:['image','table','timeline'].includes(n.type)?n.type:'note',...(n.type==='table'?tableData(n,str):{}),
     urls:(Array.isArray(n.urls)?n.urls:[]).filter(x=>x&&/^https?:\/\//.test(x.u)).map(x=>({u:str(x.u),l:str(x.l)})),
-    ...(n.type==='timeline'?gantt(n):{}),x:num(n.x,0),y:num(n.y,0),w:num(n.w,260),h:num(n.h,220),title:str(n.title),text:str(n.text),img:str(n.img).startsWith('data:image/')?n.img:'',bg:str(n.bg,'#ffffff'),color:str(n.color,'#1d1d1f'),size:num(n.size,14),mono:!!n.mono}));
+    ...(n.type==='timeline'?gantt(n):{}),x:num(n.x,0),y:num(n.y,0),w:num(n.w,260),h:num(n.h,220),title:str(n.title),text:str(n.text),img:str(n.img).startsWith('data:image/')?n.img:'',bg:str(n.bg,'#ffffff'),color:str(n.color,'#1d1d1f'),size:num(n.size,14),mono:!!n.mono,...(n.locked?{locked:true}:{})}));
   const ids=new Set(nodes.map(n=>n.id)), v=d.view||{};
   const ink=(Array.isArray(d.ink)?d.ink:[]).filter(k=>k&&Array.isArray(k.pts)&&k.pts.length>1&&k.pts.every(p=>Array.isArray(p)&&p.every(Number.isFinite))).map(k=>({...k,id:str(k.id,uid()),color:str(k.color,'auto'),width:num(k.width,3),op:num(k.op,1)}));
   return{ink,nodes,links:d.links.filter(l=>ids.has(l.a)&&ids.has(l.b)).map(l=>({id:str(l.id,uid()),a:l.a,b:l.b,ap:'tlbr'.includes(l.ap)?l.ap:'r',bp:'tlbr'.includes(l.bp)?l.bp:'l',color:str(l.color,'#86868b'),width:num(l.width,2),style:str(l.style,'solid')})),
@@ -616,7 +630,7 @@ function applyView(){
 function render(){box.replaceChildren(...S.nodes.map(card));drawLinks();drawInk();applyView();inspector();$('empty').hidden=S.nodes.length+S.ink.length>0}
 
 /* Inspector */
-function select(id){
+function select(id){if(id!==sel)more=null;
   if(!id||!picked.has(id))picked.clear();sel=id;
   box.querySelectorAll('.card').forEach(c=>c.classList.toggle('sel',c.dataset.id===id));
   drawLinks();drawInk();inspector();
@@ -636,7 +650,7 @@ const button=(t,fn)=>el('button',{type:'button',textContent:T(t),onclick:fn});
 function inspector(){
   const n=node(sel),l=S.links.find(k=>k.id===sel);
   const a=S.ink.find(k=>k.id===sel),o=a||(!sel&&!shut&&['pen','hl','arrow'].includes(tool)?opt[tool]:null);
-  panel.hidden=!(n||l||o||sel==='canvas');
+  panel.hidden=!((n&&more===n.id)||l||o||sel==='canvas');
   if(panel.hidden){shown='';return}
   const items=[el('b',{textContent:T(n?'Card':l?'Connection':o?'Drawing':'Canvas')})];
   if(o){
@@ -751,6 +765,7 @@ view.addEventListener('pointerdown',e=>{
     if(k){e.preventDefault();drag={...start,type:'shift',k,end,pts:k.pts.map(p=>[...p])}}return}
   if(sel!==n.id)select(n.id);
   if(t.matches('.port')){drag={...start,type:'link',n,p:t.dataset.p};view.classList.add('linking')}
+  else if(n.locked){if(grip&&t.matches('input'))t.focus()}
   else if(t.matches('.size'))drag={...start,type:'size',n,c,w:n.w,h:n.h};
   else if(grip||t.matches('.head,img:not(.thumb)'))drag={...start,type:'move',n,c,x:n.x,y:n.y,tap:grip&&t.matches('input')?t:null};
   if(drag){e.preventDefault();document.activeElement.blur()}
@@ -891,7 +906,7 @@ const picked=new Set();let clip=null,clipText='';
 const ids=()=>picked.size?picked:new Set(sel&&sel!=='canvas'?[sel]:[]);
 const items=set=>[...S.nodes,...S.ink].filter(o=>set.has(o.id));
 const rect=o=>{if(!o.pts)return[o.x,o.y,o.w,o.h];const xs=o.pts.map(p=>p[0]),ys=o.pts.map(p=>p[1]),x=Math.min(...xs),y=Math.min(...ys);return[x,y,Math.max(...xs)-x,Math.max(...ys)-y]};
-const copyOf=set=>items(set).map(o=>({o,x:o.x,y:o.y,pts:o.pts&&o.pts.map(p=>[...p])}));
+const copyOf=set=>items(set).filter(o=>!o.locked).map(o=>({o,x:o.x,y:o.y,pts:o.pts&&o.pts.map(p=>[...p])}));
 function shift(list,dx,dy){for(const i of list){if(i.pts)i.o.pts=i.pts.map(p=>[p[0]+dx,p[1]+dy]);else{i.o.x=i.x+dx;i.o.y=i.y+dy}}render()}
 function box2(d,e){Object.assign($('marquee').style,{left:Math.min(d.sx,e.clientX)+'px',top:Math.min(d.sy,e.clientY)+'px',width:Math.abs(e.clientX-d.sx)+'px',height:Math.abs(e.clientY-d.sy)+'px'});$('marquee').hidden=false}
 function finish(d,e){
@@ -1119,6 +1134,64 @@ addEventListener('pointermove',e=>{
   if(drag&&now-sentLive>90)sendLive();
 });
 addEventListener('pointerup',sendLive,true);
+/* Selection frame, quick actions and move handle (screen space, so never exported) */
+var more=null;
+const ICON={lock:'M6 11h12v9H6zM8 11V8a4 4 0 0 1 8 0v3',open:'M6 11h12v9H6zM8 11V8a4 4 0 0 1 7.500-2',dup:'M9 9h11v11H9zM5 15H4V4h11v1',del:'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13',more:'M5 12h.01M12 12h.01M19 12h.01',move:'M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3'};
+const ico=k=>`<svg viewBox="0 0 24 24"><path d="${ICON[k]}"/></svg>`;
+const ui=el('div',{id:'selui',hidden:true}),bar=el('div',{className:'pill glass'}),mv=el('button',{type:'button',className:'mv glass',innerHTML:ico('move')});
+const act=(k,fn)=>{const b=el('button',{type:'button',innerHTML:ico(k),onclick:()=>{const n=node(sel);if(n)fn(n)}});bar.append(b);return b};
+const lockB=act('open',n=>{if(n.locked)delete n.locked;else n.locked=true;save()});
+const dupB=act('dup',n=>{const c=structuredClone(n);c.id=uid();c.x+=32;c.y+=32;delete c.locked;for(const r of c.rows||[])for(const m of r.m||[])if(m)m.id=uid();S.nodes.push(c);picked.clear();sel=c.id;more=null;render();save()});
+const delB=act('del',()=>remove());
+const moreB=act('more',n=>{more=more===n.id?null:n.id;shut=false;inspector()});
+ui.append(bar,mv,...['nw','ne','sw','se','e','w'].map(d=>{const h=el('button',{type:'button',className:'h',ariaLabel:'Resize '+d,onpointerdown:e=>grab(e,d)});h.dataset.d=d;return h}));
+mv.onpointerdown=e=>grab(e);document.body.append(ui);
+function grab(e,dir){
+  const n=node(sel);if(!n||n.locked||drag||e.button)return;
+  e.stopPropagation();e.preventDefault();document.activeElement.blur();
+  const c=cardEl(n),{x,y,w,h}=n,base={pid:e.pointerId,sx:e.clientX,sy:e.clientY,n,c};
+  if(!dir){drag={...base,type:'move',x,y};return}
+  drag={...base,type:'bar',move(m){
+    const dx=(m.clientX-base.sx)/S.view.z,dy=(m.clientY-base.sy)/S.view.z;
+    const minW=n.type==='table'?n.cols.length*90:n.type==='timeline'?152+n.cols*44:180;
+    const t=c.querySelector('table'),minH=t?t.offsetHeight+c.querySelector('.head').offsetHeight+4:130;
+    n.w=Math.max(minW,snap(w+(dir.includes('w')?-dx:dx)));if(dir.includes('w'))n.x=x+w-n.w;
+    if(dir.length>1){n.h=Math.max(minH,snap(h+(dir[0]==='n'?-dy:dy)));if(dir[0]==='n')n.y=y+h-n.h}
+    place(n,c);drawLinks()}};
+}
+(function follow(){
+  requestAnimationFrame(follow);
+  const n=cur&&!exporting&&picked.size<2&&['select','pan','area'].includes(tool)&&node(sel);
+  ui.hidden=!n;if(!n)return;
+  const z=S.view.z,X=n.x*z+S.view.x,Y=n.y*z+S.view.y,W=n.w*z,H=n.h*z,gap=36*z+14;
+  Object.assign(ui.style,{left:X+'px',top:Y+'px',width:W+'px',height:H+'px'});
+  const top=document.body.matches('.busy,.hideui')?8:$('top').getBoundingClientRect().bottom+6;
+  bar.style.top=Math.max(top,Y-gap-46)-Y+'px';
+  mv.style.top=Math.min(innerHeight-60,Y+H+gap)-Y+'px';
+  if(ui.classList.contains('locked')!==!!n.locked||!lockB.title){ui.classList.toggle('locked',!!n.locked);lockB.innerHTML=ico(n.locked?'lock':'open');lockB.classList.toggle('on',!!n.locked)}
+  [[lockB,n.locked?L('Buka kunci','Unlock'):L('Kunci','Lock')],[dupB,L('Salin','Duplicate')],[delB,L('Padam','Delete')],[moreB,L('Lagi','More')],[mv,L('Alih','Move')]].forEach(([b,t])=>{if(b.title!==t)b.title=b.ariaLabel=t});
+})();
+/* Missing or deleted shared projects */
+async function exists(id){
+  try{const d=await fb(),read=async k=>(await within(d.ref(`boards/${id}/${k}`).get())).val();return await read('passHash')!==null||await read('s/open/name')!==null}
+  catch(e){return null}
+}
+async function vanished(p){
+  const w=watch,found=await exists(p.id);if(!w||watch!==w)return;
+  if(found===false)dead(p.id);
+  else if(found){unwatch();try{sessionStorage.removeItem('k:'+p.id)}catch(e){}toast(L('Kata laluan projek telah ditukar. Buka semula projek.','The project password changed. Open the project again.'));leave()}
+}
+function dead(id){
+  if($('gone'))return;
+  unwatch();clearTimeout(timer);canSave=false;cur=null;
+  document.querySelectorAll('dialog[open]').forEach(x=>x.close());
+  $('menu').hidden=$('settings').hidden=true;document.body.classList.remove('busy','hideui');document.body.classList.add('home');
+  const d=el('dialog',{id:'gone',className:'glass'});
+  d.innerHTML=`<form method="dialog"><svg viewBox="0 0 24 24"><path d="M10 7l2-2a5 5 0 0 1 7 7l-2 2M14 17l-2 2a5 5 0 0 1-7-7l2-2M4 4l2 2M18 18l2 2"/></svg><h2>${L('Projek Tidak Dijumpai','Project Not Found')}</h2><p>${L('Pautan projek ini tidak wujud atau telah dipadam oleh pemilik projek.','This project link does not exist or may have been deleted by the owner.')}</p><button class="primary">${L('Kembali ke Laman Utama','Back to Main Page')}</button></form>`;
+  d.onclose=async()=>{d.remove();history.replaceState(null,'',location.pathname);
+    try{if(id)await edit((l,st)=>{const k=l.findIndex(x=>x.id===id&&x.isShared);if(k>=0){l.splice(k,1);st.delete('p:'+id);st.delete('b:'+id)}});await refresh()}catch(e){}};
+  document.body.append(d);d.showModal();
+}
 boot();
 </script>
 </body>
