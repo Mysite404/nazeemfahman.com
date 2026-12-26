@@ -183,6 +183,55 @@
         .gear svg { transition: rotate 0.3s; }
         .gear:hover svg { rotate: 90deg; }
       }
+
+      .seg { gap: 0; padding: 0; background: none; border-radius: 0; border-bottom: 1px solid var(--line); }
+      .seg button, .seg button[aria-pressed="true"] { border-radius: 0; background: none; padding: 0 4px; border-bottom: 2px solid transparent; }
+      .seg button[aria-pressed="true"] { border-bottom-color: var(--acc); color: var(--text); }
+      .post { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 8px; }
+      .gut { position: relative; align-self: start; }
+      .gut .ava { margin: 0; }
+      .gut .plus { position: absolute; top: 22px; left: 20px; width: 20px; height: 20px; min-width: 0; min-height: 0; padding: 0; border-radius: 50%; background: var(--text); color: var(--bg); }
+      .meta { display: flex; align-items: center; gap: 8px; }
+      .meta a { font-weight: 600; color: var(--text); cursor: pointer; }
+      .meta .dots { margin-left: auto; border: 0; padding: 0; }
+      .topic { color: var(--muted); }
+      .text { white-space: pre-wrap; margin-top: 0; line-height: 1.52; }
+      .post .row { gap: 0; margin-left: -10px; }
+      .spoiler { position: relative; }
+      .spoiler > :not(button) { filter: blur(14px); pointer-events: none; }
+      .spoiler > button { position: absolute; inset: 0; margin: auto; width: max-content; height: 44px; background: var(--glass); }
+      .spoiler.shown > :not(button) { filter: none; pointer-events: auto; }
+      .spoiler.shown > button { display: none; }
+      .ptop { display: grid; grid-template-columns: 96px 1fr 96px; align-items: center; text-align: center; }
+      .ptop b { grid-column: 2; grid-row: 1; }
+      .ptop button { grid-row: 1; border: 0; padding: 0; }
+      .ptop button:first-of-type { grid-column: 1; justify-self: start; }
+      .ptop button:last-of-type { grid-column: 3; justify-self: end; }
+      .who { display: flex; justify-content: space-between; gap: 16px; margin-top: 12px; }
+      .who > div { min-width: 0; }
+      .who > .ava { width: 84px; height: 84px; flex: none; font-size: 28px; margin: 0; }
+      .follows { display: flex; align-items: center; gap: 8px; }
+      .follows button { border: 0; padding: 0; color: var(--muted); }
+      .follows .qr { margin-left: auto; color: var(--text); }
+      .faces .ava { width: 20px; height: 20px; margin-right: -6px; font-size: 10px; }
+      .duo { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 8px 0; }
+      .duo button { min-height: 38px; border-radius: 10px; font-weight: 600; }
+      .quick { display: flex; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--line); }
+      .quick button:first-of-type { flex: 1; justify-content: flex-start; border: 0; color: var(--muted); }
+      .todo { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 12px; }
+      .todo button { flex: 0 0 140px; height: 110px; border-radius: 16px; background: var(--raised); }
+      .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3px; }
+      .grid button { padding: 0; border: 0; border-radius: 0; aspect-ratio: 1; overflow: hidden; }
+      .grid .ph, .grid img { width: 100%; height: 100%; object-fit: cover; border-radius: 0; }
+      .chead { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; border-bottom: 1px solid var(--line); padding-bottom: 8px; }
+      .chead button { justify-self: start; border: 0; padding: 0; }
+      dialog:has(#post) > p { display: none; }
+      dialog > button { width: 100%; margin-bottom: 8px; }
+      .check { display: flex; align-items: center; gap: 8px; }
+      .check input { width: 20px; min-height: 20px; }
+      .bars { display: flex; align-items: flex-end; gap: 6px; height: 80px; margin: 8px 0; }
+      .bars i { flex: 1; min-height: 2px; background: var(--acc); border-radius: 4px 4px 0 0; }
+      @media (max-width: 767px) { .who > .ava { width: 68px; height: 68px; } }
     </style>
   </head>
   <body>
@@ -637,6 +686,8 @@
         repost: "M4 11V8h14l-3-4M20 13v3H6l3 4",
         copy: "M9 15l6-6M10 6l2-2a5 5 0 0 1 7 7l-2 2M14 18l-2 2a5 5 0 0 1-7-7l2-2",
         flag: "M5 21V4h12l-2 4 2 4H5",
+        dots: "M5 12h.01M12 12h.01M19 12h.01",
+        qr: "M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM20 14v6h-6",
         gear: "M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2",
       };
       const ic = (n) =>
@@ -814,8 +865,82 @@
       function card(i, by) {
         const p = D.posts?.[i];
         if (!p) return "";
-        const n = (o) => Object.keys(o?.[i] || {}).length;
-        return `<article>${by ? `<small>Reposted by @${esc(user(by).username)}</small><br>` : ""}${who(p.uid)} <small>${ago(p.ts)}</small><p>${rich(p.text)}</p>${media(p)}<div class="row">${btn("like", i, ic("liked") + " " + n(D.likes), (D.likes?.[i]?.[me] ? "main" : "") + (popped === i ? " pop" : ""))}${btn("open", i, ic("open") + " " + n(D.comments))}${btn("repost", i, ic("repost") + " " + n(D.reposts), D.reposts?.[i]?.[me] ? "main" : "")}${btn("copy", i, ic("copy"))}${btn("save", i, ic("saved"), D.bookmarks?.[me]?.[i] ? "main" : "")}${p.uid !== me ? btn("report", "posts/" + i, ic("flag")) : ""}${admin && p.uid !== me ? btn("ban", p.uid, "Ban author") : ""}${me && (p.uid === me || admin) ? btn("del", i, p.uid === me ? "Delete" : "Remove (admin)") : ""}</div></article>`;
+        const n = (o) => Object.keys(o?.[i] || {}).length || "";
+        const text = `<p class="text">${rich(p.text)}</p>${media(p)}`;
+        const plus = me && p.uid !== me && !follows(me, p.uid) ? btn("follow", p.uid, "+", "plus") : "";
+        return `<article class="post">
+          <div class="gut">${ava(p.uid)}${plus}</div>
+          <div class="col">
+            ${by ? `<small>Reposted by @${esc(user(by).username)}</small>` : ""}
+            <div class="meta">
+              <a data-a="go" data-page="user" data-id="${esc(p.uid)}">${esc(user(p.uid).username)}</a>
+              ${p.topic ? `<span class="topic">› ${esc(p.topic)}</span>` : ""}
+              <small>${ago(p.ts)}</small>
+              ${btn("menu", i, ic("dots"), "dots")}
+            </div>
+            ${p.spoiler ? `<div class="spoiler">${text}<button data-a="reveal">Tap to reveal</button></div>` : text}
+            <div class="row">
+              ${btn("like", i, ic("liked") + n(D.likes), (D.likes?.[i]?.[me] ? "main" : "") + (popped === i ? " pop" : ""))}
+              ${btn("open", i, ic("open") + n(D.comments))}
+              ${btn("repost", i, ic("repost") + n(D.reposts), D.reposts?.[i]?.[me] ? "main" : "")}
+              ${btn("copy", i, ic("copy"))}
+              ${btn("save", i, ic("saved"), D.bookmarks?.[me]?.[i] ? "main" : "")}
+            </div>
+          </div>
+        </article>`;
+      }
+      function profile(u, posts) {
+        const x = user(u),
+          own = u === me;
+        const fans = Object.keys(D.users || {}).filter((o) => follows(o, u));
+        const following = Object.keys(D.follows?.[u] || {}).length;
+        const mine = posts.filter(([, p]) => p.uid === u).sort((a, b) => b[1].ts - a[1].ts);
+        const todo = [
+          [!mine.length, "Create bawang", "new"],
+          [!x.bio, "Add bio", "edit"],
+          [!x.avatar, "Add profile photo", "edit"],
+          [following < 3, "Follow profiles", "go"],
+        ].filter((t) => t[0]);
+        const empty = '<p class="t">Nothing here yet.</p>';
+        let list;
+        if (ptab === "replies")
+          list = Object.entries(D.comments || {})
+            .flatMap(([pid, all]) => vals(all).filter(([, c]) => c.uid === u).map(([, c]) => [pid, c]))
+            .sort((a, b) => b[1].ts - a[1].ts)
+            .map(([pid, c]) => `<article><small>On: ${esc((D.posts?.[pid]?.text || "a bawang").slice(0, 60))}</small><p>${rich(c.text)}</p>${btn("open", pid, "View")}</article>`)
+            .join("");
+        else if (ptab === "media") {
+          const cells = mine
+            .filter(([, p]) => p.images?.length && !p.spoiler)
+            .map(([i, p]) => `<button data-a="open" data-id="${esc(i)}">${media({ images: [p.images[0]] })}</button>`)
+            .join("");
+          list = cells && `<div class="grid">${cells}</div>`;
+        } else if (ptab === "reposts")
+          list = posts.filter(([i]) => D.reposts?.[i]?.[u]).map(([i]) => card(i, u)).join("");
+        else list = mine.map(([i]) => card(i)).join("");
+        return `<div class="ptop"><b>${esc(x.username)}</b>
+            <button data-a="go" data-page="search" aria-label="Search">${ic("search")}</button>
+            ${btn("pmenu", u, ic("dots"))}
+          </div>
+          <div class="who">
+            <div>
+              <h1 data-raw>${esc(x.name)}${u === D.system?.adminUid ? ' <small title="Admin">✔</small>' : ""}</h1>
+              <div>${esc(x.username)}</div>
+              <p>${esc(x.bio)}</p>
+            </div>
+            ${ava(u)}
+          </div>
+          <div class="follows">
+            <span class="faces">${fans.slice(0, 3).map(ava).join("")}</span>
+            ${btn("list", u, fans.length + " followers")}
+            <button data-a="list" data-id="${esc(u)}" data-page="Following">${following} following</button>
+            ${btn("qrfor", u, ic("qr"), "qr")}
+          </div>
+          <div class="duo">${own ? btn("edit", "", "Edit profile") + btn("insights", "", "View insights") : followBtn(u) + btn("chat", u, "Message")}</div>
+          ${seg("ptab", [["posts", "Bawangs"], ["replies", "Replies"], ["media", "Media"], ["reposts", "Reposts"]], ptab)}
+          ${own ? `<div class="quick">${ava(u)}<button data-a="new">What’s new?</button>${btn("new", "", "Post")}</div>` : ""}
+          ${own && todo.length ? `<div class="follows"><h3>Finish your profile</h3><small>${todo.length} left</small></div><div class="todo">${todo.map(([, l, a]) => `<button data-a="${a}" data-page="search">${l}</button>`).join("")}</div>` : ""}
+          ${list || empty}`;
       }
       const draft = (k, label, max = 500) =>
         `<input id="${k}" data-draft value="${esc(drafts[k])}" maxlength="${max}" placeholder="${label}" autocomplete="off">`;
@@ -980,27 +1105,7 @@
               ),
             )
           );
-        const count = Object.keys(D.users || {}).filter((o) =>
-          follows(o, u),
-        ).length;
-        return (
-          `<h2 data-raw>${esc(x.name)}</h2>${who(u)}<p>${esc(x.bio)}</p><div class="row">${btn("list", u, count + " followers")}<button data-a="list" data-id="${esc(u)}" data-page="Following">${Object.keys(D.follows?.[u] || {}).length} following</button></div><div class="row">${u === me ? btn("edit", "", "Edit profile") + btn("qr", "", "My QR code") + btn("out", "", "Log out") : followBtn(u) + btn("chat", u, "Message")}</div>` +
-          seg(
-            "ptab",
-            [
-              ["posts", "Posts"],
-              ["reposts", "Reposts"],
-            ],
-            ptab,
-          ) +
-          posts
-            .filter((p) =>
-              ptab === "posts" ? p[1].uid === u : D.reposts?.[p[0]]?.[u],
-            )
-            .sort((a, b) => b[1].ts - a[1].ts)
-            .map(([i, p]) => card(i, p.uid === u ? "" : u))
-            .join("")
-        );
+        return profile(u, posts);
       }
 
       function render() {
@@ -1030,7 +1135,7 @@
           ["home", "For you"],
           ["search", "Search", "desk"],
           ["dm", "Messages " + unread(D.inbox?.[me])],
-          ["new", "New post"],
+          ["new", "New Bawang"],
           ["notes", "Activity " + unread(D.notifications?.[me])],
           ["me", "Profile"],
           ["following", "Following", "desk"],
@@ -1223,7 +1328,7 @@
             a === "gate" ||
             (!me &&
               !(
-                ["open", "tag", "at", "list", "ptab", "copy"].includes(a) ||
+                ["open", "tag", "at", "list", "ptab", "copy", "reveal", "menu", "pmenu", "plink", "qrfor"].includes(a) ||
                 (a === "go" &&
                   ["home", "search", "user"].includes(b.dataset.page))
               ))
@@ -1345,12 +1450,60 @@
             modal(
               `<h2>Edit profile</h2><form id="profile"><label>Photo<input id="avatar" type="file" accept="image/*"></label><label>Username<input name="username" value="${esc(x.username)}" pattern="[a-z0-9_]{3,20}" required ${u ? "disabled" : ""}></label><small>${u || "Can be changed every 12 days."}</small><label>Display name<input name="name" value="${esc(x.name)}" maxlength="40" required ${n ? "disabled" : ""}></label><small>${n || "Can be changed every 5 days."}</small><label>Bio<textarea name="bio" maxlength="200">${esc(x.bio)}</textarea></label><button class="main">Save</button></form>`,
             );
+          } else if (a === "reveal") {
+            b.parentElement.classList.add("shown");
+          } else if (a === "menu") {
+            const p = D.posts[i];
+            modal(
+              btn("copy", i, "Copy link") +
+                (p.uid !== me ? btn("report", "posts/" + i, "Report") : "") +
+                (admin && p.uid !== me ? btn("ban", p.uid, "Ban author") : "") +
+                (p.uid === me || admin ? btn("del", i, "Delete") : ""),
+            );
+          } else if (a === "pmenu") {
+            modal(
+              btn("plink", i, "Copy profile link") +
+                (i === me ? btn("qrfor", i, "My QR code") + btn("settings", "", "Settings") : btn("report", "users/" + i, "Report")),
+            );
+          } else if (a === "plink") {
+            await navigator.clipboard.writeText(location.href.split("?")[0] + "?u=" + user(i).username);
+            toast("Link copied");
+          } else if (a === "insights") {
+            const mine = vals(D.posts).filter(([, p]) => p.uid === me);
+            const count = (o, k) => Object.keys(o?.[k] || {}).length;
+            const total = (o) => mine.reduce((s, [k]) => s + count(o, k), 0);
+            const score = (k) => count(D.likes, k) + count(D.comments, k) + count(D.reposts, k);
+            const days = [6, 5, 4, 3, 2, 1, 0].map((d) => {
+              const day = new Date(Date.now() - d * 864e5).toDateString();
+              return mine.filter(([, p]) => new Date(p.ts).toDateString() === day).length;
+            });
+            const top = [...mine].sort((x, y) => score(y[0]) - score(x[0]))[0];
+            const fans = Object.keys(D.users || {}).filter((o) => follows(o, me)).length;
+            modal(
+              `<h2>Insights</h2><p>${total(D.likes)} likes · ${total(D.comments)} replies · ${total(D.reposts)} reposts · ${fans} followers</p>` +
+                `<small>Bawangs, last 7 days</small><div class="bars">${days.map((v) => `<i style="height:${(v / Math.max(1, ...days)) * 100}%" title="${v}"></i>`).join("")}</div>` +
+                (top ? `<h3>Top bawang</h3><p>${esc(top[1].text.slice(0, 120))}</p>` : ""),
+            );
+          } else if (a === "cancel") {
+            const typed = $("#post textarea").value.trim() || images.length;
+            if (!typed || confirm("Discard this bawang?")) dlg.close();
           } else if (a === "new") {
             images = [];
             modal(
-              `<form id="post"><textarea name="text" rows="4" maxlength="500" placeholder="What’s new?"></textarea><small id="count">0/500</small><label>Photos (up to 4)<input id="files" type="file" accept="image/*" multiple></label><small id="sizes"></small><input name="video" type="url" placeholder="YouTube link"><button class="main">Post</button></form>`,
+              `<form id="post">
+                <div class="chead">${btn("cancel", "", "Cancel")}<b>New Bawang</b><span></span></div>
+                <div class="who"><b>${esc(user(me).username)}</b></div>
+                <input name="topic" maxlength="30" placeholder="Add a topic">
+                <textarea name="text" rows="4" maxlength="500" placeholder="What’s new?"></textarea>
+                <small id="count">0/500</small>
+                <label>Photos (up to 4)<input id="files" type="file" accept="image/*" multiple></label>
+                <small id="sizes"></small>
+                <input name="video" type="url" placeholder="YouTube link">
+                <label class="check"><input type="checkbox" name="spoiler"> Mark as spoiler</label>
+                <button class="main">Post</button>
+              </form>`,
             );
-          } else if (a === "qr") {
+          } else if (a === "qr" || a === "qrfor") {
             if (!window.QRCode)
               await new Promise((ok, no) => {
                 const s = document.createElement("script");
@@ -1450,7 +1603,7 @@
             return;
           }
           const words = {
-            post: f.text,
+            post: [f.text, f.topic].join(" \n "),
             profile: [f.name, f.bio, f.username?.replace(/_/g, " ")].join(
               " \n ",
             ),
@@ -1524,6 +1677,8 @@
                 text,
                 images,
                 video: f.video,
+                ...(f.topic?.trim() && { topic: f.topic.trim() }),
+                ...(f.spoiler && { spoiler: true }),
                 ts: TS(),
               },
             });
