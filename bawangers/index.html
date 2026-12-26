@@ -1,0 +1,1616 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="theme-color" content="#070709" />
+    <title>Bawangers</title>
+    <link id="icon" rel="icon" type="image/png" />
+    <script>
+      try {
+        document.documentElement.dataset.theme =
+          localStorage.bawTheme || "dark";
+      } catch {}
+    </script>
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&family=Plus+Jakarta+Sans:wght@700;800&display=swap"
+    />
+    <style>
+      :root {
+        --bg: #070709;
+        --surface: #121217;
+        --raised: #191920;
+        --line: #ffffff14;
+        --text: #f5f6fa;
+        --body: #e8eaf0;
+        --muted: #8a90a2;
+        --acc: #8b5cf6;
+        --glass: #121217cc;
+        color-scheme: dark;
+      }
+      :root[data-theme="light"] {
+        --bg: #f4f4f7;
+        --surface: #ffffff;
+        --raised: #eeeef3;
+        --line: #11111a17;
+        --text: #15151c;
+        --body: #262730;
+        --muted: #646a7a;
+        --acc: #7c3aed;
+        --glass: #ffffffd9;
+        color-scheme: light;
+      }
+      * { box-sizing: border-box; }
+      html, body { margin: 0; overflow-x: clip; }
+      body {
+        min-height: 100dvh;
+        background: var(--bg);
+        color: var(--body);
+        font: 400 15px/1.58 Inter, -apple-system, sans-serif;
+      }
+      [hidden] { display: none !important; }
+      h1, h2, h3 { font-family: "Plus Jakarta Sans", Inter, sans-serif; color: var(--text); margin: 0; }
+      h1 { font-size: 28px; font-weight: 800; letter-spacing: -0.035em; line-height: 1.15; }
+      h2 { font-size: 20px; font-weight: 700; letter-spacing: -0.025em; }
+      h3 { font-size: 14px; font-weight: 700; }
+      p { margin: 8px 0; overflow-wrap: anywhere; }
+      a { color: var(--acc); }
+      small { font: 500 12px "JetBrains Mono", monospace; color: var(--muted); }
+      img, video, iframe { max-width: 100%; border: 0; }
+      svg {
+        width: 20px;
+        height: 20px;
+        flex: none;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.75;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      button, input, textarea, select {
+        font: 500 14px Inter, sans-serif;
+        color: var(--text);
+        border: 1px solid var(--line);
+        background: transparent;
+        border-radius: 14px;
+      }
+      button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        min-height: 44px;
+        min-width: 44px;
+        padding: 0 16px;
+        cursor: pointer;
+      }
+      button:disabled { opacity: 0.4; cursor: default; }
+      input, textarea, select { width: 100%; min-height: 46px; padding: 11px 14px; background: var(--raised); font-size: 16px; }
+      label { display: grid; gap: 4px; color: var(--muted); font-size: 12px; }
+      form { display: grid; gap: 12px; }
+      :focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
+      button.main { background: var(--acc); border-color: var(--acc); color: #fff; font-weight: 600; }
+      .row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+      .t { color: var(--muted); }
+      .ava { display: inline-grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; object-fit: cover; background: var(--raised); margin-right: 8px; vertical-align: middle; }
+
+      .shell {
+        display: grid;
+        grid-template-columns: 248px minmax(0, 620px) 310px;
+        grid-template-rows: auto 1fr;
+        justify-content: center;
+        column-gap: 28px;
+        max-width: 1280px;
+        margin: 0 auto;
+        padding: 0 20px;
+      }
+      header { grid-area: 1 / 1; display: flex; align-items: center; gap: 8px; height: 76px; padding: 0 4px 0 12px; }
+      .brand { display: flex; align-items: center; gap: 10px; margin-right: auto; font: 800 21px "Plus Jakarta Sans", sans-serif; letter-spacing: -0.035em; color: var(--text); }
+      .brand img { width: 32px; height: 32px; }
+      header button { border: 0; padding: 0; }
+      .msearch { display: none; }
+      nav { grid-area: 2 / 1; position: sticky; top: 0; align-self: start; display: flex; flex-direction: column; gap: 2px; height: calc(100dvh - 76px); padding-bottom: 20px; overflow-y: auto; }
+      nav button { justify-content: flex-start; gap: 14px; min-height: 48px; border: 0; color: var(--muted); font-size: 15px; }
+      nav button.on { background: var(--raised); color: var(--text); font-weight: 600; }
+      nav [data-page="search"] { display: none; }
+      nav [data-page="following"] { margin-top: 12px; border-top: 1px solid var(--line); border-radius: 0; }
+      nav [data-page="new"] { order: 9; margin-top: auto; flex: none; justify-content: center; border-radius: 99px; color: #fff; background: var(--acc); }
+      main { grid-area: 1 / 2 / 3 / 3; align-self: start; min-width: 0; min-height: calc(100dvh - 32px); margin: 16px 0; padding: 20px 24px 40px; background: var(--surface); border: 1px solid var(--line); border-radius: 24px; }
+      aside { grid-area: 1 / 3 / 3 / 4; position: sticky; top: 0; align-self: start; display: grid; gap: 16px; padding-top: 16px; }
+      aside .search { justify-content: flex-start; border-radius: 99px; background: var(--surface); color: var(--muted); }
+      .card { padding: 18px; background: var(--surface); border: 1px solid var(--line); border-radius: 20px; }
+      .card article { padding: 12px 0; }
+      article { padding: 18px 0; border-bottom: 1px solid var(--line); }
+      article:last-child { border-bottom: 0; }
+      article .row button { border: 0; padding: 0 10px; color: var(--muted); }
+      article .row .main { background: none; color: var(--acc); }
+      article .row .main svg { fill: currentColor; }
+      .composer { width: 100%; justify-content: flex-start; margin: 12px 0 4px; background: var(--raised); color: var(--muted); }
+      .guest { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-bottom: 12px; margin-bottom: 16px; border-bottom: 1px solid var(--line); color: var(--muted); font-size: 13px; }
+      .guest button { min-height: 36px; border-radius: 99px; }
+      .ph { display: flex; gap: 8px; overflow-x: auto; scroll-snap-type: x mandatory; }
+      .ph > * { flex: 0 0 auto; max-height: 360px; border-radius: 16px; scroll-snap-align: start; }
+      .ph iframe, .ph video { width: 100%; aspect-ratio: 16 / 9; }
+      .seg { display: flex; gap: 4px; padding: 4px; margin: 12px 0; background: var(--raised); border-radius: 99px; }
+      .seg button { flex: 1; min-height: 36px; border: 0; border-radius: 99px; color: var(--muted); }
+      .seg button[aria-pressed="true"] { background: var(--surface); color: var(--text); }
+      dialog { width: min(480px, calc(100% - 24px)); max-height: 90dvh; overflow: auto; padding: 24px; color: var(--body); background: var(--surface); border: 1px solid var(--line); border-radius: 24px; }
+      dialog::backdrop { background: #0009; -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+      .terms { max-height: 52vh; overflow-y: auto; margin: 12px 0; padding-right: 8px; }
+      #toast { position: fixed; z-index: 30; left: 50%; bottom: 100px; translate: -50%; width: max-content; max-width: 90%; padding: 10px 16px; background: var(--raised); border: 1px solid var(--line); border-radius: 14px; }
+      #toast:empty { display: none; }
+      .sk { height: 90px; margin-bottom: 12px; border-radius: 16px; background: var(--raised); }
+      #lock { position: fixed; inset: 0; z-index: 999; display: grid; place-content: center; text-align: center; padding: 24px; background: #070709f0; color: #f5f6fa; -webkit-backdrop-filter: blur(24px); backdrop-filter: blur(24px); }
+      #lock h2 { color: #f5f6fa; }
+
+      body.auth-mode { display: flex; align-items: center; justify-content: center; padding: 24px 16px; }
+      body.auth-mode .shell { display: contents; }
+      body.auth-mode :is(header, nav, aside) { display: none; }
+      body.auth-mode main { width: 100%; max-width: 410px; min-height: 0; margin: 0; padding: 36px 28px; display: flex; flex-direction: column; gap: 14px; border-radius: 28px; text-align: center; }
+      body.auth-mode form { text-align: left; }
+      body.auth-mode .tabs { flex-wrap: nowrap; gap: 4px; padding: 4px; background: var(--raised); border-radius: 99px; }
+      body.auth-mode .tabs button { flex: 1; min-height: 38px; border: 0; border-radius: 99px; }
+      body.auth-mode form button, .explore button { width: 100%; min-height: 46px; }
+      .explore { margin: 0; }
+      .explore::before { content: "or"; display: block; margin-bottom: 10px; color: var(--muted); font-size: 12px; }
+
+      @media (max-width: 1199px) {
+        .shell { grid-template-columns: 84px minmax(0, 620px); column-gap: 16px; padding: 0 12px; }
+        aside { display: none; }
+        header { grid-area: 1 / 1; flex-direction: column; height: auto; padding: 16px 0 8px; }
+        .brand { margin: 0; }
+        .brand span, nav button span { display: none; }
+        nav { height: calc(100dvh - 130px); }
+        nav button { justify-content: center; padding: 0; flex: none; }
+        nav [data-page="search"] { display: inline-flex; }
+      }
+      @media (max-width: 767px) {
+        .shell { display: block; padding: 0 0 calc(96px + env(safe-area-inset-bottom)); }
+        header { position: sticky; top: 0; z-index: 10; flex-direction: row; height: calc(56px + env(safe-area-inset-top)); padding: env(safe-area-inset-top) 12px 0; background: var(--glass); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); }
+        .brand { margin-right: auto; font-size: 18px; }
+        .brand span { display: inline; }
+        .msearch { display: inline-flex; }
+        nav { position: fixed; z-index: 20; inset: auto 12px calc(10px + env(safe-area-inset-bottom)); height: 64px; flex-direction: row; justify-content: space-around; align-items: center; padding: 0 6px; overflow: visible; background: var(--glass); border: 1px solid var(--line); border-radius: 24px; -webkit-backdrop-filter: blur(24px); backdrop-filter: blur(24px); }
+        nav [data-page="search"], nav [data-page="following"], nav [data-page="saved"], nav [data-page="liked"] { display: none; }
+        nav [data-page="new"] { order: 0; margin: 0; width: 52px; height: 52px; translate: 0 -8px; }
+        main { min-height: calc(100dvh - 56px); margin: 0; padding: 16px; border-width: 1px 0 0; border-radius: 0; }
+      }
+      @media (hover: hover) and (pointer: fine) {
+        button:hover { filter: brightness(1.15); }
+        .gear svg { transition: rotate 0.3s; }
+        .gear:hover svg { rotate: 90deg; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="shell">
+      <header>
+        <div class="brand"><img class="logo" alt="" /><span>Bawangers</span></div>
+        <button class="msearch" data-a="go" data-page="search" aria-label="Search">
+          <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" /><path d="m20 20-4-4" /></svg>
+        </button>
+        <button class="gear" data-a="settings" aria-label="Settings">
+          <svg viewBox="0 0 24 24">
+            <path d="M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2" />
+          </svg>
+        </button>
+      </header>
+
+      <main id="view" aria-live="polite">
+        <div class="sk"></div>
+        <div class="sk"></div>
+        <div class="sk"></div>
+      </main>
+      <nav id="nav" hidden></nav>
+      <aside id="side"></aside>
+    </div>
+    <dialog id="dlg"></dialog>
+    <div id="toast" role="status"></div>
+    <script type="module">
+      const APP_CONFIG = {
+        APP_NAME: "Bawangers",
+        BRAND_ASSETS: { logoPngUrl: "", faviconPngUrl: "" },
+        FIREBASE_CONFIG: {
+          apiKey: "AIzaSyBINyrYrwfbweIEv3M8yNQMjB0_7axTXgA",
+          authDomain: "bawangers-app.firebaseapp.com",
+          databaseURL: "https://bawangers-app-default-rtdb.asia-southeast1.firebasedatabase.app",
+          projectId: "bawangers-app",
+          storageBucket: "bawangers-app.firebasestorage.app",
+          messagingSenderId: "129764312585",
+          appId: "1:129764312585:web:21197f716018c8ee109ad8",
+        },
+      };
+      const APP = APP_CONFIG.APP_NAME,
+        CFG = APP_CONFIG.FIREBASE_CONFIG,
+        DEMO = !CFG.apiKey || CFG.apiKey.startsWith("YOUR_");
+      const $ = (s) => document.querySelector(s),
+        view = $("#view"),
+        dlg = $("#dlg");
+      const esc = (s) =>
+          String(s ?? "").replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`),
+        vals = (o) => Object.entries(o || {}),
+        id = () =>
+          Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+      const toast = (m) => {
+        $("#toast").textContent = T(m);
+        setTimeout(() => ($("#toast").textContent = ""), 3000);
+      };
+      const ago = (t) => {
+        const m = (Date.now() - t) / 6e4;
+        return m < 1
+          ? "now"
+          : m < 60
+            ? ~~m + "m"
+            : m < 1440
+              ? ~~(m / 60) + "h"
+              : new Date(t).toLocaleDateString("en-GB", {
+                  day: "numeric",
+                  month: "short",
+                });
+      };
+      let D = {},
+        me = null,
+        admin = false,
+        page = "home",
+        arg = "",
+        feed = "you",
+        drafts = {},
+        q = "",
+        register_ = false,
+        images = [];
+      let lang = "en",
+        slid = "",
+        popped = "",
+        ptab = "posts";
+      try {
+        lang = localStorage.bawLang || "en";
+      } catch {}
+      const BM = Object.fromEntries(
+        "Home:Utama|Messages:Mesej|Post:Hantar|Alerts:Notifikasi|Profile:Profil|For you:Untuk anda|Following:Diikuti|Search:Cari|Follow:Ikut|Follow back:Ikut balik|Following (mutuals):Saling ikut|followers:pengikut|following:diikuti|Reply:Balas|Repost:Kongsi semula|Copy link:Salin pautan|Delete:Padam|Remove (admin):Padam (admin)|Message:Mesej|Posts:Hantaran|Reposts:Kongsian|Who to follow:Cadangan untuk diikuti|Notifications:Notifikasi|Mark all read:Tanda semua dibaca|New chat:Sembang baharu|Open chat:Buka sembang|View:Lihat|Send:Hantar|Save:Simpan|Close:Tutup|Edit profile:Sunting profil|My QR code:Kod QR saya|Log out:Log keluar|Log in:Log masuk|Register:Daftar|Create account:Cipta akaun|Explore without login:Teroka tanpa log masuk|Log in / Sign up:Log masuk / Daftar|New post:Hantaran baharu|Activity:Aktiviti|Saved:Disimpan|Liked:Disukai|Follow suggestions:Cadangan untuk diikuti|No suggestions yet.:Belum ada cadangan.|You need an account to do that.:Anda perlukan akaun untuk itu.|Settings:Tetapan|Light mode:Mod cerah|Dark mode:Mod gelap|Cancel:Batal|Followers:Pengikut|Photos (up to 4):Foto (maksimum 4)|Delete this?:Padam ini?|Password:Kata laluan|Email:E-mel|Email or username:E-mel atau nama pengguna|Username (a-z, 0-9, _):Nama pengguna (a-z, 0-9, _)|Display name (optional):Nama paparan (pilihan)|Write a reply:Tulis balasan|Search people or posts:Cari orang atau hantaran|What’s new?:Apa cerita?|Nothing here yet. Follow someone or create a post.:Belum ada apa-apa. Ikut seseorang atau buat hantaran.|No people here yet.:Belum ada sesiapa.|No chats yet. Find a friend to message.:Belum ada sembang. Cari kawan untuk dimesej.|No activity yet.:Belum ada aktiviti.|Log in to like and reply.:Log masuk untuk suka dan balas.|Log in to follow.:Log masuk untuk ikut.|Link copied:Pautan disalin|That did not work. Please try again.:Tidak berjaya. Cuba lagi."
+          .split("|")
+          .map((x) => x.split(/:(.*)/s)),
+      );
+      const T = (t) => {
+        if (lang !== "bm") return t;
+        const [, a = "", w, z = ""] =
+          t.match(/^(\d+ |＋ )?(.*?)( \d*)?$/s) || [];
+        return BM[w] ? a + BM[w] + z : t;
+      };
+      function tr() {
+        for (const el of document.querySelectorAll(
+          "nav span,button:not(.gear),h2:not([data-raw]),h3,.t,label",
+        )) {
+          const n = el.firstChild;
+          if (n?.nodeType === 3) n.data = T(n.data);
+        }
+        for (const el of document.querySelectorAll("[placeholder]"))
+          el.placeholder = T(el.placeholder);
+      }
+      const seg = (a, o, v) =>
+        `<div class="seg ${slid === a ? "anim" : ""}" style="--i:${o[1][0] === v ? 1 : 0}">${o.map(([k, l]) => `<button data-a="${a}" data-id="${k}" aria-pressed="${k === v}">${l}</button>`).join("")}</div>`;
+      const settings = () =>
+        modal(
+          `<h2>Settings</h2><div class="row"><button data-a="theme">${document.documentElement.dataset.theme === "light" ? "Dark mode" : "Light mode"}</button><button data-a="lang">${lang === "en" ? "Bahasa Malaysia" : "English"}</button>${admin ? btn("bans", "", "Strikes &amp; bans") : ""}${me ? btn("edit", "", "Edit profile") + btn("out", "", "Log out") : ""}</div>`,
+        );
+      const qs = new URLSearchParams(location.search);
+      let myEmail,
+        taken,
+        guest = false,
+        why = "",
+        pend = null,
+        write,
+        login,
+        register,
+        logout,
+        watch = () => {},
+        gate = async () => {},
+        strike = async () => {},
+        permaban, listBans, unban,
+        TS = () => Date.now();
+      const put = (path, v) => {
+        const k = path.split("/"),
+          last = k.pop();
+        let o = D;
+        for (const x of k) o = o[x] ??= {};
+        v == null ? delete o[last] : (o[last] = v);
+      };
+
+      if (DEMO) {
+        const KEY = "bawangers-local";
+        try {
+          D = JSON.parse(localStorage[KEY]) || {};
+        } catch {
+          D = {};
+        }
+        const save = () => {
+          try {
+            localStorage[KEY] = JSON.stringify(D);
+          } catch {
+            toast("Storage is full.");
+          }
+        };
+        write = async (u) => {
+          for (const [p, v] of vals(u)) put(p, v);
+          save();
+          render();
+        };
+        const enter = (u) => {
+          me = u;
+          try {
+            localStorage.bawMe = u || "";
+          } catch {}
+          render();
+        };
+        login = async (w, pw) => {
+          w = w.toLowerCase();
+          const a = vals(D.accounts).find(
+            ([u, a]) => a.email === w || D.users[u].username === w,
+          );
+          if (!a || a[1].pw !== pw) throw 0;
+          enter(a[0]);
+        };
+        register = async (f) => {
+          if (
+            D.usernameIndex?.[f.username] ||
+            vals(D.accounts).some((x) => x[1].email === f.email)
+          )
+            throw 0;
+          const u = id();
+          put("accounts/" + u, { email: f.email, pw: f.password });
+          put("users/" + u, {
+            username: f.username,
+            name: f.name || f.username,
+            bio: "",
+          });
+          put("usernameIndex/" + f.username, { uid: u, email: f.email });
+          put("private/" + u, {
+            birthYear: f.birthYear,
+            ageVerified16Plus: true,
+            tncAcceptedAt: TS(),
+          });
+          if (!D.system) put("system/adminUid", u);
+          save();
+          enter(u);
+        };
+        logout = async () => {
+          guest = false;
+          enter(null);
+        };
+        myEmail = () => D.accounts[me].email;
+        taken = async (n) => !!D.usernameIndex?.[n];
+        queueMicrotask(() => {
+          let u;
+          try {
+            u = localStorage.bawMe;
+          } catch {}
+          enter(D.users?.[u] ? u : null);
+        });
+      } else {
+        const base = "https://www.gstatic.com/firebasejs/11.0.2/firebase-";
+        const [A, U, R] = await Promise.all(
+          ["app", "auth", "database"].map((n) => import(base + n + ".js")),
+        );
+        const app = A.initializeApp(CFG),
+          auth = U.getAuth(app),
+          db = R.getDatabase(app),
+          ref = (p) => R.ref(db, p);
+        TS = R.serverTimestamp;
+        write = (u) => R.update(R.ref(db), u);
+        const subs = {};
+        let busy = false;
+        watch = (p, query) =>
+          (subs[p] ??= R.onValue(
+            query || ref(p),
+            (s) => {
+              put(p, s.val());
+              render();
+            },
+            () => toast("Could not load " + p),
+          ));
+        for (const p of [
+          "system",
+          "users",
+          "follows",
+          "comments",
+          "likes",
+          "reposts",
+        ])
+          watch(p);
+        watch(
+          "posts",
+          R.query(ref("posts"), R.orderByChild("ts"), R.limitToLast(50)),
+        );
+        const enter = (u) => {
+          for (const p in subs)
+            if (
+              /^(inbox|notifications|dms|bookmarks|bannedUids|reports)\//.test(
+                p,
+              )
+            ) {
+              subs[p]();
+              delete subs[p];
+              put(p, null);
+            }
+          me = u?.uid || null;
+          if (u) gate(u.email).catch(() => {});
+          if (me) {
+            watch("inbox/" + me);
+            watch("notifications/" + me);
+            watch("bookmarks/" + me);
+            watch("bannedUids/" + me);
+          }
+          render();
+        };
+        U.onAuthStateChanged(auth, (u) => {
+          if (!busy) enter(u);
+        });
+        login = async (who, pw) => {
+          let email = who;
+          if (!who.includes("@")) {
+            email = (
+              await R.get(ref("usernameIndex/" + who.toLowerCase()))
+            ).val()?.email;
+            if (!email) throw 0;
+          }
+          await U.signInWithEmailAndPassword(auth, email, pw);
+        };
+        register = async (f) => {
+          if ((await R.get(ref("usernameIndex/" + f.username))).exists())
+            throw 0;
+          await gate(f.email, f.username);
+          busy = true;
+          try {
+            const { user } = await U.createUserWithEmailAndPassword(
+              auth,
+              f.email,
+              f.password,
+            );
+            try {
+              await write({
+                ["usernameIndex/" + f.username]: {
+                  uid: user.uid,
+                  email: user.email,
+                },
+                ["users/" + user.uid]: {
+                  username: f.username,
+                  name: f.name || f.username,
+                  bio: "",
+                },
+                ["private/" + user.uid]: {
+                  birthYear: f.birthYear,
+                  ageVerified16Plus: true,
+                  tncAcceptedAt: TS(),
+                },
+              });
+            } catch (e) {
+              await U.deleteUser(user);
+              throw e;
+            }
+            await R.set(ref("system/adminUid"), user.uid).catch(() => {});
+            busy = false;
+            enter(user);
+          } finally {
+            busy = false;
+          }
+        };
+        logout = () => {
+          guest = false;
+          return U.signOut(auth);
+        };
+        myEmail = () => auth.currentUser.email;
+        taken = async (n) => (await R.get(ref("usernameIndex/" + n))).exists();
+
+        const get = async (p) => (await R.get(ref(p))).val();
+        const sha = async (s) =>
+          [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)))]
+            .map((b) => b.toString(16).padStart(2, "0")).join("");
+        const canon = (e) => {
+          let [n, d] = e.trim().toLowerCase().split("@");
+          if (d === "gmail.com" || d === "googlemail.com") {
+            n = n.split("+")[0].replace(/\./g, "");
+            d = "gmail.com";
+          }
+          return n + "@" + d;
+        };
+        const identity = (async () => {
+          let ip = null;
+          for (const url of ["https://api64.ipify.org?format=json", "https://api.ipify.org?format=json"]) {
+            try {
+              ip = (await (await fetch(url, { signal: AbortSignal.timeout(4000) })).json()).ip;
+              break;
+            } catch {}
+          }
+          let device = "";
+          try {
+            device = localStorage.bawDevice ||= crypto.randomUUID();
+          } catch {}
+          return { ip, ipHash: ip && (await sha(ip)), deviceHash: device && (await sha(device)) };
+        })();
+        gate = async (email, username) => {
+          const x = await identity;
+          const u = auth.currentUser;
+          if (u && (await get("system/adminUid")) === u.uid) return;
+          const paths = [
+            x.ipHash && "bannedIps/" + x.ipHash,
+            x.deviceHash && "bannedDevices/" + x.deviceHash,
+            email && "bannedEmails/" + (await sha(canon(email))),
+            username && "bannedUsernames/" + username,
+            u && "bannedUids/" + u.uid,
+          ].filter(Boolean);
+          if ((await Promise.all(paths.map(get))).some(Boolean)) {
+            showLock("Clause 2 or 5 (community rules)", u?.uid || x.deviceHash);
+            throw Error("banned");
+          }
+          if (u)
+            await R.set(ref("signals/" + u.uid), { ...x, ts: TS() }).catch(() => {});
+        };
+        strike = async (reason, now) => {
+          const uid = auth.currentUser?.uid;
+          if (!uid || admin) return;
+          const n = (await R.runTransaction(ref("strikes/" + uid), (v) => (v || 0) + 1)).snapshot.val();
+          await R.push(ref("securityLogs"), { uid, reason, ts: TS() });
+          if (now || n >= 3) {
+            await R.set(ref("bannedUids/" + uid), { reason, ts: TS(), by: "auto" });
+            showLock(reason, uid);
+          }
+        };
+        permaban = async (uid) => {
+          const s = (await get("signals/" + uid)) || {},
+            mine = await identity,
+            username = await get(`users/${uid}/username`),
+            email = await get(`usernameIndex/${username}/email`),
+            ts = TS(),
+            rec = { uid, ts };
+          const a = { uid, username, reason: "Admin permaban", ts, ip: null, ipHash: null, deviceHash: null, emailHash: email ? await sha(canon(email)) : null };
+          if (s.ipHash && s.ipHash !== mine.ipHash) Object.assign(a, { ip: s.ip, ipHash: s.ipHash });
+          if (s.deviceHash && s.deviceHash !== mine.deviceHash) a.deviceHash = s.deviceHash;
+          const w = { ["bannedUids/" + uid]: { ts, by: me, reason: a.reason, full: true }, ["adminSecurity/banAudit/" + uid]: a };
+          for (const [node, key] of [["bannedEmails", a.emailHash], ["bannedUsernames", username], ["bannedIps", a.ipHash], ["bannedDevices", a.deviceHash]])
+            if (key) w[node + "/" + key] = rec;
+          await write(w);
+        };
+        listBans = async () => ({
+          uids: (await get("bannedUids")) || {},
+          audit: (await get("adminSecurity/banAudit")) || {},
+        });
+        unban = async (uid, ipOnly) => {
+          const a = (await get("adminSecurity/banAudit/" + uid)) || {},
+            w = {};
+          if (a.ipHash) w["bannedIps/" + a.ipHash] = null;
+          if (ipOnly) {
+            w[`adminSecurity/banAudit/${uid}/ip`] = null;
+            w[`adminSecurity/banAudit/${uid}/ipHash`] = null;
+          } else {
+            for (const [node, key] of [["bannedEmails", a.emailHash], ["bannedUsernames", a.username], ["bannedDevices", a.deviceHash]])
+              if (key) w[node + "/" + key] = null;
+            for (const node of ["bannedUids/", "strikes/", "adminSecurity/banAudit/"]) w[node + uid] = null;
+          }
+          await write(w);
+        };
+        gate().catch(() => {});
+      }
+
+      function showLock(reason, ref) {
+        if ($("#lock")) return;
+        dlg.close();
+        drafts = {};
+        const d = document.createElement("div");
+        d.id = "lock";
+        d.innerHTML = `<h2>Account permanently suspended</h2><p>${esc(reason)}</p><small>Ban reference BW-${esc(String(ref).slice(0, 8))}</small>`;
+        document.body.append(d);
+        for (const el of document.body.children) if (el !== d) el.inert = true;
+        logout?.();
+      }
+      const user = (u) =>
+        D.users?.[u] || { username: "unknown", name: "Unknown" };
+      const follows = (a, b) => !!D.follows?.[a]?.[b];
+      const chat = (o) => [me, o].sort().join("_");
+      const rich = (t) =>
+        esc(t).replace(
+          /(^|\s)([#@]\w+)/g,
+          (m, s, w) =>
+            `${s}<a data-a="${w[0] === "@" ? "at" : "tag"}" data-id="${w.slice(1)}">${w}</a>`,
+        );
+      const ava = (u) => {
+        const a = user(u).avatar;
+        return /^data:image\/(webp|jpeg);base64,[\w+\/=]+$/.test(a)
+          ? `<img class="ava" src="${a}" alt="">`
+          : `<span class="ava">${esc(user(u).name[0])}</span>`;
+      };
+      const who = (u) =>
+        `${ava(u)}<a data-a="go" data-page="user" data-id="${esc(u)}"><b>${esc(user(u).name)}</b> @${esc(user(u).username)}</a>${u === D.system?.adminUid ? " <small>✔ Admin</small>" : ""}`;
+      const PATHS = {
+        home: "M3 11l9-8 9 8v10h-6v-7H9v7H3z",
+        search: "M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4",
+        dm: "M4 5h16v12H9l-5 4z",
+        notes: "M6 16V10a6 6 0 0 1 12 0v6l2 2H4zM10 21h4",
+        me: "M12 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM4 21c1-8 15-8 16 0",
+        new: "M12 5v14M5 12h14",
+        following:
+          "M8 6a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM2 20c0-7 12-7 12 0M16 11l2 2 4-4",
+        saved: "M6 3h12v18l-6-4-6 4z",
+        liked: "M12 20C-4 10 6-1 12 7c6-8 16 3 0 13z",
+        open: "M21 11a8 8 0 0 1-12 7l-6 2 2-5a8 8 0 1 1 16-4z",
+        repost: "M4 11V8h14l-3-4M20 13v3H6l3 4",
+        copy: "M9 15l6-6M10 6l2-2a5 5 0 0 1 7 7l-2 2M14 18l-2 2a5 5 0 0 1-7-7l2-2",
+        flag: "M5 21V4h12l-2 4 2 4H5",
+        gear: "M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2",
+      };
+      const ic = (n) =>
+        `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${PATHS[n] || PATHS.home}"/></svg>`;
+      //SAFETY-START
+      const BLOCKED = [
+        "porn",
+        "porno",
+        "sex",
+        "seks",
+        "xxx",
+        "nude",
+        "nudes",
+        "blowjob",
+        "pussy",
+        "dick",
+        "fuck",
+        "bogel",
+        "lucah",
+        "pelacur",
+        "sundal",
+        "pukimak",
+        "kimak",
+        "pantat",
+        "lancau",
+        "konek",
+        "nigger",
+        "nigga",
+        "chink",
+        "keling",
+        "kafir harbi",
+        "melayu bodoh",
+        "cina babi",
+        "india babi",
+        "kill yourself",
+        "kys",
+        "aku bunuh kau",
+        "pergi mati",
+      ];
+      const LEET = {
+        0: "o",
+        1: "i",
+        "!": "i",
+        3: "e",
+        4: "a",
+        "@": "a",
+        5: "s",
+        $: "s",
+        7: "t",
+      };
+      function unsafe(text) {
+        let t = String(text || "")
+          .normalize("NFKD")
+          .replace(/[\u0300-\u036f\u200b-\u200f\u2060\ufeff]/g, "")
+          .toLowerCase();
+        t = t.replace(
+          /(?<=[a-z])[0134!@$57]|[0134@$57](?=[a-z])/g,
+          (c) => LEET[c],
+        );
+        const joined = t.replace(/\b([a-z])[\W_]+(?=[a-z]\b)/g, "$1");
+        return BLOCKED.some((w) => {
+          const r = new RegExp(
+            "\\b" + w.replace(/[a-z]/g, "$&+").replace(/ /g, "\\s+") + "\\b",
+          );
+          return r.test(t) || r.test(joined);
+        });
+      }
+      //SAFETY-END
+      let model,
+        tnc = false;
+      const loadScript = (src) =>
+        new Promise((ok, no) => {
+          const el = document.createElement("script");
+          el.src = src;
+          el.onload = ok;
+          el.onerror = () => {
+            el.remove();
+            no();
+          };
+          document.head.append(el);
+        });
+      async function scan(bitmap) {
+        let result;
+        try {
+          model ??= (async () => {
+            const n = "https://cdn.jsdelivr.net/npm/nsfwjs@4.2.1/dist/";
+            for (const u of [
+              "https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0/dist/tf.min.js",
+              n + "models/mobilenet_v2/model.min.js",
+              n + "models/mobilenet_v2/group1-shard1of1.min.js",
+              n + "browser/nsfwjs.min.js",
+            ])
+              await loadScript(u);
+            return nsfwjs.load();
+          })();
+          const c = document.createElement("canvas");
+          c.width = c.height = 224;
+          c.getContext("2d").drawImage(bitmap, 0, 0, 224, 224);
+          result = await (await model).classify(c);
+        } catch {
+          model = null;
+          throw Error(
+            "Image upload paused: safety verification could not complete.",
+          );
+        }
+        const p = Object.fromEntries(
+          result.map((x) => [x.className, x.probability]),
+        );
+        if (p.Porn >= 0.25 || p.Hentai >= 0.25)
+          await strike("Clause 2: explicit image", p.Porn >= 0.85 || p.Hentai >= 0.85);
+        if (p.Porn >= 0.25 || p.Hentai >= 0.25 || p.Sexy >= 0.5)
+          throw Error(
+            "Image blocked: explicit content is not allowed on Bawangers.",
+          );
+      }
+      const TERMS = {
+        en: [
+          "You must be 16 or older, give a truthful date of birth and keep one account. Username changes are limited to every 12 days and name changes to every 5 days.",
+          "Zero tolerance for nudity, sexual content or solicitation, racism, hate speech (including race, religion and royalty), bullying, threats, scams, impersonation and attacks on the service.",
+          "You own what you post and are responsible for it. You allow Bawangers to display it. All posts are public.",
+          "Data is held on Google Firebase, and passwords are hashed by Firebase Authentication. Because you can log in by username, your email can be looked up from your username. To enforce bans and prevent abuse, we process your IP address, a random device ID and a hashed email. The administrator can see IP addresses.",
+          "Content may be checked automatically and removed. Accounts that break these rules may be banned without notice.",
+          "These terms may change. Continuing to use Bawangers means you accept the changes.",
+        ],
+        bm: [
+          "Anda mesti berumur 16 tahun ke atas, memberi tarikh lahir yang benar dan menggunakan satu akaun sahaja. Nama pengguna boleh ditukar setiap 12 hari dan nama paparan setiap 5 hari.",
+          "Tiada toleransi terhadap kebogelan, kandungan atau pelawaan seksual, perkauman, ucapan kebencian (termasuk 3R), buli, ugutan, penipuan, penyamaran dan serangan terhadap perkhidmatan.",
+          "Anda pemilik dan bertanggungjawab atas hantaran anda. Anda membenarkan Bawangers memaparkannya. Semua hantaran adalah umum.",
+          "Data disimpan di Google Firebase dan kata laluan di-hash oleh Firebase Authentication. Oleh sebab log masuk boleh guna nama pengguna, e-mel anda boleh dicari melalui nama pengguna. Untuk menguatkuasakan sekatan dan mencegah penyalahgunaan, kami memproses alamat IP, ID peranti rawak dan e-mel yang di-hash. Pentadbir boleh melihat alamat IP.",
+          "Kandungan boleh disemak secara automatik dan dipadam. Akaun yang melanggar peraturan boleh disekat tanpa notis.",
+          "Terma ini boleh berubah. Penggunaan berterusan bermaksud anda menerimanya.",
+        ],
+      };
+      function showTerms() {
+        modal(
+          `<h2>Terms &amp; Community Guidelines</h2><small>Scroll to the bottom to read all rules</small><div class="terms"><ol>${TERMS[lang].map((x) => `<li><p>${x}</p></li>`).join("")}</ol></div><button id="accept" data-a="accept" class="main" disabled>I have read and agree</button>`,
+        );
+        const box = $(".terms"),
+          check = () => {
+            if (box.scrollTop + box.clientHeight >= box.scrollHeight - 16)
+              $("#accept").disabled = false;
+          };
+        box.onscroll = check;
+        box.scrollTop = 0;
+        check();
+      }
+      const btn = (a, i, label, cls = "") =>
+        `<button data-a="${a}" title="${a}" data-id="${esc(i)}" class="${cls}">${label}</button>`;
+      const followBtn = (u) =>
+        u === me
+          ? ""
+          : follows(me, u)
+            ? btn(
+                "follow",
+                u,
+                follows(u, me) ? "Following (mutuals)" : "Following",
+              )
+            : btn(
+                "follow",
+                u,
+                follows(u, me) ? "Follow back" : "Follow",
+                "main",
+              );
+      function media(p) {
+        let h = "";
+        for (const s of p.images || [])
+          if (/^data:image\/(webp|jpeg);base64,[\w+\/=]+$/.test(s))
+            h += `<img src="${s}" data-a="zoom" alt="Post photo">`;
+        const v = p.video || "",
+          y = v.match(/(?:youtu\.be\/|v=|shorts\/)([\w-]{11})/);
+        if (y && /youtu/.test(v))
+          h += `<iframe src="https://www.youtube-nocookie.com/embed/${y[1]}" allowfullscreen title="Video"></iframe>`;
+        return h ? `<div class="ph">${h}</div>` : "";
+      }
+      function card(i, by) {
+        const p = D.posts?.[i];
+        if (!p) return "";
+        const n = (o) => Object.keys(o?.[i] || {}).length;
+        return `<article>${by ? `<small>Reposted by @${esc(user(by).username)}</small><br>` : ""}${who(p.uid)} <small>${ago(p.ts)}</small><p>${rich(p.text)}</p>${media(p)}<div class="row">${btn("like", i, ic("liked") + " " + n(D.likes), (D.likes?.[i]?.[me] ? "main" : "") + (popped === i ? " pop" : ""))}${btn("open", i, ic("open") + " " + n(D.comments))}${btn("repost", i, ic("repost") + " " + n(D.reposts), D.reposts?.[i]?.[me] ? "main" : "")}${btn("copy", i, ic("copy"))}${btn("save", i, ic("saved"), D.bookmarks?.[me]?.[i] ? "main" : "")}${p.uid !== me ? btn("report", "posts/" + i, ic("flag")) : ""}${admin && p.uid !== me ? btn("ban", p.uid, "Ban author") : ""}${me && (p.uid === me || admin) ? btn("del", i, p.uid === me ? "Delete" : "Remove (admin)") : ""}</div></article>`;
+      }
+      const draft = (k, label, max = 500) =>
+        `<input id="${k}" data-draft value="${esc(drafts[k])}" maxlength="${max}" placeholder="${label}" autocomplete="off">`;
+      const people = (list) =>
+        list
+          .map(
+            (u) =>
+              `<article class="row">${who(u)} ${follows(u, me) ? "<small>Follows you</small>" : ""} ${followBtn(u)}${u !== me ? btn("chat", u, "Message") : ""}</article>`,
+          )
+          .join("") || '<p class="t">No people here yet.</p>';
+      const suggested = () =>
+        Object.keys(D.users || {})
+          .filter((u) => u !== me && !follows(me, u))
+          .sort((a, b) => follows(b, me) - follows(a, me))
+          .slice(0, 5);
+
+      function authView() {
+        return `<div style="text-align:center"><img class="logo" width="88" height="88" alt="Bawangers logo"><h1>${esc(APP)}</h1><p class="t">${esc(why)}</p></div>
+ <div class="row tabs">${btn("mode", "", "Log in", register_ ? "" : "main")}${btn("mode", "1", "Create account", register_ ? "main" : "")}</div>
+ <form id="auth">${register_ ? draft("email", "Email", 100) + draft("username", "Username (a-z, 0-9, _)", 20) + `<small id="avail"></small>` + draft("name", "Display name (optional)", 40) + `<label>Date of birth<input id="dob" type="date" data-draft value="${esc(drafts.dob)}"></label><button type="button" data-a="tnc">Read and agree to Terms</button><small>${tnc ? "Agreed ✓" : "Required"}</small>` : draft("who", "Email or username", 100)}<input id="password" name="password" type="password" minlength="6" placeholder="Password" required value="${esc(drafts.password)}" data-draft><p id="err" role="alert"></p><button class="main">${register_ ? "Create account" : "Log in"}</button></form><p class="explore">${btn("explore", "", "Explore without login")}</p>${DEMO ? "<small>Local preview: add your Firebase config to go live.</small>" : ""}`;
+      }
+      function body() {
+        const posts = vals(D.posts);
+        if (page === "saved" || page === "liked")
+          return (
+            `<h2>${page === "saved" ? "Saved" : "Liked"}</h2>` +
+            (posts
+              .filter(([i]) =>
+                page === "saved" ? D.bookmarks?.[me]?.[i] : D.likes?.[i]?.[me],
+              )
+              .map(([i]) => card(i))
+              .join("") || '<p class="t">Nothing here yet.</p>')
+          );
+        if (page === "home") {
+          const items = posts.map(([i, p]) => ({ i, u: p.uid, t: p.ts }));
+          for (const [i, r] of vals(D.reposts))
+            for (const [u, t] of vals(r))
+              if (D.posts?.[i]) items.push({ i, u, t, by: u });
+          const score = (x) =>
+            x.t + Object.keys(D.likes?.[x.i] || {}).length * 36e5;
+          const list =
+            feed === "you"
+              ? items.sort((a, b) => score(b) - score(a))
+              : items
+                  .filter((x) => x.u === me || follows(me, x.u))
+                  .sort((a, b) => b.t - a.t);
+          const seen = new Set();
+          return (
+            `${
+              me
+                ? seg(
+                    "feed",
+                    [
+                      ["you", "For you"],
+                      ["following", "Following"],
+                    ],
+                    feed,
+                  ) +
+                  `<button class="composer" data-a="new">What’s new?</button>`
+                : "<h2>For you</h2>"
+            }` +
+            (list
+              .filter((x) => !seen.has(x.i) && seen.add(x.i))
+              .map(
+                (x, n) =>
+                  card(x.i, x.by) +
+                  (n === 2 && suggested().length
+                    ? "<h3>Who to follow</h3>" + people(suggested())
+                    : ""),
+              )
+              .join("") ||
+              '<p class="t">It’s quiet here. Be the first to peel the first layer on Bawangers.</p>')
+          );
+        }
+        if (page === "search") {
+          const s = q.toLowerCase();
+          return (
+            `<input id="q" data-draft value="${esc(q)}" placeholder="Search people or posts">` +
+            people(
+              s
+                ? Object.keys(D.users || {}).filter((u) =>
+                    (user(u).username + " " + user(u).name)
+                      .toLowerCase()
+                      .includes(s),
+                  )
+                : suggested(),
+            ) +
+            (s
+              ? posts
+                  .filter((x) => x[1].text.toLowerCase().includes(s))
+                  .map((x) => card(x[0]))
+                  .join("")
+              : "")
+          );
+        }
+        if (page === "post")
+          return (
+            card(arg) +
+            vals(D.comments?.[arg])
+              .map(
+                ([c, x]) =>
+                  `<article>${who(x.uid)} <small>${ago(x.ts)}</small><p>${x.to ? "<small>Replying to @" + esc(user(x.to).username) + "</small> " : ""}${rich(x.text)}</p>${btn("to", x.uid, "Reply")}${btn("report", `comments/${arg}/${c}`, ic("flag"))}${x.uid === me || admin ? btn("delc", c, "Delete") : ""}</article>`,
+              )
+              .join("") +
+            `<form id="reply">${draft("r", "Write a reply" + (drafts.to ? " to @" + esc(user(drafts.to).username) : ""))}<button class="main">Reply</button></form>`
+          );
+        if (page === "dm")
+          return (
+            "<h2>Messages</h2>" +
+            (vals(D.inbox?.[me])
+              .sort((a, b) => b[1].ts - a[1].ts)
+              .map(
+                ([u, m]) =>
+                  `<article>${who(u)} <small>${ago(m.ts)}${m.unread ? " ● new" : ""}</small><p>${esc(m.last)}</p>${btn("chat", u, "Open chat")}</article>`,
+              )
+              .join("") ||
+              '<p class="t">No chats yet. Find a friend to message.</p>') +
+            `<button data-a="go" data-page="search">New chat</button>`
+          );
+        if (page === "chat")
+          return (
+            who(arg) +
+            vals(D.dms?.[chat(arg)])
+              .sort((a, b) => a[1].ts - b[1].ts)
+              .map(
+                ([, m]) =>
+                  `<p style="text-align:${m.uid === me ? "right" : "left"}">${esc(m.text)}<br><small>${ago(m.ts)}</small></p>`,
+              )
+              .join("") +
+            `<form id="send">${draft("m", "Message")}<button class="main">Send</button></form>`
+          );
+        if (page === "notes")
+          return (
+            `<h2>Notifications</h2>${btn("read", "", "Mark all read")}` +
+            (vals(D.notifications?.[me])
+              .sort((a, b) => b[1].ts - a[1].ts)
+              .map(
+                ([, n]) =>
+                  `<article>${n.read ? "" : "● "}${who(n.from)} ${esc(n.type)} <small>${ago(n.ts)}</small> ${n.post ? btn("open", n.post, "View") : followBtn(n.from)}</article>`,
+              )
+              .join("") || '<p class="t">No activity yet.</p>') +
+            (admin
+              ? "<h2>Reports</h2>" +
+                vals(D.reports)
+                  .map(
+                    ([, r]) =>
+                      `<article>${esc(r.reason)} ${btn("open", String(r.path).split("/")[1], "View")}</article>`,
+                  )
+                  .join("")
+              : "")
+          );
+        const u = page === "user" ? arg : me,
+          x = user(u);
+        if (page === "list")
+          return (
+            `<h2>${arg}</h2>` +
+            people(
+              Object.keys(D.users || {}).filter((o) =>
+                arg === "Followers"
+                  ? follows(o, drafts.of)
+                  : follows(drafts.of, o),
+              ),
+            )
+          );
+        const count = Object.keys(D.users || {}).filter((o) =>
+          follows(o, u),
+        ).length;
+        return (
+          `<h2 data-raw>${esc(x.name)}</h2>${who(u)}<p>${esc(x.bio)}</p><div class="row">${btn("list", u, count + " followers")}<button data-a="list" data-id="${esc(u)}" data-page="Following">${Object.keys(D.follows?.[u] || {}).length} following</button></div><div class="row">${u === me ? btn("edit", "", "Edit profile") + btn("qr", "", "My QR code") + btn("out", "", "Log out") : followBtn(u) + btn("chat", u, "Message")}</div>` +
+          seg(
+            "ptab",
+            [
+              ["posts", "Posts"],
+              ["reposts", "Reposts"],
+            ],
+            ptab,
+          ) +
+          posts
+            .filter((p) =>
+              ptab === "posts" ? p[1].uid === u : D.reposts?.[p[0]]?.[u],
+            )
+            .sort((a, b) => b[1].ts - a[1].ts)
+            .map(([i, p]) => card(i, p.uid === u ? "" : u))
+            .join("")
+        );
+      }
+
+      function render() {
+        const f = document.activeElement,
+          keep =
+            f?.dataset?.draft !== undefined ? [f.id, f.selectionStart] : null;
+        if (pend) {
+          const u = vals(D.users).find((x) => x[1].username === pend);
+          if (u) {
+            page = "user";
+            arg = u[0];
+            pend = null;
+          }
+        }
+        admin = !!me && me === D.system?.adminUid;
+        const inside = me || guest;
+        document.body.classList.toggle("auth-mode", !inside || !!D.bannedUids?.[me]);
+        $("#nav").hidden = $("#side").hidden = $(".gear").hidden = !inside;
+        view.innerHTML = inside
+          ? (me ? "" : `<div class="guest"><span>Browsing as a guest</span>${btn("gate", "", "Log in", "main")}</div>`) +
+            body()
+          : authView();
+        const unread = (o) =>
+          vals(o).filter((x) => x[1].unread || x[1].read === false).length ||
+          "";
+        $("#nav").innerHTML = [
+          ["home", "For you"],
+          ["search", "Search", "desk"],
+          ["dm", "Messages " + unread(D.inbox?.[me])],
+          ["new", "New post"],
+          ["notes", "Activity " + unread(D.notifications?.[me])],
+          ["me", "Profile"],
+          ["following", "Following", "desk"],
+          ["saved", "Saved", "desk"],
+          ["liked", "Liked", "desk"],
+        ]
+          .map(
+            ([p, l, c = ""]) =>
+              `<button data-a="${p === "new" ? "new" : p === "following" ? "ff" : "go"}" data-page="${p}" title="${l}" class="${c} ${p === page ? "on" : p === "new" ? "main" : ""}">${ic(p)}<span>${l}</span></button>`,
+          )
+          .join("");
+        $("#side").innerHTML =
+          `<button class="search" data-a="go" data-page="search">Search</button><section class="card"><h3>Follow suggestions</h3>${suggested().length ? people(suggested()) : '<p class="t">No suggestions yet.</p>'}</section><small>© 2026 Bawangers</small>`;
+        for (const i of document.querySelectorAll("img.logo")) i.src = LOGO;
+        if (admin) watch("reports");
+        if (me && D.bannedUids?.[me])
+          showLock(D.bannedUids[me].reason || "Clause 2 or 5 (community rules)", me);
+        tr();
+        slid = popped = "";
+        if (keep) {
+          const el = document.getElementById(keep[0]);
+          if (el) {
+            el.focus();
+            try {
+              el.setSelectionRange(keep[1], keep[1]);
+            } catch {}
+          }
+        }
+      }
+      function onion() {
+        const c = document.createElement("canvas");
+        c.width = c.height = 256;
+        const g = c.getContext("2d");
+        g.clearRect(0, 0, 256, 256);
+        const fill = g.createLinearGradient(40, 40, 216, 240);
+        fill.addColorStop(0, "#7c3aed");
+        fill.addColorStop(1, "#c4b5fd");
+        g.fillStyle = g.strokeStyle = fill;
+        g.beginPath();
+        g.moveTo(128, 56);
+        g.bezierCurveTo(140, 92, 224, 100, 224, 166);
+        g.bezierCurveTo(224, 214, 180, 236, 128, 236);
+        g.bezierCurveTo(76, 236, 32, 214, 32, 166);
+        g.bezierCurveTo(32, 100, 116, 92, 128, 56);
+        g.fill();
+        g.lineWidth = 12;
+        g.lineCap = "round";
+        g.beginPath();
+        g.moveTo(128, 62);
+        g.quadraticCurveTo(128, 28, 160, 18);
+        g.stroke();
+        g.globalCompositeOperation = "destination-out";
+        g.lineWidth = 8;
+        for (const d of [-48, 48]) {
+          g.beginPath();
+          g.moveTo(128, 84);
+          g.bezierCurveTo(128 + d * 1.5, 120, 128 + d * 1.5, 190, 128, 226);
+          g.stroke();
+        }
+        return c;
+      }
+      const art = onion(),
+        LOGO = APP_CONFIG.BRAND_ASSETS.logoPngUrl || art.toDataURL("image/png");
+      $("#icon").href =
+        APP_CONFIG.BRAND_ASSETS.faviconPngUrl || art.toDataURL("image/png");
+      if (qs.get("post")) {
+        guest = true;
+        page = "post";
+        arg = qs.get("post");
+      } else if (qs.get("u")) {
+        guest = true;
+        pend = qs.get("u");
+      }
+      const left = (last, days) => {
+        const ms = (last || 0) + days * 864e5 - Date.now();
+        return ms > 0
+          ? `Locked for ${Math.floor(ms / 864e5)} days, ${Math.floor((ms / 36e5) % 24)} hours`
+          : "";
+      };
+      let change = null;
+      const note = (to, type, post = "") =>
+        to === me
+          ? {}
+          : {
+              [`notifications/${to}/${id()}`]: {
+                from: me,
+                type,
+                post,
+                ts: TS(),
+                read: false,
+              },
+            };
+      const modal = (h) => {
+        dlg.innerHTML = h + `<p>${btn("close", "", "Close")}</p>`;
+        tr();
+        dlg.showModal();
+      };
+      function go(p, a = "") {
+        page = p;
+        arg = a;
+        if (p === "chat") {
+          watch("dms/" + chat(a));
+          if (D.inbox?.[me]?.[a]?.unread)
+            write({ [`inbox/${me}/${a}/unread`]: false });
+        }
+        render();
+        scrollTo(0, 0);
+      }
+      async function shrink(file, max = 1080) {
+        const img = await createImageBitmap(file);
+        await scan(img);
+        const k = Math.min(1, max / Math.max(img.width, img.height)),
+          c = document.createElement("canvas");
+        let w = img.width * k,
+          h = img.height * k,
+          out;
+        do {
+          c.width = w;
+          c.height = h;
+          c.getContext("2d").drawImage(img, 0, 0, w, h);
+          out = c.toDataURL("image/webp", 0.68);
+          if (!out.startsWith("data:image/webp"))
+            out = c.toDataURL("image/jpeg", 0.68);
+          w *= 0.8;
+          h *= 0.8;
+        } while (out.length * 0.75 > 14e4);
+        return out;
+      }
+
+      document.addEventListener("click", async (e) => {
+        const b = e.target.closest("[data-a]");
+        if (!b) return;
+        const a = b.dataset.a,
+          i = b.dataset.id;
+        try {
+          if (a === "mode") {
+            register_ = !!i;
+            render();
+          } else if (a === "close") dlg.close();
+          else if (a === "zoom")
+            modal(
+              `<img src="${esc(b.getAttribute("src"))}" alt="Full-size photo">`,
+            );
+          else if (a === "settings") settings();
+          else if (a === "theme") {
+            const t =
+              document.documentElement.dataset.theme === "light"
+                ? "dark"
+                : "light";
+            document.documentElement.dataset.theme = t;
+            try {
+              localStorage.bawTheme = t;
+            } catch {}
+            settings();
+          } else if (a === "lang") {
+            lang = lang === "en" ? "bm" : "en";
+            try {
+              localStorage.bawLang = lang;
+            } catch {}
+            render();
+            settings();
+          } else if (a === "explore") {
+            guest = true;
+            feed = "you";
+            render();
+          } else if (a === "bans" && admin) {
+            const { uids, audit } = await listBans();
+            dlg.close();
+            modal(`<h2>Strikes &amp; bans</h2>` + (vals(uids).map(([u, v]) => {
+              const x = audit[u] || {};
+              const badges = ["UID", x.emailHash && "Email", x.username && "Username", x.ipHash && "IP", x.deviceHash && "Device"].filter(Boolean).join(", ");
+              return `<p><b>@${esc(x.username || D.users?.[u]?.username || u)}</b><br>${esc(v.reason || "")}<br><small>Locked: ${badges}</small></p>` +
+                (x.ip ? btn("cpip", x.ip, "Copy IP") + btn("unip", u, "Unban IP only") : "") + btn("unall", u, "Full unban");
+            }).join("") || "<p>No banned accounts.</p>"));
+          } else if (a === "cpip") {
+            await navigator.clipboard.writeText(i);
+            toast("IP copied");
+          } else if ((a === "unip" || a === "unall") && admin) {
+            await unban(i, a === "unip");
+            dlg.close();
+            toast("Unbanned");
+          } else if (a === "tnc") showTerms();
+          else if (a === "accept") {
+            tnc = true;
+            dlg.close();
+            render();
+          } else if (a === "out" && D.bannedUids?.[me]) {
+            await logout();
+          } else if (
+            a === "gate" ||
+            (!me &&
+              !(
+                ["open", "tag", "at", "list", "ptab", "copy"].includes(a) ||
+                (a === "go" &&
+                  ["home", "search", "user"].includes(b.dataset.page))
+              ))
+          ) {
+            guest = false;
+            why = a === "gate" ? "" : "You need an account to do that.";
+            dlg.close();
+            render();
+            scrollTo(0, 0);
+          } else if (a === "report")
+            modal(
+              `<h2>Report</h2>${["Nudity or sexual content", "Racism or hate", "Bullying or threats", "Suspected under 16", "Scam or other"].map((r) => btn("send-report", i + "|" + r, r)).join("")}`,
+            );
+          else if (a === "send-report") {
+            const [path, reason] = i.split("|");
+            dlg.close();
+            await write({
+              ["reports/" + id()]: { by: me, path, reason, ts: TS() },
+            });
+            toast("Report sent");
+          } else if (a === "ban" && admin)
+            modal(
+              `<h2>Ban this account?</h2>${btn("yes-ban", i, "Ban", "main")}`,
+            );
+          else if (a === "yes-ban" && admin) {
+            dlg.close();
+            if (permaban) await permaban(i);
+            else await write({ ["bannedUids/" + i]: { ts: TS(), by: me } });
+            toast("Account banned");
+          } else if (a === "ff") {
+            feed = "following";
+            go("home");
+          } else if (a === "save")
+            await write({
+              [`bookmarks/${me}/${i}`]: D.bookmarks?.[me]?.[i] ? null : true,
+            });
+          else if (a === "apply") {
+            dlg.close();
+            await write(change);
+            toast("Profile saved");
+          } else if (a === "go") {
+            if (b.dataset.page === "home") feed = "you";
+            go(b.dataset.page, i);
+          } else if (a === "feed") {
+            if (feed !== i) {
+              feed = i;
+              slid = a;
+            }
+            render();
+          } else if (a === "ptab") {
+            if (ptab !== i) {
+              ptab = i;
+              slid = a;
+            }
+            render();
+          } else if (a === "tag") {
+            q = "#" + i;
+            go("search");
+          } else if (a === "at") {
+            const u = vals(D.users).find(
+              (x) => x[1].username === i.toLowerCase(),
+            );
+            if (u) go("user", u[0]);
+          } else if (a === "open") {
+            drafts.r = drafts.to = "";
+            go("post", i);
+          } else if (a === "to") {
+            drafts.to = i;
+            render();
+            $("#r").focus();
+          } else if (a === "list") {
+            drafts.of = i;
+            go("list", b.dataset.page || "Followers");
+          } else if (a === "chat") go("chat", i);
+          else if (a === "follow") {
+            const on = !follows(me, i);
+            await write({
+              [`follows/${me}/${i}`]: on || null,
+              ...(on && note(i, "followed you")),
+            });
+          } else if (a === "like" || a === "repost") {
+            const k = a + "s",
+              on = !D[k]?.[i]?.[me];
+            if (a === "like" && on) popped = i;
+            await write({
+              [`${k}/${i}/${me}`]: on ? (a === "like" ? true : TS()) : null,
+              ...(on && note(D.posts[i].uid, a + "d your post", i)),
+            });
+          } else if (a === "copy") {
+            await navigator.clipboard.writeText(
+              location.origin + location.pathname + "?post=" + i,
+            );
+            toast("Link copied");
+          } else if (a === "del" || a === "delc")
+            modal(
+              `<h2>Delete this?</h2>${btn("yes", a === "del" ? "posts/" + i : `comments/${arg}/${i}`, "Delete", "main")}`,
+            );
+          else if (a === "yes") {
+            dlg.close();
+            await write({ [i]: null });
+          } else if (a === "read")
+            await write(
+              Object.fromEntries(
+                vals(D.notifications?.[me]).map(([n]) => [
+                  `notifications/${me}/${n}/read`,
+                  true,
+                ]),
+              ),
+            );
+          else if (a === "out") {
+            dlg.close();
+            page = "home";
+            drafts = {};
+            await logout();
+          } else if (a === "edit") {
+            const x = user(me),
+              u = left(x.lastUsernameChange, 12),
+              n = left(x.lastNameChange, 5);
+            modal(
+              `<h2>Edit profile</h2><form id="profile"><label>Photo<input id="avatar" type="file" accept="image/*"></label><label>Username<input name="username" value="${esc(x.username)}" pattern="[a-z0-9_]{3,20}" required ${u ? "disabled" : ""}></label><small>${u || "Can be changed every 12 days."}</small><label>Display name<input name="name" value="${esc(x.name)}" maxlength="40" required ${n ? "disabled" : ""}></label><small>${n || "Can be changed every 5 days."}</small><label>Bio<textarea name="bio" maxlength="200">${esc(x.bio)}</textarea></label><button class="main">Save</button></form>`,
+            );
+          } else if (a === "new") {
+            images = [];
+            modal(
+              `<form id="post"><textarea name="text" rows="4" maxlength="500" placeholder="What’s new?"></textarea><small id="count">0/500</small><label>Photos (up to 4)<input id="files" type="file" accept="image/*" multiple></label><small id="sizes"></small><input name="video" type="url" placeholder="YouTube link"><button class="main">Post</button></form>`,
+            );
+          } else if (a === "qr") {
+            if (!window.QRCode)
+              await new Promise((ok, no) => {
+                const s = document.createElement("script");
+                s.src =
+                  "https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js";
+                s.onload = ok;
+                s.onerror = no;
+                document.head.append(s);
+              });
+            const t = document.createElement("div");
+            new QRCode(t, {
+              text:
+                location.origin + location.pathname + "?u=" + user(me).username,
+              width: 480,
+              height: 480,
+            });
+            const c = document.createElement("canvas"),
+              g = c.getContext("2d");
+            c.width = 600;
+            c.height = 760;
+            g.fillStyle = "#fff";
+            g.fillRect(0, 0, 600, 760);
+            g.drawImage(t.querySelector("canvas"), 60, 110);
+            g.fillStyle = "#111";
+            g.textAlign = "center";
+            g.font = "bold 44px sans-serif";
+            g.fillText(APP, 300, 70);
+            g.drawImage(art, 60, 20, 72, 72);
+            g.font = "32px sans-serif";
+            g.fillText(user(me).name, 300, 650);
+            g.fillText("@" + user(me).username, 300, 700);
+            const u = c.toDataURL();
+            modal(
+              `<img src="${u}" alt="Profile QR code"><p><a href="${u}" download="${esc(user(me).username)}-qr.png">Download QR card</a></p>`,
+            );
+          }
+        } catch {
+          toast("That did not work. Please try again.");
+        }
+      });
+
+      document.addEventListener("input", async (e) => {
+        const t = e.target;
+        if (t.id === "files") {
+          try {
+            images = [];
+            $("#sizes").textContent = "Scanning image for safety...";
+            images = await Promise.all(
+              [...t.files].slice(0, 4).map((f) => shrink(f)),
+            );
+            $("#sizes").textContent = images
+              .map(
+                (s, n) =>
+                  `${~~(t.files[n].size / 1024)}KB → ${~~((s.length * 0.75) / 1024)}KB`,
+              )
+              .join(", ");
+          } catch (x) {
+            images = [];
+            t.value = "";
+            $("#sizes").textContent = "";
+            toast(x.message);
+          }
+          return;
+        }
+        if (t.name === "text")
+          $("#count").textContent = t.value.length + "/500";
+        if (t.dataset.draft === undefined) return;
+        if (t.id === "q") {
+          q = t.value;
+          render();
+          return;
+        }
+        if (t.id === "username")
+          t.value = t.value.toLowerCase().replace(/[^a-z0-9_]/g, "");
+        drafts[t.id] = t.value;
+        if (t.id === "username" && t.value.length > 2) {
+          const n = t.value;
+          if (!DEMO) watch("usernameIndex/" + n);
+          setTimeout(() => {
+            const o = $("#avail"),
+              used = D.usernameIndex?.[n];
+            if (o && drafts.username === n)
+              o.textContent = used ? "Username taken" : "Username available";
+          }, 500);
+        }
+      });
+
+      document.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const el = e.target,
+          f = Object.fromEntries(new FormData(el));
+        try {
+          if (!me && el.id !== "auth") {
+            guest = false;
+            why = "You need an account to do that.";
+            render();
+            return;
+          }
+          const words = {
+            post: f.text,
+            profile: [f.name, f.bio, f.username?.replace(/_/g, " ")].join(
+              " \n ",
+            ),
+            reply: drafts.r,
+            send: drafts.m,
+          }[el.id];
+          const attack = /<script|union\s+select|drop\s+table|'\s*or\s*'1'\s*=\s*'1|__proto__|javascript:|onerror\s*=/i.test(words || "");
+          if (attack || (words && unsafe(words)))
+            await strike(attack ? "Clause 2: attack on the service" : "Clause 2: prohibited language", attack);
+          if (attack || (words && unsafe(words)))
+            return toast(
+              "Message blocked: contains prohibited or NSFW language.",
+            );
+          if (el.id === "auth") {
+            const d = { ...drafts };
+            if (register_) {
+              if (!/^[a-z0-9_]{3,20}$/.test(d.username || "") || !d.email) {
+                $("#err").textContent =
+                  "Enter an email and a username of 3 to 20 characters.";
+                return;
+              }
+              if (Date.now() - Number(localStorage.bawU16 || 0) < 864e5) {
+                $("#err").textContent =
+                  "Registration is unavailable on this device for now.";
+                return;
+              }
+              if (!d.dob) {
+                $("#err").textContent = "Enter your date of birth.";
+                return;
+              }
+              const limit = new Date();
+              limit.setFullYear(limit.getFullYear() - 16);
+              if (new Date(d.dob + "T00:00") > limit) {
+                localStorage.bawU16 = Date.now();
+                $("#err").textContent =
+                  "Bawangers is only for users aged 16 and older.";
+                return;
+              }
+              if (!tnc) {
+                $("#err").textContent = "Read and agree to the Terms first.";
+                return;
+              }
+              if (unsafe(d.username.replace(/_/g, " ")) || unsafe(d.name)) {
+                $("#err").textContent =
+                  "Blocked: contains prohibited language.";
+                return;
+              }
+              await register({
+                birthYear: Number(d.dob.slice(0, 4)),
+                email: d.email.trim().toLowerCase(),
+                username: d.username,
+                name: d.name?.trim(),
+                password: f.password,
+              });
+            } else await login(d.who.trim(), f.password);
+            drafts = {};
+            if (qs.get("post")) go("post", qs.get("post"));
+            else {
+              const u = vals(D.users).find(
+                (x) => x[1].username === qs.get("u"),
+              );
+              if (u) go("user", u[0]);
+            }
+          } else if (el.id === "post") {
+            const text = f.text.trim();
+            if (!text && !images.length && !f.video)
+              return toast("Add text, a photo or a video.");
+            await write({
+              ["posts/" + id()]: {
+                uid: me,
+                text,
+                images,
+                video: f.video,
+                ts: TS(),
+              },
+            });
+            dlg.close();
+            go("home");
+          } else if (el.id === "profile") {
+            const x = user(me),
+              u = f.username,
+              n = f.name?.trim(),
+              file = $("#avatar").files[0];
+            change = { [`users/${me}/bio`]: f.bio };
+            if (file) {
+              const a = await shrink(file, 240);
+              if (a.length > 100000) return toast("Choose a smaller photo.");
+              change[`users/${me}/avatar`] = a;
+            }
+            if (n && n !== x.name) {
+              change[`users/${me}/name`] = n;
+              change[`users/${me}/lastNameChange`] = TS();
+            }
+            if (u && u !== x.username) {
+              if (await taken(u)) return toast("Username taken");
+              Object.assign(change, {
+                [`users/${me}/username`]: u,
+                [`users/${me}/lastUsernameChange`]: TS(),
+                [`usernameIndex/${u}`]: { uid: me, email: myEmail() },
+                [`usernameIndex/${x.username}`]: null,
+              });
+            }
+            if (Object.keys(change).some((k) => k.includes("last")))
+              modal(
+                `<h2>Confirm change</h2><p>A new username locks for 12 days and a new name for 5 days.</p>${btn("apply", "", "Save", "main")}`,
+              );
+            else {
+              await write(change);
+              dlg.close();
+            }
+          } else if (el.id === "reply") {
+            const text = drafts.r?.trim();
+            if (!text) return;
+            await write({
+              [`comments/${arg}/${id()}`]: {
+                uid: me,
+                text,
+                to: drafts.to || "",
+                ts: TS(),
+              },
+              ...note(D.posts[arg].uid, "replied to you", arg),
+            });
+            drafts.r = drafts.to = "";
+            render();
+          } else if (el.id === "send") {
+            const text = drafts.m?.trim();
+            if (!text) return;
+            const m = { last: text.slice(0, 80), ts: TS() };
+            await write({
+              [`dms/${chat(arg)}/${id()}`]: { uid: me, text, ts: TS() },
+              [`inbox/${me}/${arg}`]: { ...m, unread: false },
+              [`inbox/${arg}/${me}`]: { ...m, unread: true },
+            });
+            drafts.m = "";
+            render();
+          }
+        } catch (x) {
+          if (x?.message?.startsWith("Image")) return toast(x.message);
+          const m =
+            el.id === "auth"
+              ? register_
+                ? "Could not register. The email or username may be taken."
+                : "Wrong email, username or password."
+              : "That did not work. Please try again.";
+          $("#err") && el.id === "auth"
+            ? ($("#err").textContent = m)
+            : toast(m);
+        }
+      });
+      document.title = APP;
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) e.target.closest("form")?.requestSubmit();
+      });
+      queueMicrotask(() => {
+        if (!LOGO) return;
+        const here = location.href.split("?")[0];
+        const manifest = { name: APP, short_name: APP, start_url: here, display: "standalone", background_color: "#070709", theme_color: "#070709", icons: [{ src: new URL(LOGO, here).href, sizes: "512x512", type: "image/png" }] };
+        for (const [rel, href] of [["apple-touch-icon", LOGO], ["manifest", URL.createObjectURL(new Blob([JSON.stringify(manifest)], { type: "application/manifest+json" }))]])
+          document.head.append(Object.assign(document.createElement("link"), { rel, href }));
+      });
+    </script>
+  </body>
+</html>
