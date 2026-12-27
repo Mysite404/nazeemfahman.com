@@ -183,6 +183,130 @@
         .gear svg { transition: rotate 0.3s; }
         .gear:hover svg { rotate: 90deg; }
       }
+
+      .seg { gap: 0; padding: 0; background: none; border-radius: 0; border-bottom: 1px solid var(--line); }
+      .seg button, .seg button[aria-pressed="true"] { border-radius: 0; background: none; padding: 0 4px; border-bottom: 2px solid transparent; }
+      .seg button[aria-pressed="true"] { border-bottom-color: var(--acc); color: var(--text); }
+      .post { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 8px; }
+      .gut { position: relative; align-self: start; }
+      .gut .ava { margin: 0; }
+      .gut .plus { position: absolute; top: 22px; left: 20px; width: 20px; height: 20px; min-width: 0; min-height: 0; padding: 0; border-radius: 50%; background: var(--text); color: var(--bg); }
+      .meta { display: flex; align-items: center; gap: 8px; }
+      .meta a { font-weight: 600; color: var(--text); cursor: pointer; }
+      .meta .dots { margin-left: auto; border: 0; padding: 0; }
+      .topic { color: var(--muted); }
+      .text { white-space: pre-wrap; margin-top: 0; line-height: 1.52; }
+      .post .row { gap: 0; margin-left: -10px; }
+      .spoiler { position: relative; }
+      .spoiler > :not(button) { filter: blur(14px); pointer-events: none; }
+      .spoiler > button { position: absolute; inset: 0; margin: auto; width: max-content; height: 44px; background: var(--glass); }
+      .spoiler.shown > :not(button) { filter: none; pointer-events: auto; }
+      .spoiler.shown > button { display: none; }
+      .ptop { display: grid; grid-template-columns: 96px 1fr 96px; align-items: center; text-align: center; }
+      .ptop b { grid-column: 2; grid-row: 1; }
+      .ptop button { grid-row: 1; border: 0; padding: 0; }
+      .ptop button:first-of-type { grid-column: 1; justify-self: start; }
+      .ptop button:last-of-type { grid-column: 3; justify-self: end; }
+      .who { display: flex; justify-content: space-between; gap: 16px; margin-top: 12px; }
+      .who > div { min-width: 0; }
+      .who > .ava { width: 84px; height: 84px; flex: none; font-size: 28px; margin: 0; }
+      .follows { display: flex; align-items: center; gap: 8px; }
+      .follows button { border: 0; padding: 0; color: var(--muted); }
+      .follows .qr { margin-left: auto; color: var(--text); }
+      .faces .ava { width: 20px; height: 20px; margin-right: -6px; font-size: 10px; }
+      .duo { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 8px 0; }
+      .duo button { min-height: 38px; border-radius: 10px; font-weight: 600; }
+      .quick { display: flex; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--line); }
+      .quick button:first-of-type { flex: 1; justify-content: flex-start; border: 0; color: var(--muted); }
+      .todo { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 12px; }
+      .todo button { flex: 0 0 140px; height: 110px; border-radius: 16px; background: var(--raised); }
+      .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3px; }
+      .grid button { padding: 0; border: 0; border-radius: 0; aspect-ratio: 1; overflow: hidden; }
+      .grid .ph, .grid img { width: 100%; height: 100%; object-fit: cover; border-radius: 0; }
+      .chead { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; border-bottom: 1px solid var(--line); padding-bottom: 8px; }
+      .chead button { justify-self: start; border: 0; padding: 0; }
+      dialog:has(#post) > p { display: none; }
+      dialog > button { width: 100%; margin-bottom: 8px; }
+      .check { display: flex; align-items: center; gap: 8px; }
+      .check input { width: 20px; min-height: 20px; }
+      .bars { display: flex; align-items: flex-end; gap: 6px; height: 80px; margin: 8px 0; }
+      .bars i { flex: 1; min-height: 2px; background: var(--acc); border-radius: 4px 4px 0 0; }
+      @media (max-width: 767px) { .who > .ava { width: 68px; height: 68px; } }
+
+      main.bare { background: none; border: 0; padding: 0; margin: 0; }
+      .sheet { min-height: calc(100dvh - 64px); padding: 20px 24px 40px; background: var(--surface); border: 1px solid var(--line); border-radius: 24px 24px 0 0; }
+      .bar { display: flex; align-items: center; gap: 12px; height: 64px; }
+      .bar b { flex: 1; color: var(--text); }
+      .bar button, .sort button, .head button, .chead2 button { border: 0; }
+      .sort { display: flex; justify-content: space-between; border-block: 1px solid var(--line); }
+      .sort button:last-child { color: var(--muted); }
+      .pill { display: flex; align-items: center; gap: 8px; margin: 12px 0; padding: 6px 8px 6px 12px; background: var(--raised); border: 1px solid var(--line); border-radius: 999px; }
+      .pill input { flex: 1; min-width: 0; min-height: 36px; border: 0; background: none; }
+      .pill .main { min-height: 36px; border-radius: 99px; }
+      .author .who { margin: 0; }
+      .author .who > .ava { width: 56px; height: 56px; }
+      .ptop b { font-size: 17px; }
+      .ptop { min-height: 64px; }
+      .todo .step { flex: 0 0 214px; display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 16px 12px; text-align: center; background: var(--raised); border-radius: 16px; }
+      .step span { display: grid; place-items: center; width: 64px; height: 64px; border-radius: 50%; background: var(--surface); }
+      .todo .step button { flex: none; width: 100%; height: 40px; border-radius: 10px; background: var(--text); color: var(--bg); font-weight: 600; }
+      dialog:has(#post) { width: min(620px, calc(100% - 24px)); background: var(--raised); padding: 16px 22px; border-radius: 20px; }
+      .compose { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 8px; }
+      .rail { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+      .rail .ava { margin: 0; }
+      .rail i { flex: 1; width: 2px; background: var(--line); }
+      .compose input:not([type="checkbox"]), .compose textarea { border: 0; background: none; padding: 4px 0; min-height: 32px; }
+      .compose textarea { resize: none; field-sizing: content; min-height: 64px; }
+      .tools { display: flex; align-items: center; gap: 18px; min-height: 44px; }
+      .tools label { display: flex; align-items: center; gap: 6px; cursor: pointer; }
+      .tools label:focus-within { outline: 2px solid var(--acc); }
+      #files { position: absolute; width: 1px; height: 1px; min-height: 0; padding: 0; opacity: 0; }
+      .cfoot { display: flex; justify-content: flex-end; }
+      .cfoot button { border-radius: 99px; }
+      .dm { display: grid; grid-template-columns: 340px minmax(0, 1fr); height: 100%; }
+      .list { padding: 16px 20px; overflow-y: auto; border-right: 1px solid var(--line); }
+      .head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+      .list input { border-radius: 999px; }
+      .chips { display: flex; gap: 8px; margin: 16px 0; }
+      .chips button { min-height: 36px; border-radius: 99px; padding: 0 14px; }
+      .chips [aria-pressed="true"] { background: var(--raised); }
+      .convo { display: flex; justify-content: flex-start; width: 100%; padding: 8px; border: 0; text-align: left; }
+      .convo.on { background: var(--raised); }
+      .convo span { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+      .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--acc); }
+      .none { margin: auto; padding: 48px 0; text-align: center; color: var(--muted); font-size: 18px; }
+      .stage { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+      .chead2 { display: flex; align-items: center; gap: 8px; height: 68px; flex: none; padding: 0 20px; border-bottom: 1px solid var(--line); line-height: 1.3; }
+      .chead2 > button:last-child { margin-left: auto; }
+      .mback { display: none; }
+      .stream { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; padding: 24px; }
+      .intro { text-align: center; margin-bottom: 24px; }
+      .intro > .ava { width: 88px; height: 88px; margin: 0; font-size: 32px; }
+      .intro .row { justify-content: center; margin-top: 12px; }
+      .bubble { align-self: flex-start; max-width: 70%; padding: 8px 14px; border-radius: 18px; background: #1e1e26; color: #f5f6fa; white-space: pre-wrap; overflow-wrap: anywhere; }
+      .bubble.mine { align-self: flex-end; background: var(--acc); }
+      .bubble small { display: block; color: #ffffffa0; }
+      .composebar { padding: 14px 20px; border-top: 1px solid var(--line); text-align: center; }
+      .composebar form { display: flex; margin-top: 8px; }
+      .composebar input { flex: 1; min-width: 0; border-radius: 999px; }
+      body.dm-mode aside { display: none; }
+      body.dm-mode main { height: 100dvh; min-height: 0; margin: 0; padding: 0; border-radius: 0; border-width: 0 0 0 1px; background: var(--bg); }
+      @media (min-width: 768px) {
+        body.dm-mode .shell { grid-template-columns: 84px minmax(0, 1fr); max-width: none; }
+        body.dm-mode main { grid-column: 2; }
+      }
+      @media (min-width: 1200px) { body.dm-mode .shell { grid-template-columns: 248px minmax(0, 1fr); column-gap: 12px; padding: 0 0 0 16px; } }
+      @media (max-width: 1023px) {
+        .dm { grid-template-columns: minmax(0, 1fr); }
+        .dm .stage, .dm.open .list { display: none; }
+        .dm.open .stage { display: flex; }
+        .mback { display: inline-flex; }
+      }
+      @media (max-width: 767px) {
+        body.dm-mode main { height: calc(100dvh - 152px - env(safe-area-inset-bottom)); border: 0; }
+        .sheet { border-radius: 0; border-width: 1px 0 0; padding: 16px; }
+        .bar, .ptop { padding: 0 8px; }
+      }
     </style>
   </head>
   <body>
@@ -637,6 +761,9 @@
         repost: "M4 11V8h14l-3-4M20 13v3H6l3 4",
         copy: "M9 15l6-6M10 6l2-2a5 5 0 0 1 7 7l-2 2M14 18l-2 2a5 5 0 0 1-7-7l2-2",
         flag: "M5 21V4h12l-2 4 2 4H5",
+        insights: "M4 4h16v16H4zM8 16v-4M12 16V8M16 16v-6",
+        dots: "M5 12h.01M12 12h.01M19 12h.01",
+        qr: "M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM20 14v6h-6",
         gear: "M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2",
       };
       const ic = (n) =>
@@ -814,8 +941,82 @@
       function card(i, by) {
         const p = D.posts?.[i];
         if (!p) return "";
-        const n = (o) => Object.keys(o?.[i] || {}).length;
-        return `<article>${by ? `<small>Reposted by @${esc(user(by).username)}</small><br>` : ""}${who(p.uid)} <small>${ago(p.ts)}</small><p>${rich(p.text)}</p>${media(p)}<div class="row">${btn("like", i, ic("liked") + " " + n(D.likes), (D.likes?.[i]?.[me] ? "main" : "") + (popped === i ? " pop" : ""))}${btn("open", i, ic("open") + " " + n(D.comments))}${btn("repost", i, ic("repost") + " " + n(D.reposts), D.reposts?.[i]?.[me] ? "main" : "")}${btn("copy", i, ic("copy"))}${btn("save", i, ic("saved"), D.bookmarks?.[me]?.[i] ? "main" : "")}${p.uid !== me ? btn("report", "posts/" + i, ic("flag")) : ""}${admin && p.uid !== me ? btn("ban", p.uid, "Ban author") : ""}${me && (p.uid === me || admin) ? btn("del", i, p.uid === me ? "Delete" : "Remove (admin)") : ""}</div></article>`;
+        const n = (o) => Object.keys(o?.[i] || {}).length || "";
+        const text = `<p class="text">${rich(p.text)}</p>${media(p)}`;
+        const plus = me && p.uid !== me && !follows(me, p.uid) ? btn("follow", p.uid, "+", "plus") : "";
+        return `<article class="post">
+          <div class="gut">${ava(p.uid)}${plus}</div>
+          <div class="col">
+            ${by ? `<small>Reposted by @${esc(user(by).username)}</small>` : ""}
+            <div class="meta">
+              <a data-a="go" data-page="user" data-id="${esc(p.uid)}">${esc(user(p.uid).username)}</a>
+              ${p.topic ? `<span class="topic">› ${esc(p.topic)}</span>` : ""}
+              <small>${ago(p.ts)}</small>
+              ${btn("menu", i, ic("dots"), "dots")}
+            </div>
+            ${p.spoiler ? `<div class="spoiler">${text}<button data-a="reveal">Tap to reveal</button></div>` : text}
+            <div class="row">
+              ${btn("like", i, ic("liked") + n(D.likes), (D.likes?.[i]?.[me] ? "main" : "") + (popped === i ? " pop" : ""))}
+              ${btn("open", i, ic("open") + n(D.comments))}
+              ${btn("repost", i, ic("repost") + n(D.reposts), D.reposts?.[i]?.[me] ? "main" : "")}
+              ${btn("copy", i, ic("copy"))}
+              ${btn("save", i, ic("saved"), D.bookmarks?.[me]?.[i] ? "main" : "")}
+            </div>
+          </div>
+        </article>`;
+      }
+      function profile(u, posts) {
+        const x = user(u),
+          own = u === me;
+        const fans = Object.keys(D.users || {}).filter((o) => follows(o, u));
+        const following = Object.keys(D.follows?.[u] || {}).length;
+        const mine = posts.filter(([, p]) => p.uid === u).sort((a, b) => b[1].ts - a[1].ts);
+        const todo = [
+          [!mine.length, "Create bawang", "new"],
+          [!x.bio, "Add bio", "edit"],
+          [!x.avatar, "Add profile photo", "edit"],
+          [following < 3, "Follow profiles", "go"],
+        ].filter((t) => t[0]);
+        const empty = '<p class="t">Nothing here yet.</p>';
+        let list;
+        if (ptab === "replies")
+          list = Object.entries(D.comments || {})
+            .flatMap(([pid, all]) => vals(all).filter(([, c]) => c.uid === u).map(([, c]) => [pid, c]))
+            .sort((a, b) => b[1].ts - a[1].ts)
+            .map(([pid, c]) => `<article><small>On: ${esc((D.posts?.[pid]?.text || "a bawang").slice(0, 60))}</small><p>${rich(c.text)}</p>${btn("open", pid, "View")}</article>`)
+            .join("");
+        else if (ptab === "media") {
+          const cells = mine
+            .filter(([, p]) => p.images?.length && !p.spoiler)
+            .map(([i, p]) => `<button data-a="open" data-id="${esc(i)}">${media({ images: [p.images[0]] })}</button>`)
+            .join("");
+          list = cells && `<div class="grid">${cells}</div>`;
+        } else if (ptab === "reposts")
+          list = posts.filter(([i]) => D.reposts?.[i]?.[u]).map(([i]) => card(i, u)).join("");
+        else list = mine.map(([i]) => card(i)).join("");
+        return `<div class="ptop"><b>${esc(x.username)}</b>
+            <button data-a="go" data-page="search" aria-label="Search">${ic("search")}</button>
+            ${btn("pmenu", u, ic("dots"))}
+          </div>
+          <div class="sheet"><div class="who">
+            <div>
+              <h1 data-raw>${esc(x.name)}${u === D.system?.adminUid ? ' <small title="Admin">✔</small>' : ""}</h1>
+              <div>${esc(x.username)}</div>
+              <p>${esc(x.bio)}</p>
+            </div>
+            ${ava(u)}
+          </div>
+          <div class="follows">
+            <span class="faces">${fans.slice(0, 3).map(ava).join("")}</span>
+            ${btn("list", u, fans.length + " followers")}
+            <button data-a="list" data-id="${esc(u)}" data-page="Following">${following} following</button>
+            ${btn("qrfor", u, ic("qr"), "qr")}
+          </div>
+          <div class="duo">${own ? btn("edit", "", "Edit profile") + btn("insights", "", "View insights") : followBtn(u) + btn("chat", u, "Message")}</div>
+          ${seg("ptab", [["posts", "Bawangs"], ["replies", "Replies"], ["media", "Media"], ["reposts", "Reposts"]], ptab)}
+          ${own ? `<div class="quick">${ava(u)}<button data-a="new">What’s new?</button>${btn("new", "", "Post")}</div>` : ""}
+          ${own && todo.length ? `<div class="follows"><h3>Finish your profile</h3><small>${todo.length} left</small></div><div class="todo">${todo.map(([, l, a]) => `<div class="step"><span>${ic(a === "new" ? "new" : a === "go" ? "following" : "me")}</span><b>${l}</b><button data-a="${a}" data-page="search">${a === "new" ? "Create" : a === "go" ? "See profiles" : "Add"}</button></div>`).join("")}</div>` : ""}
+          ${list || empty}</div>`;
       }
       const draft = (k, label, max = 500) =>
         `<input id="${k}" data-draft value="${esc(drafts[k])}" maxlength="${max}" placeholder="${label}" autocomplete="off">`;
@@ -836,6 +1037,110 @@
         return `<div style="text-align:center"><img class="logo" width="88" height="88" alt="Bawangers logo"><h1>${esc(APP)}</h1><p class="t">${esc(why)}</p></div>
  <div class="row tabs">${btn("mode", "", "Log in", register_ ? "" : "main")}${btn("mode", "1", "Create account", register_ ? "main" : "")}</div>
  <form id="auth">${register_ ? draft("email", "Email", 100) + draft("username", "Username (a-z, 0-9, _)", 20) + `<small id="avail"></small>` + draft("name", "Display name (optional)", 40) + `<label>Date of birth<input id="dob" type="date" data-draft value="${esc(drafts.dob)}"></label><button type="button" data-a="tnc">Read and agree to Terms</button><small>${tnc ? "Agreed ✓" : "Required"}</small>` : draft("who", "Email or username", 100)}<input id="password" name="password" type="password" minlength="6" placeholder="Password" required value="${esc(drafts.password)}" data-draft><p id="err" role="alert"></p><button class="main">${register_ ? "Create account" : "Log in"}</button></form><p class="explore">${btn("explore", "", "Explore without login")}</p>${DEMO ? "<small>Local preview: add your Firebase config to go live.</small>" : ""}`;
+      }
+      var back = ["home", ""],
+        csort = "top",
+        dtab = "inbox";
+      const followers = (u) => Object.keys(D.users || {}).filter((o) => follows(o, u)).length;
+      function detail(pid) {
+        const p = D.posts?.[pid];
+        if (!p) return '<p class="t">Bawang not found.</p>';
+        const replies = vals(D.comments?.[pid]).sort((a, b) =>
+          csort === "recent"
+            ? b[1].ts - a[1].ts
+            : vals(D.comments?.[pid]).filter(([, c]) => c.to === b[1].uid).length -
+                vals(D.comments?.[pid]).filter(([, c]) => c.to === a[1].uid).length || a[1].ts - b[1].ts,
+        );
+        return `<div class="bar">
+            <button data-a="back" aria-label="Back">←</button>
+            <b>Bawang</b>
+            ${btn("menu", pid, ic("dots"))}
+          </div>
+          <div class="sheet">
+            ${card(pid)}
+            <div class="sort">
+              <button data-a="csort">↓↑ ${csort === "top" ? "Top" : "Recent"}</button>
+              <button data-a="activity" data-id="${esc(pid)}">View activity ›</button>
+            </div>
+            <form id="reply" class="pill">
+              ${me ? ava(me) : ""}
+              ${draft("r", "Reply to @" + esc(user(drafts.to || p.uid).username) + "...")}
+              <button class="main">Send</button>
+            </form>
+            ${replies
+              .map(
+                ([c, x]) => `<article class="post">
+                  <div class="gut">${ava(x.uid)}</div>
+                  <div class="col">
+                    <div class="meta">
+                      <a data-a="go" data-page="user" data-id="${esc(x.uid)}">${esc(user(x.uid).username)}</a>
+                      <small>${ago(x.ts)}</small>
+                    </div>
+                    <p class="text">${x.to ? "<small>@" + esc(user(x.to).username) + "</small> " : ""}${rich(x.text)}</p>
+                    <div class="row">
+                      ${btn("to", x.uid, ic("open"))}
+                      ${btn("report", `comments/${pid}/${c}`, ic("flag"))}
+                      ${x.uid === me || admin ? btn("delc", c, "Delete") : ""}
+                    </div>
+                  </div>
+                </article>`,
+              )
+              .join("")}
+          </div>`;
+      }
+      const thread = (o) => vals(D.dms?.[chat(o)]).sort((a, b) => a[1].ts - b[1].ts);
+      const capped = (o) =>
+        !follows(o, me) && !thread(o).some(([, m]) => m.uid === o) && thread(o).length >= 3;
+      function inbox(o) {
+        const s = (drafts.dq || "").toLowerCase();
+        const rows = vals(D.inbox?.[me])
+          .filter(([u]) =>
+            dtab === "requests" ? !follows(me, u) : dtab === "live" ? follows(me, u) && follows(u, me) : follows(me, u),
+          )
+          .filter(([u]) => user(u).username.includes(s))
+          .sort((a, b) => b[1].ts - a[1].ts);
+        const tabs = [["inbox", "Inbox"], ["live", "Live chats"], ["requests", "Requests"]];
+        const list = `<section class="list">
+            <div class="head"><h2>Messages</h2><button data-a="go" data-page="search" aria-label="New chat">✎</button></div>
+            ${draft("dq", "Search")}
+            <div class="chips">${tabs.map(([k, l]) => `<button data-a="dtab" data-id="${k}" aria-pressed="${dtab === k}">${l}</button>`).join("")}</div>
+            ${
+              rows
+                .map(
+                  ([u, m]) => `<button class="convo ${u === o ? "on" : ""}" data-a="chat" data-id="${esc(u)}">
+                    ${ava(u)}
+                    <span><b>${esc(user(u).username)}</b><br><small>${esc(m.last)} · ${ago(m.ts)}</small></span>
+                    ${m.unread ? '<i class="dot"></i>' : ""}
+                  </button>`,
+                )
+                .join("") || '<p class="none">No messages yet</p>'
+            }
+          </section>`;
+        if (!o) return `<div class="dm">${list}<section class="stage"><p class="none">Select a chat</p></section></div>`;
+        const x = user(o),
+          msgs = thread(o),
+          asking = !follows(o, me) && !msgs.some(([, m]) => m.uid === o);
+        return `<div class="dm open">${list}<section class="stage">
+            <div class="chead2">
+              <button class="mback" data-a="go" data-page="dm" aria-label="Back">←</button>
+              ${ava(o)}
+              <div><b>${esc(x.username)}</b><br><span class="t">${esc(x.name)}</span></div>
+              ${btn("pmenu", o, ic("dots"))}
+            </div>
+            <div class="stream">
+              <div class="intro">
+                ${ava(o)}
+                <h2 data-raw>${esc(x.username)}</h2>
+                <div class="t">${esc(x.name)}<br>${followers(o)} followers<br>${follows(me, o) && follows(o, me) ? "You follow each other" : "You don’t follow each other"} on Bawangers</div>
+                <div class="row">${btn("go", o, "View profile").replace("data-a", 'data-page="user" data-a')}${followBtn(o)}</div>
+              </div>
+              ${msgs.map(([, m]) => `<div class="bubble ${m.uid === me ? "mine" : ""}">${esc(m.text)}<small>${ago(m.ts)}</small></div>`).join("")}
+            </div>
+            <div class="composebar">
+              ${asking ? `<b>Send a message request to @${esc(x.username)}</b><div class="t">You can send up to 3 messages before they reply.</div>` : ""}
+              <form id="send">${draft("m", "Message...")}<button class="main" ${capped(o) ? "disabled" : ""}>Send</button></form>
+            </div>
+          </section></div>`;
       }
       function body() {
         const posts = vals(D.posts);
@@ -911,42 +1216,8 @@
               : "")
           );
         }
-        if (page === "post")
-          return (
-            card(arg) +
-            vals(D.comments?.[arg])
-              .map(
-                ([c, x]) =>
-                  `<article>${who(x.uid)} <small>${ago(x.ts)}</small><p>${x.to ? "<small>Replying to @" + esc(user(x.to).username) + "</small> " : ""}${rich(x.text)}</p>${btn("to", x.uid, "Reply")}${btn("report", `comments/${arg}/${c}`, ic("flag"))}${x.uid === me || admin ? btn("delc", c, "Delete") : ""}</article>`,
-              )
-              .join("") +
-            `<form id="reply">${draft("r", "Write a reply" + (drafts.to ? " to @" + esc(user(drafts.to).username) : ""))}<button class="main">Reply</button></form>`
-          );
-        if (page === "dm")
-          return (
-            "<h2>Messages</h2>" +
-            (vals(D.inbox?.[me])
-              .sort((a, b) => b[1].ts - a[1].ts)
-              .map(
-                ([u, m]) =>
-                  `<article>${who(u)} <small>${ago(m.ts)}${m.unread ? " ● new" : ""}</small><p>${esc(m.last)}</p>${btn("chat", u, "Open chat")}</article>`,
-              )
-              .join("") ||
-              '<p class="t">No chats yet. Find a friend to message.</p>') +
-            `<button data-a="go" data-page="search">New chat</button>`
-          );
-        if (page === "chat")
-          return (
-            who(arg) +
-            vals(D.dms?.[chat(arg)])
-              .sort((a, b) => a[1].ts - b[1].ts)
-              .map(
-                ([, m]) =>
-                  `<p style="text-align:${m.uid === me ? "right" : "left"}">${esc(m.text)}<br><small>${ago(m.ts)}</small></p>`,
-              )
-              .join("") +
-            `<form id="send">${draft("m", "Message")}<button class="main">Send</button></form>`
-          );
+        if (page === "post") return detail(arg);
+        if (page === "dm" || page === "chat") return inbox(page === "chat" ? arg : "");
         if (page === "notes")
           return (
             `<h2>Notifications</h2>${btn("read", "", "Mark all read")}` +
@@ -980,27 +1251,7 @@
               ),
             )
           );
-        const count = Object.keys(D.users || {}).filter((o) =>
-          follows(o, u),
-        ).length;
-        return (
-          `<h2 data-raw>${esc(x.name)}</h2>${who(u)}<p>${esc(x.bio)}</p><div class="row">${btn("list", u, count + " followers")}<button data-a="list" data-id="${esc(u)}" data-page="Following">${Object.keys(D.follows?.[u] || {}).length} following</button></div><div class="row">${u === me ? btn("edit", "", "Edit profile") + btn("qr", "", "My QR code") + btn("out", "", "Log out") : followBtn(u) + btn("chat", u, "Message")}</div>` +
-          seg(
-            "ptab",
-            [
-              ["posts", "Posts"],
-              ["reposts", "Reposts"],
-            ],
-            ptab,
-          ) +
-          posts
-            .filter((p) =>
-              ptab === "posts" ? p[1].uid === u : D.reposts?.[p[0]]?.[u],
-            )
-            .sort((a, b) => b[1].ts - a[1].ts)
-            .map(([i, p]) => card(i, p.uid === u ? "" : u))
-            .join("")
-        );
+        return profile(u, posts);
       }
 
       function render() {
@@ -1030,20 +1281,32 @@
           ["home", "For you"],
           ["search", "Search", "desk"],
           ["dm", "Messages " + unread(D.inbox?.[me])],
-          ["new", "New post"],
+          ["new", "New Bawang"],
           ["notes", "Activity " + unread(D.notifications?.[me])],
           ["me", "Profile"],
+          ["insights", "Insights", "desk"],
           ["following", "Following", "desk"],
           ["saved", "Saved", "desk"],
           ["liked", "Liked", "desk"],
         ]
           .map(
             ([p, l, c = ""]) =>
-              `<button data-a="${p === "new" ? "new" : p === "following" ? "ff" : "go"}" data-page="${p}" title="${l}" class="${c} ${p === page ? "on" : p === "new" ? "main" : ""}">${ic(p)}<span>${l}</span></button>`,
+              `<button data-a="${p === "insights" ? "insights" : p === "new" ? "new" : p === "following" ? "ff" : "go"}" data-page="${p}" title="${l}" class="${c} ${p === page ? "on" : p === "new" ? "main" : ""}">${ic(p)}<span>${l}</span></button>`,
           )
           .join("");
         $("#side").innerHTML =
           `<button class="search" data-a="go" data-page="search">Search</button><section class="card"><h3>Follow suggestions</h3>${suggested().length ? people(suggested()) : '<p class="t">No suggestions yet.</p>'}</section><small>© 2026 Bawangers</small>`;
+        const isDm = !!me && (page === "dm" || page === "chat");
+        document.body.classList.toggle("dm-mode", isDm);
+        view.classList.toggle("bare", !!inside && ["post", "me", "user"].includes(page));
+        const stream = $(".stream");
+        if (stream) stream.scrollTop = stream.scrollHeight;
+        const author = page === "post" && D.posts?.[arg]?.uid;
+        if (author)
+          $("#side").insertAdjacentHTML(
+            "afterbegin",
+            `<section class="author"><div class="who"><div><b>${esc(user(author).name)}</b><br>${esc(user(author).username)}<p>${esc(user(author).bio)}</p><span class="t">${followers(author)} followers</span></div>${ava(author)}</div>${author === me ? "" : `<div class="duo">${followBtn(author)}${btn("chat", author, "Message")}</div>`}</section>`,
+          );
         for (const i of document.querySelectorAll("img.logo")) i.src = LOGO;
         if (admin) watch("reports");
         if (me && D.bannedUids?.[me])
@@ -1129,6 +1392,7 @@
         dlg.showModal();
       };
       function go(p, a = "") {
+        if (p === "post" && page !== "post") back = [page, arg];
         page = p;
         arg = a;
         if (p === "chat") {
@@ -1223,7 +1487,7 @@
             a === "gate" ||
             (!me &&
               !(
-                ["open", "tag", "at", "list", "ptab", "copy"].includes(a) ||
+                ["open", "tag", "at", "list", "ptab", "copy", "reveal", "back", "csort", "activity", "menu", "pmenu", "plink", "qrfor"].includes(a) ||
                 (a === "go" &&
                   ["home", "search", "user"].includes(b.dataset.page))
               ))
@@ -1345,12 +1609,77 @@
             modal(
               `<h2>Edit profile</h2><form id="profile"><label>Photo<input id="avatar" type="file" accept="image/*"></label><label>Username<input name="username" value="${esc(x.username)}" pattern="[a-z0-9_]{3,20}" required ${u ? "disabled" : ""}></label><small>${u || "Can be changed every 12 days."}</small><label>Display name<input name="name" value="${esc(x.name)}" maxlength="40" required ${n ? "disabled" : ""}></label><small>${n || "Can be changed every 5 days."}</small><label>Bio<textarea name="bio" maxlength="200">${esc(x.bio)}</textarea></label><button class="main">Save</button></form>`,
             );
+          } else if (a === "back") {
+            go(...back);
+          } else if (a === "csort") {
+            csort = csort === "top" ? "recent" : "top";
+            render();
+          } else if (a === "dtab") {
+            dtab = i;
+            render();
+          } else if (a === "activity") {
+            const names = (o) => Object.keys(o?.[i] || {}).map((u) => "@" + esc(user(u).username)).join(", ") || "None yet";
+            modal(`<h2>Activity</h2><h3>Likes</h3><p>${names(D.likes)}</p><h3>Reposts</h3><p>${names(D.reposts)}</p>`);
+          } else if (a === "reveal") {
+            b.parentElement.classList.add("shown");
+          } else if (a === "menu") {
+            const p = D.posts[i];
+            modal(
+              btn("copy", i, "Copy link") +
+                (p.uid !== me ? btn("report", "posts/" + i, "Report") : "") +
+                (admin && p.uid !== me ? btn("ban", p.uid, "Ban author") : "") +
+                (p.uid === me || admin ? btn("del", i, "Delete") : ""),
+            );
+          } else if (a === "pmenu") {
+            modal(
+              btn("plink", i, "Copy profile link") +
+                (i === me ? btn("qrfor", i, "My QR code") + btn("settings", "", "Settings") : btn("report", "users/" + i, "Report")),
+            );
+          } else if (a === "plink") {
+            await navigator.clipboard.writeText(location.href.split("?")[0] + "?u=" + user(i).username);
+            toast("Link copied");
+          } else if (a === "insights") {
+            const mine = vals(D.posts).filter(([, p]) => p.uid === me);
+            const count = (o, k) => Object.keys(o?.[k] || {}).length;
+            const total = (o) => mine.reduce((s, [k]) => s + count(o, k), 0);
+            const score = (k) => count(D.likes, k) + count(D.comments, k) + count(D.reposts, k);
+            const days = [6, 5, 4, 3, 2, 1, 0].map((d) => {
+              const day = new Date(Date.now() - d * 864e5).toDateString();
+              return mine.filter(([, p]) => new Date(p.ts).toDateString() === day).length;
+            });
+            const top = [...mine].sort((x, y) => score(y[0]) - score(x[0]))[0];
+            const fans = Object.keys(D.users || {}).filter((o) => follows(o, me)).length;
+            modal(
+              `<h2>Insights</h2><p>${total(D.likes)} likes · ${total(D.comments)} replies · ${total(D.reposts)} reposts · ${fans} followers</p>` +
+                `<small>Bawangs, last 7 days</small><div class="bars">${days.map((v) => `<i style="height:${(v / Math.max(1, ...days)) * 100}%" title="${v}"></i>`).join("")}</div>` +
+                (top ? `<h3>Top bawang</h3><p>${esc(top[1].text.slice(0, 120))}</p>` : ""),
+            );
+          } else if (a === "cancel") {
+            const typed = $("#post textarea").value.trim() || images.length;
+            if (!typed || confirm("Discard this bawang?")) dlg.close();
           } else if (a === "new") {
             images = [];
             modal(
-              `<form id="post"><textarea name="text" rows="4" maxlength="500" placeholder="What’s new?"></textarea><small id="count">0/500</small><label>Photos (up to 4)<input id="files" type="file" accept="image/*" multiple></label><small id="sizes"></small><input name="video" type="url" placeholder="YouTube link"><button class="main">Post</button></form>`,
+              `<form id="post">
+                <div class="chead">${btn("cancel", "", "Cancel")}<b>New Bawang</b><span></span></div>
+                <div class="compose">
+                  <div class="rail">${ava(me)}<i></i></div>
+                  <div>
+                    <div class="meta"><b>${esc(user(me).username)}</b><span class="t">›</span><input name="topic" maxlength="30" placeholder="Add a topic"></div>
+                    <textarea name="text" rows="2" maxlength="500" placeholder="What’s new?"></textarea>
+                    <div class="tools">
+                      <label title="Photos (up to 4)"><svg viewBox="0 0 24 24"><path d="M4 4h16v16H4zM4 17l5-5 4 4 3-3 4 4M9 8h.01"/></svg><input id="files" type="file" accept="image/*" multiple></label>
+                      <label title="Spoiler"><input type="checkbox" name="spoiler"> Spoiler</label>
+                      <small id="count">0/500</small>
+                    </div>
+                    <small id="sizes"></small>
+                    <input name="video" type="url" placeholder="YouTube link (optional)">
+                  </div>
+                </div>
+                <div class="cfoot"><button class="main">Post</button></div>
+              </form>`,
             );
-          } else if (a === "qr") {
+          } else if (a === "qr" || a === "qrfor") {
             if (!window.QRCode)
               await new Promise((ok, no) => {
                 const s = document.createElement("script");
@@ -1418,6 +1747,11 @@
         if (t.name === "text")
           $("#count").textContent = t.value.length + "/500";
         if (t.dataset.draft === undefined) return;
+        if (t.id === "dq") {
+          drafts.dq = t.value;
+          render();
+          return;
+        }
         if (t.id === "q") {
           q = t.value;
           render();
@@ -1450,7 +1784,7 @@
             return;
           }
           const words = {
-            post: f.text,
+            post: [f.text, f.topic].join(" \n "),
             profile: [f.name, f.bio, f.username?.replace(/_/g, " ")].join(
               " \n ",
             ),
@@ -1524,6 +1858,8 @@
                 text,
                 images,
                 video: f.video,
+                ...(f.topic?.trim() && { topic: f.topic.trim() }),
+                ...(f.spoiler && { spoiler: true }),
                 ts: TS(),
               },
             });
@@ -1577,7 +1913,7 @@
             render();
           } else if (el.id === "send") {
             const text = drafts.m?.trim();
-            if (!text) return;
+            if (!text || capped(arg)) return;
             const m = { last: text.slice(0, 80), ts: TS() };
             await write({
               [`dms/${chat(arg)}/${id()}`]: { uid: me, text, ts: TS() },

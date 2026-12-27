@@ -1,0 +1,18 @@
+<!doctype html>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Page not found</title>
+<script>
+  const match = location.pathname.match(/^\/bawangers\/@([a-z0-9_]{3,20})\/?$/);
+  if (match) {
+    try {
+      sessionStorage.setItem("baw_redirect_path", match[1]);
+    } catch {}
+    location.replace("/bawangers/?u=" + match[1]);
+  }
+</script>
+<body style="background:#070709;color:#f5f6fa;font:16px sans-serif;text-align:center;padding:20vh 16px">
+  <h1>404</h1>
+  <p>This page does not exist.</p>
+  <a style="color:#a855f7" href="/">Back to nazeemfahman.com</a>
+</body>

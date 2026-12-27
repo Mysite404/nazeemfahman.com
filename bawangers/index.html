@@ -307,6 +307,20 @@
         .sheet { border-radius: 0; border-width: 1px 0 0; padding: 16px; }
         .bar, .ptop { padding: 0 8px; }
       }
+
+      .role { display: inline-block; margin-left: 6px; padding: 1px 7px; border-radius: 99px; font: 800 10px/1.6 Inter, sans-serif; vertical-align: middle; }
+      .role.adm { background: linear-gradient(135deg, #ef4444, #dc2626); color: #fff; box-shadow: 0 0 8px #ef444466; }
+      .role.md { background: linear-gradient(135deg, #facc15, #f97316); color: #141008; }
+      .banner { margin: 12px 0; padding: 14px 16px; border-radius: 16px; border: 1px solid #f9731688; background: #f9731622; }
+      .banner.red { border-color: #ef444488; background: #ef444422; }
+      .hot button { display: grid; justify-content: start; justify-items: start; gap: 0; width: 100%; border: 0; padding: 6px 0; text-align: left; }
+      .pills { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 8px 0; }
+      .pills button { min-height: 32px; border-radius: 99px; border-color: #8b5cf666; background: #8b5cf622; }
+      #topics { border: 1px solid var(--line); border-radius: 14px; }
+      #topics div { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+      #topics label { display: flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 10px; border: 1px solid var(--line); border-radius: 99px; }
+      #topics label input { width: auto; min-height: 0; }
+      @media (min-width: 1200px) { .mhot { display: none; } }
     </style>
   </head>
   <body>
@@ -420,6 +434,13 @@
           `<h2>Settings</h2><div class="row"><button data-a="theme">${document.documentElement.dataset.theme === "light" ? "Dark mode" : "Light mode"}</button><button data-a="lang">${lang === "en" ? "Bahasa Malaysia" : "English"}</button>${admin ? btn("bans", "", "Strikes &amp; bans") : ""}${me ? btn("edit", "", "Edit profile") + btn("out", "", "Log out") : ""}</div>`,
         );
       const qs = new URLSearchParams(location.search);
+      const BASE = location.pathname.replace(/\/@[^/]*$/, "").replace(/\/?$/, "/");
+      let saved = null;
+      try {
+        saved = sessionStorage.getItem("baw_redirect_path");
+        sessionStorage.removeItem("baw_redirect_path");
+      } catch {}
+      const handle = location.pathname.match(/\/@([a-z0-9_]{3,20})\/?$/)?.[1] || saved || qs.get("u");
       let myEmail,
         taken,
         guest = false,
@@ -540,9 +561,7 @@
           "follows",
           "comments",
           "likes",
-          "reposts",
-        ])
-          watch(p);
+          "reposts", "accountStatus", "mods"]) watch(p);
         watch(
           "posts",
           R.query(ref("posts"), R.orderByChild("ts"), R.limitToLast(50)),
@@ -550,7 +569,7 @@
         const enter = (u) => {
           for (const p in subs)
             if (
-              /^(inbox|notifications|dms|bookmarks|bannedUids|reports)\//.test(
+              /^(inbox|notifications|dms|bookmarks|bannedUids|reports|warnings)\//.test(
                 p,
               )
             ) {
@@ -565,6 +584,7 @@
             watch("notifications/" + me);
             watch("bookmarks/" + me);
             watch("bannedUids/" + me);
+            watch("warnings/" + me);
           }
           render();
         };
@@ -691,7 +711,7 @@
           const a = { uid, username, reason: "Admin permaban", ts, ip: null, ipHash: null, deviceHash: null, emailHash: email ? await sha(canon(email)) : null };
           if (s.ipHash && s.ipHash !== mine.ipHash) Object.assign(a, { ip: s.ip, ipHash: s.ipHash });
           if (s.deviceHash && s.deviceHash !== mine.deviceHash) a.deviceHash = s.deviceHash;
-          const w = { ["bannedUids/" + uid]: { ts, by: me, reason: a.reason, full: true }, ["adminSecurity/banAudit/" + uid]: a };
+          const w = { ["accountStatus/" + uid]: { state: "banned", reason: a.reason, by: me, ts }, ["bannedUids/" + uid]: { ts, by: me, reason: a.reason, full: true }, ["adminSecurity/banAudit/" + uid]: a };
           for (const [node, key] of [["bannedEmails", a.emailHash], ["bannedUsernames", username], ["bannedIps", a.ipHash], ["bannedDevices", a.deviceHash]])
             if (key) w[node + "/" + key] = rec;
           await write(w);
@@ -710,7 +730,7 @@
           } else {
             for (const [node, key] of [["bannedEmails", a.emailHash], ["bannedUsernames", a.username], ["bannedDevices", a.deviceHash]])
               if (key) w[node + "/" + key] = null;
-            for (const node of ["bannedUids/", "strikes/", "adminSecurity/banAudit/"]) w[node + uid] = null;
+            for (const node of ["accountStatus/", "bannedUids/", "strikes/", "adminSecurity/banAudit/"]) w[node + uid] = null;
           }
           await write(w);
         };
@@ -731,6 +751,80 @@
       const user = (u) =>
         D.users?.[u] || { username: "unknown", name: "Unknown" };
       const follows = (a, b) => !!D.follows?.[a]?.[b];
+      let mod = false;
+      const isAdmin = (u) => !!u && u === D.system?.adminUid && D.users?.[u]?.username === "nazeemfahman";
+      const badge = (u) =>
+        isAdmin(u) ? '<span class="role adm">ADMIN</span>' : D.mods?.[u] ? '<span class="role md">MOD</span>' : "";
+      const status = (u) => {
+        const s = D.accountStatus?.[u];
+        return s && (s.state === "banned" || s.until > Date.now()) ? s : null;
+      };
+      const canMod = (u) => mod && u !== me && !isAdmin(u);
+      const modButtons = (u) =>
+        canMod(u)
+          ? btn("warn", u, "Warn") + btn("susp", u, "Suspend") + btn("ban", u, "Ban") +
+            (admin ? btn("mkmod", u, D.mods?.[u] ? "Remove Moderator" : "Make Moderator") : "") +
+            (admin && status(u) ? btn("lift", u, status(u).state === "banned" ? "Unban Account" : "Lift Suspension") : "")
+          : "";
+      const link = (u) => location.origin + BASE + "@" + user(u).username;
+      const tags = (p) =>
+        new Set(
+          [p.topic, ...(p.text.match(/#[\p{L}\p{N}_]+/gu) || [])]
+            .filter(Boolean)
+            .map((t) => t.replace(/^#/, "").trim().toLowerCase()),
+        );
+      const focused = (p, list) =>
+        (list || []).some((t) => tags(p).has(t) || p.text.toLowerCase().includes(t));
+      function hotCard() {
+        const all = vals(D.posts).filter(([, p]) => !status(p.uid));
+        const week = all.filter(([, p]) => Date.now() - p.ts < 6048e5);
+        const found = {};
+        const count = (o, i) => Object.keys(o?.[i] || {}).length;
+        for (const [i, p] of week.length ? week : all)
+          for (const t of tags(p)) {
+            const x = (found[t] ||= { n: 0, score: 0, label: "#" + t });
+            if (p.topic?.trim().toLowerCase() === t) x.label = p.topic;
+            x.n++;
+            x.score +=
+              (3 + 2 * (count(D.likes, i) + count(D.comments, i) + count(D.reposts, i))) *
+              (Date.now() - p.ts < 864e5 ? 1.25 : 1);
+          }
+        const top = Object.entries(found).sort((a, b) => b[1].score - a[1].score).slice(0, 5);
+        return `<section class="card hot"><h3><span>🔥</span> Hot topics</h3>${
+          top
+            .map(
+              ([t, x], n) =>
+                `<button data-a="topic" data-id="${esc(t)}"><b>#${n + 1} ${esc(x.label)}</b><small>${x.n} bawang${x.n > 1 ? "s" : ""}${n ? "" : " · HOT"}</small></button>`,
+            )
+            .join("") || '<p class="t">No viral topics yet. Add a topic when posting a Bawang.</p>'
+        }</section>`;
+      }
+      const TOPICS = "filmmaking,photography,tech,gaming,design,music,business,sports,comedy,daily,anime,food,travel,news,lifestyle".split(",");
+      function topicPicker() {
+        const mine = D.users?.[me]?.topics || [];
+        const full = mine.length >= 3 ? "disabled" : "";
+        return `<fieldset id="topics"><legend>Choose topics (FYP Focus)</legend>
+          <small>Pick up to 3 topics you want to see more of. <b>${mine.length} / 3 selected</b></small>
+          <div>${[...new Set([...TOPICS, ...mine])]
+            .map((t) => `<label><input type="checkbox" value="${esc(t)}" ${mine.includes(t) ? "checked" : full}>${esc(t)}</label>`)
+            .join("")}</div>
+          <input name="custom" maxlength="24" placeholder="+ Add custom topic" ${full}>
+          <small>Maximum 3. Deselect one to switch.</small></fieldset>`;
+      }
+      function closed(u, x, s) {
+        const ban = s.state === "banned";
+        return `<div class="ptop"><b>${esc(x.username)}</b></div>
+          <div class="sheet">
+            <div class="who"><div><h1 data-raw>${esc(x.name)}${badge(u)}</h1><div>${esc(x.username)}</div></div><span class="ava">🔒</span></div>
+            <div class="banner ${ban ? "red" : ""}"><b>Account ${ban ? "Banned" : "Suspended"}</b><p>${
+              ban
+                ? "This account has been permanently banned for violating Bawangers Terms & Community Guidelines."
+                : "This account is temporarily suspended until " + esc(new Date(s.until).toLocaleString()) + " for violating Bawangers rules."
+            }</p></div>
+            ${admin ? btn("lift", u, ban ? "Unban Account" : "Lift Suspension") : ""}
+            <p class="none">${ban ? "This account is no longer active." : "Posts are hidden during the suspension."}</p>
+          </div>`;
+      }
       const chat = (o) => [me, o].sort().join("_");
       const rich = (t) =>
         esc(t).replace(
@@ -745,7 +839,7 @@
           : `<span class="ava">${esc(user(u).name[0])}</span>`;
       };
       const who = (u) =>
-        `${ava(u)}<a data-a="go" data-page="user" data-id="${esc(u)}"><b>${esc(user(u).name)}</b> @${esc(user(u).username)}</a>${u === D.system?.adminUid ? " <small>✔ Admin</small>" : ""}`;
+        `${ava(u)}<a data-a="go" data-page="user" data-id="${esc(u)}"><b>${esc(user(u).name)}</b> @${esc(user(u).username)}${badge(u)}</a>${badge(u)}`;
       const PATHS = {
         home: "M3 11l9-8 9 8v10h-6v-7H9v7H3z",
         search: "M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4",
@@ -949,7 +1043,7 @@
           <div class="col">
             ${by ? `<small>Reposted by @${esc(user(by).username)}</small>` : ""}
             <div class="meta">
-              <a data-a="go" data-page="user" data-id="${esc(p.uid)}">${esc(user(p.uid).username)}</a>
+              <a data-a="go" data-page="user" data-id="${esc(p.uid)}">${esc(user(p.uid).username)}${badge(p.uid)}</a>
               ${p.topic ? `<span class="topic">› ${esc(p.topic)}</span>` : ""}
               <small>${ago(p.ts)}</small>
               ${btn("menu", i, ic("dots"), "dots")}
@@ -968,6 +1062,8 @@
       function profile(u, posts) {
         const x = user(u),
           own = u === me;
+        const st = status(u);
+        if (st) return closed(u, x, st);
         const fans = Object.keys(D.users || {}).filter((o) => follows(o, u));
         const following = Object.keys(D.follows?.[u] || {}).length;
         const mine = posts.filter(([, p]) => p.uid === u).sort((a, b) => b[1].ts - a[1].ts);
@@ -1000,9 +1096,10 @@
           </div>
           <div class="sheet"><div class="who">
             <div>
-              <h1 data-raw>${esc(x.name)}${u === D.system?.adminUid ? ' <small title="Admin">✔</small>' : ""}</h1>
+              <h1 data-raw>${esc(x.name)}${badge(u)}</h1>
               <div>${esc(x.username)}</div>
               <p>${esc(x.bio)}</p>
+              <div class="pills">${(x.topics || []).map((t) => `<button data-a="topic" data-id="${esc(t)}">${esc(t)}</button>`).join("")}</div>
             </div>
             ${ava(u)}
           </div>
@@ -1029,7 +1126,7 @@
           .join("") || '<p class="t">No people here yet.</p>';
       const suggested = () =>
         Object.keys(D.users || {})
-          .filter((u) => u !== me && !follows(me, u))
+          .filter((u) => u !== me && !follows(me, u) && !status(u))
           .sort((a, b) => follows(b, me) - follows(a, me))
           .slice(0, 5);
 
@@ -1073,14 +1170,15 @@
                   <div class="gut">${ava(x.uid)}</div>
                   <div class="col">
                     <div class="meta">
-                      <a data-a="go" data-page="user" data-id="${esc(x.uid)}">${esc(user(x.uid).username)}</a>
+                      <a data-a="go" data-page="user" data-id="${esc(x.uid)}">${esc(user(x.uid).username)}${badge(x.uid)}</a>
                       <small>${ago(x.ts)}</small>
                     </div>
                     <p class="text">${x.to ? "<small>@" + esc(user(x.to).username) + "</small> " : ""}${rich(x.text)}</p>
                     <div class="row">
                       ${btn("to", x.uid, ic("open"))}
                       ${btn("report", `comments/${pid}/${c}`, ic("flag"))}
-                      ${x.uid === me || admin ? btn("delc", c, "Delete") : ""}
+                      ${x.uid === me || canMod(x.uid) ? btn("delc", c, "Delete") : ""}
+                      ${canMod(x.uid) ? btn("modmenu", x.uid, "Moderate") : ""}
                     </div>
                   </div>
                 </article>`,
@@ -1109,7 +1207,7 @@
                 .map(
                   ([u, m]) => `<button class="convo ${u === o ? "on" : ""}" data-a="chat" data-id="${esc(u)}">
                     ${ava(u)}
-                    <span><b>${esc(user(u).username)}</b><br><small>${esc(m.last)} · ${ago(m.ts)}</small></span>
+                    <span><b>${esc(user(u).username)}${badge(u)}</b><br><small>${esc(m.last)} · ${ago(m.ts)}</small></span>
                     ${m.unread ? '<i class="dot"></i>' : ""}
                   </button>`,
                 )
@@ -1124,13 +1222,13 @@
             <div class="chead2">
               <button class="mback" data-a="go" data-page="dm" aria-label="Back">←</button>
               ${ava(o)}
-              <div><b>${esc(x.username)}</b><br><span class="t">${esc(x.name)}</span></div>
+              <div><b>${esc(x.username)}</b>${badge(o)}<br><span class="t">${esc(x.name)}</span></div>
               ${btn("pmenu", o, ic("dots"))}
             </div>
             <div class="stream">
               <div class="intro">
                 ${ava(o)}
-                <h2 data-raw>${esc(x.username)}</h2>
+                <h2 data-raw>${esc(x.username)}${badge(o)}</h2>
                 <div class="t">${esc(x.name)}<br>${followers(o)} followers<br>${follows(me, o) && follows(o, me) ? "You follow each other" : "You don’t follow each other"} on Bawangers</div>
                 <div class="row">${btn("go", o, "View profile").replace("data-a", 'data-page="user" data-a')}${followBtn(o)}</div>
               </div>
@@ -1160,7 +1258,8 @@
             for (const [u, t] of vals(r))
               if (D.posts?.[i]) items.push({ i, u, t, by: u });
           const score = (x) =>
-            x.t + Object.keys(D.likes?.[x.i] || {}).length * 36e5;
+            x.t + Object.keys(D.likes?.[x.i] || {}).length * 36e5 +
+            (feed === "you" && focused(D.posts[x.i], D.users?.[me]?.topics) ? 6048e5 : 0);
           const list =
             feed === "you"
               ? items.sort((a, b) => score(b) - score(a))
@@ -1183,7 +1282,7 @@
                 : "<h2>For you</h2>"
             }` +
             (list
-              .filter((x) => !seen.has(x.i) && seen.add(x.i))
+              .filter((x) => !status(x.u) && !status(D.posts[x.i].uid) && !seen.has(x.i) && seen.add(x.i))
               .map(
                 (x, n) =>
                   card(x.i, x.by) +
@@ -1199,6 +1298,7 @@
           const s = q.toLowerCase();
           return (
             `<input id="q" data-draft value="${esc(q)}" placeholder="Search people or posts">` +
+            (s ? "" : `<div class="mhot">${hotCard()}</div>`) +
             people(
               s
                 ? Object.keys(D.users || {}).filter((u) =>
@@ -1216,6 +1316,8 @@
               : "")
           );
         }
+        if (page === "topic")
+          return `<h2>${esc(arg)}</h2>` + (posts.filter(([, p]) => !status(p.uid) && tags(p).has(arg)).map(([i]) => card(i)).join("") || '<p class="t">No bawangs yet.</p>');
         if (page === "post") return detail(arg);
         if (page === "dm" || page === "chat") return inbox(page === "chat" ? arg : "");
         if (page === "notes")
@@ -1266,7 +1368,8 @@
             pend = null;
           }
         }
-        admin = !!me && me === D.system?.adminUid;
+        admin = isAdmin(me);
+        mod = admin || !!D.mods?.[me];
         const inside = me || guest;
         document.body.classList.toggle("auth-mode", !inside || !!D.bannedUids?.[me]);
         $("#nav").hidden = $("#side").hidden = $(".gear").hidden = !inside;
@@ -1295,7 +1398,7 @@
           )
           .join("");
         $("#side").innerHTML =
-          `<button class="search" data-a="go" data-page="search">Search</button><section class="card"><h3>Follow suggestions</h3>${suggested().length ? people(suggested()) : '<p class="t">No suggestions yet.</p>'}</section><small>© 2026 Bawangers</small>`;
+          `<button class="search" data-a="go" data-page="search">Search</button>${hotCard()}<section class="card"><h3>Follow suggestions</h3>${suggested().length ? people(suggested()) : '<p class="t">No suggestions yet.</p>'}</section><small>© 2026 Bawangers</small>`;
         const isDm = !!me && (page === "dm" || page === "chat");
         document.body.classList.toggle("dm-mode", isDm);
         view.classList.toggle("bare", !!inside && ["post", "me", "user"].includes(page));
@@ -1305,12 +1408,26 @@
         if (author)
           $("#side").insertAdjacentHTML(
             "afterbegin",
-            `<section class="author"><div class="who"><div><b>${esc(user(author).name)}</b><br>${esc(user(author).username)}<p>${esc(user(author).bio)}</p><span class="t">${followers(author)} followers</span></div>${ava(author)}</div>${author === me ? "" : `<div class="duo">${followBtn(author)}${btn("chat", author, "Message")}</div>`}</section>`,
+            `<section class="author"><div class="who"><div><b>${esc(user(author).name)}</b>${badge(author)}<br>${esc(user(author).username)}<p>${esc(user(author).bio)}</p><span class="t">${followers(author)} followers</span></div>${ava(author)}</div>${author === me ? "" : `<div class="duo">${followBtn(author)}${btn("chat", author, "Message")}</div>`}</section>`,
           );
         for (const i of document.querySelectorAll("img.logo")) i.src = LOGO;
-        if (admin) watch("reports");
+        if (mod) watch("reports");
         if (me && D.bannedUids?.[me])
           showLock(D.bannedUids[me].reason || "Clause 2 or 5 (community rules)", me);
+        const warning = vals(D.warnings?.[me]).find(([, w]) => !w.seen);
+        const own = status(me);
+        if (warning)
+          view.insertAdjacentHTML("afterbegin", `<div class="banner"><b>Warning from moderators</b><p>${esc(warning[1].reason)}</p>${btn("ack", warning[0], "I understand", "main")}</div>`);
+        if (own?.state === "suspended")
+          view.insertAdjacentHTML("afterbegin", `<div class="banner"><b>Your account is suspended</b><p>Until ${esc(new Date(own.until).toLocaleString())} (${Math.ceil((own.until - Date.now()) / 36e5)} hours left). ${esc(own.reason)}</p></div>`);
+        const focus = D.users?.[me]?.topics;
+        if (page === "home" && feed === "you" && focus?.length)
+          view.insertAdjacentHTML("afterbegin", `<div class="pills">Focused on: ${focus.map((t) => `<button data-a="topic" data-id="${esc(t)}">${esc(t)}</button>`).join("")}<button data-a="edit">Edit</button></div>`);
+        if (location.protocol.startsWith("http") && !pend) {
+          const name = D.users?.[page === "me" ? me : page === "user" ? arg : ""]?.username;
+          if (name) history.replaceState(null, "", BASE + "@" + name);
+          else if (location.pathname.includes("/@")) history.replaceState(null, "", BASE);
+        }
         tr();
         slid = popped = "";
         if (keep) {
@@ -1363,9 +1480,9 @@
         guest = true;
         page = "post";
         arg = qs.get("post");
-      } else if (qs.get("u")) {
+      } else if (handle) {
         guest = true;
-        pend = qs.get("u");
+        pend = handle;
       }
       const left = (last, days) => {
         const ms = (last || 0) + days * 864e5 - Date.now();
@@ -1395,6 +1512,7 @@
         if (p === "post" && page !== "post") back = [page, arg];
         page = p;
         arg = a;
+        pend = null;
         if (p === "chat") {
           watch("dms/" + chat(a));
           if (D.inbox?.[me]?.[a]?.unread)
@@ -1487,7 +1605,7 @@
             a === "gate" ||
             (!me &&
               !(
-                ["open", "tag", "at", "list", "ptab", "copy", "reveal", "back", "csort", "activity", "menu", "pmenu", "plink", "qrfor"].includes(a) ||
+                ["topic", "open", "tag", "at", "list", "ptab", "copy", "reveal", "back", "csort", "activity", "menu", "pmenu", "plink", "qrfor"].includes(a) ||
                 (a === "go" &&
                   ["home", "search", "user"].includes(b.dataset.page))
               ))
@@ -1508,14 +1626,18 @@
               ["reports/" + id()]: { by: me, path, reason, ts: TS() },
             });
             toast("Report sent");
-          } else if (a === "ban" && admin)
+          } else if (a === "ban" && canMod(i))
             modal(
               `<h2>Ban this account?</h2>${btn("yes-ban", i, "Ban", "main")}`,
             );
-          else if (a === "yes-ban" && admin) {
+          else if (a === "yes-ban" && canMod(i)) {
             dlg.close();
-            if (permaban) await permaban(i);
-            else await write({ ["bannedUids/" + i]: { ts: TS(), by: me } });
+            if (permaban && admin) await permaban(i);
+            else
+              await write({
+                ["bannedUids/" + i]: { ts: TS(), by: me, reason: "Banned by a moderator" },
+                ["accountStatus/" + i]: { state: "banned", reason: "Banned by a moderator", by: me, ts: TS() },
+              });
             toast("Account banned");
           } else if (a === "ff") {
             feed = "following";
@@ -1578,7 +1700,7 @@
             });
           } else if (a === "copy") {
             await navigator.clipboard.writeText(
-              location.origin + location.pathname + "?post=" + i,
+              location.origin + BASE + "?post=" + i,
             );
             toast("Link copied");
           } else if (a === "del" || a === "delc")
@@ -1607,7 +1729,7 @@
               u = left(x.lastUsernameChange, 12),
               n = left(x.lastNameChange, 5);
             modal(
-              `<h2>Edit profile</h2><form id="profile"><label>Photo<input id="avatar" type="file" accept="image/*"></label><label>Username<input name="username" value="${esc(x.username)}" pattern="[a-z0-9_]{3,20}" required ${u ? "disabled" : ""}></label><small>${u || "Can be changed every 12 days."}</small><label>Display name<input name="name" value="${esc(x.name)}" maxlength="40" required ${n ? "disabled" : ""}></label><small>${n || "Can be changed every 5 days."}</small><label>Bio<textarea name="bio" maxlength="200">${esc(x.bio)}</textarea></label><button class="main">Save</button></form>`,
+              `<h2>Edit profile</h2><form id="profile"><label>Photo<input id="avatar" type="file" accept="image/*"></label><label>Username<input name="username" value="${esc(x.username)}" pattern="[a-z0-9_]{3,20}" required ${u ? "disabled" : ""}></label><small>${u || "Can be changed every 12 days."}</small><label>Display name<input name="name" value="${esc(x.name)}" maxlength="40" required ${n ? "disabled" : ""}></label><small>${n || "Can be changed every 5 days."}</small><label>Bio<textarea name="bio" maxlength="200">${esc(x.bio)}</textarea></label>${topicPicker()}<button class="main">Save</button></form>`,
             );
           } else if (a === "back") {
             go(...back);
@@ -1620,23 +1742,54 @@
           } else if (a === "activity") {
             const names = (o) => Object.keys(o?.[i] || {}).map((u) => "@" + esc(user(u).username)).join(", ") || "None yet";
             modal(`<h2>Activity</h2><h3>Likes</h3><p>${names(D.likes)}</p><h3>Reposts</h3><p>${names(D.reposts)}</p>`);
-          } else if (a === "reveal") {
+          } else if (a === "topic") {
+            go("topic", i);
+          } else if (a === "modmenu" && canMod(i)) {
+            modal(modButtons(i));
+          } else if (a === "mkmod" && admin) {
+            await write({ ["mods/" + i]: D.mods?.[i] ? null : true });
+            dlg.close();
+          } else if (a === "lift" && admin) {
+            await unban(i, false);
+            dlg.close();
+            toast("Restored");
+          } else if ((a === "warn" || a === "susp") && canMod(i)) {
+            dlg.close();
+            modal(`<h2>${a === "warn" ? "Issue warning" : "Suspend account"}</h2><form id="modact">
+              <input type="hidden" name="uid" value="${esc(i)}">
+              <select name="days">${a === "warn" ? '<option value="0">Warning only</option>' : [1, 3, 7, 30].map((d) => `<option value="${d}">${d === 1 ? "24 hours" : d + " days"}</option>`).join("")}</select>
+              <input name="reason" required maxlength="120" placeholder="Reason">
+              <button class="main">Confirm</button></form>`);
+          } else if (a === "modpanel" && mod) {
+            dlg.close();
+            modal(
+              "<h2>Mod Panel</h2><h3>Reports</h3>" +
+                (vals(D.reports).map(([k, r]) => `<p>${esc(r.reason)} <small>${esc(r.path)}</small></p>${btn("open", String(r.path).split("/")[1], "View")}${btn("resolve", k, "Resolve")}`).join("") || "<p>None.</p>") +
+                "<h3>Mod actions</h3>" +
+                (vals(D.accountStatus).map(([u, s]) => `<p>@${esc(user(u).username)}: ${esc(s.state)} (${esc(s.reason)})</p>${admin ? btn("lift", u, "Restore") : ""}`).join("") || "<p>None.</p>"),
+            );
+          } else if (a === "resolve" && mod) {
+            await write({ ["reports/" + i]: null });
+            dlg.close();
+          } else if (a === "ack") {
+            await write({ [`warnings/${me}/${i}/seen`]: true });
+} else if (a === "reveal") {
             b.parentElement.classList.add("shown");
           } else if (a === "menu") {
             const p = D.posts[i];
             modal(
               btn("copy", i, "Copy link") +
                 (p.uid !== me ? btn("report", "posts/" + i, "Report") : "") +
-                (admin && p.uid !== me ? btn("ban", p.uid, "Ban author") : "") +
-                (p.uid === me || admin ? btn("del", i, "Delete") : ""),
+                modButtons(p.uid) + (p.uid === me || canMod(p.uid) ? btn("del", i, "Delete") : ""),
             );
           } else if (a === "pmenu") {
             modal(
               btn("plink", i, "Copy profile link") +
-                (i === me ? btn("qrfor", i, "My QR code") + btn("settings", "", "Settings") : btn("report", "users/" + i, "Report")),
+                (i === me ? btn("qrfor", i, "My QR code") + btn("settings", "", "Settings") : btn("report", "users/" + i, "Report") + modButtons(i)) +
+                (i === me && mod ? btn("modpanel", "", "Mod Panel") : ""),
             );
           } else if (a === "plink") {
-            await navigator.clipboard.writeText(location.href.split("?")[0] + "?u=" + user(i).username);
+            await navigator.clipboard.writeText(link(i));
             toast("Link copied");
           } else if (a === "insights") {
             const mine = vals(D.posts).filter(([, p]) => p.uid === me);
@@ -1665,7 +1818,7 @@
                 <div class="compose">
                   <div class="rail">${ava(me)}<i></i></div>
                   <div>
-                    <div class="meta"><b>${esc(user(me).username)}</b><span class="t">›</span><input name="topic" maxlength="30" placeholder="Add a topic"></div>
+                    <div class="meta"><b>${esc(user(me).username)}${badge(me)}</b><span class="t">›</span><input name="topic" maxlength="30" placeholder="Add a topic"></div>
                     <textarea name="text" rows="2" maxlength="500" placeholder="What’s new?"></textarea>
                     <div class="tools">
                       <label title="Photos (up to 4)"><svg viewBox="0 0 24 24"><path d="M4 4h16v16H4zM4 17l5-5 4 4 3-3 4 4M9 8h.01"/></svg><input id="files" type="file" accept="image/*" multiple></label>
@@ -1692,7 +1845,7 @@
             const t = document.createElement("div");
             new QRCode(t, {
               text:
-                location.origin + location.pathname + "?u=" + user(me).username,
+                link(i || me),
               width: 480,
               height: 480,
             });
@@ -1772,10 +1925,31 @@
         }
       });
 
+      document.addEventListener(
+        "click",
+        (e) => {
+          const a = e.target.closest("[data-a]")?.dataset.a;
+          if (status(me) && ["new", "like", "repost", "follow"].includes(a)) {
+            e.stopImmediatePropagation();
+            toast("Your account is restricted.");
+          }
+        },
+        true,
+      );
+      document.addEventListener("change", (e) => {
+        const box = e.target.closest("#topics");
+        if (!box) return;
+        const n = box.querySelectorAll(":checked").length;
+        box.querySelector("b").textContent = n + " / 3 selected";
+        for (const el of box.querySelectorAll("input:not(:checked)"))
+          el.disabled = n >= 3;
+      });
+      window.addEventListener("popstate", () => location.reload());
       document.addEventListener("submit", async (e) => {
         e.preventDefault();
         const el = e.target,
           f = Object.fromEntries(new FormData(el));
+        if (status(me) && ["post", "reply", "send"].includes(el.id)) return toast("Your account is restricted.");
         try {
           if (!me && el.id !== "auth") {
             guest = false;
@@ -1785,7 +1959,7 @@
           }
           const words = {
             post: [f.text, f.topic].join(" \n "),
-            profile: [f.name, f.bio, f.username?.replace(/_/g, " ")].join(
+            profile: [f.custom, f.name, f.bio, f.username?.replace(/_/g, " ")].join(
               " \n ",
             ),
             reply: drafts.r,
@@ -1844,10 +2018,18 @@
             if (qs.get("post")) go("post", qs.get("post"));
             else {
               const u = vals(D.users).find(
-                (x) => x[1].username === qs.get("u"),
+                (x) => x[1].username === handle,
               );
               if (u) go("user", u[0]);
             }
+          } else if (el.id === "modact" && canMod(f.uid)) {
+            const days = Number(f.days);
+            const w = days
+              ? { ["accountStatus/" + f.uid]: { state: "suspended", until: Date.now() + days * 864e5, reason: f.reason, by: me, ts: TS() } }
+              : { [`warnings/${f.uid}/${id()}`]: { reason: f.reason, by: me, ts: TS() } };
+            await write({ ...w, ...note(f.uid, days ? "suspended your account" : "sent you a warning") });
+            dlg.close();
+            toast("Done");
           } else if (el.id === "post") {
             const text = f.text.trim();
             if (!text && !images.length && !f.video)
@@ -1871,6 +2053,11 @@
               n = f.name?.trim(),
               file = $("#avatar").files[0];
             change = { [`users/${me}/bio`]: f.bio };
+            change[`users/${me}/topics`] = [
+              ...new Set(
+                [...el.querySelectorAll("#topics :checked")].map((c) => c.value).concat(f.custom?.trim().toLowerCase() || []),
+              ),
+            ].slice(0, 3);
             if (file) {
               const a = await shrink(file, 240);
               if (a.length > 100000) return toast("Choose a smaller photo.");
@@ -1942,7 +2129,7 @@
       });
       queueMicrotask(() => {
         if (!LOGO) return;
-        const here = location.href.split("?")[0];
+        const here = new URL(BASE, location.href).href;
         const manifest = { name: APP, short_name: APP, start_url: here, display: "standalone", background_color: "#070709", theme_color: "#070709", icons: [{ src: new URL(LOGO, here).href, sizes: "512x512", type: "image/png" }] };
         for (const [rel, href] of [["apple-touch-icon", LOGO], ["manifest", URL.createObjectURL(new Blob([JSON.stringify(manifest)], { type: "application/manifest+json" }))]])
           document.head.append(Object.assign(document.createElement("link"), { rel, href }));
