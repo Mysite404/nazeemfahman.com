@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>CineCraft Tycoon: From YouTube to Hollywood</title>
-  <link rel="stylesheet" href="./style.css">
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <div id="hud" class="p h"></div>
@@ -13,8 +13,17 @@
   <div id="prompt" class="p h"></div>
   <div id="view" class="h"><h2 style="color:#e5484d">● REC</h2><p>Hold mouse or E to record. Press Q to cancel.</p><i id="rec"></i></div>
   <div id="modal"></div>
+
+  <!-- Three.js r128 -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-  <script src="./game.js"></script>
-  <script src="./firebase-init.js"></script>
+
+  <!-- Firebase Compat SDK: GANTI <VERSION> dengan nombor versi SDK dalam Firebase Console -> Project settings -> Your apps -->
+  <script src="https://www.gstatic.com/firebasejs/GANTI_VERSI_SDK/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/GANTI_VERSI_SDK/firebase-database-compat.js"></script>
+
+  <!-- Game scripts (susunan penting!) -->
+  <script src="game.js"></script>
+  <script src="firebase-init.js"></script>
+  <script src="multiplayer.js"></script>
 </body>
 </html>
