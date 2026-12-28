@@ -215,28 +215,46 @@ body.ro #addShape,body.ro #addComment,body.ro #addEmbed{display:none}
 .comment[data-tail=l] .sbody::after{left:-19px;clip-path:polygon(100% 0,100% 100%,0 50%)}.comment[data-tail=r] .sbody::after{right:-19px;clip-path:polygon(0 0,100% 50%,0 100%)}
 .player{flex:1;min-height:0;display:flex;flex-direction:column}.player iframe,.player video{flex:1;min-height:0;width:100%;border:0;background:#000}
 .card .head.vmove{text-align:center;cursor:move;padding:6px}.busy iframe,#view.draw iframe{pointer-events:none}
+#status{display:inline-block;width:76px;flex:none;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:11px;text-align:center}
+.ask{width:min(360px,calc(100% - 32px));max-width:none}.ask form{display:grid;gap:10px;margin:0}.ask label{display:grid;gap:4px;font-size:13px}.ask input{width:100%;padding:11px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:16px}
+.ask .err{color:#ff453a;font-size:13px;min-height:1em}.ask .acts{display:flex;justify-content:flex-end;gap:8px}.ask .ok{background:#0a66d8;color:#fff}
+.rich{flex:1;min-height:0;overflow:auto;padding:10px 14px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere;outline:0;user-select:text;-webkit-user-select:text;cursor:text}.rich:empty::before{content:attr(data-ph);opacity:.5}.rich a{color:#0a84ff;text-decoration:underline;cursor:pointer}.card.mono .rich{font-family:"Courier Prime","Courier New",monospace}
+.card.shape .rich{position:relative;flex:none;width:72%;max-height:70%;text-align:center;font-weight:800;padding:2px;line-height:1.2}.card.shape .rich a{color:inherit}.card .tri .rich{width:52%}
+#linkpop{position:fixed;z-index:20;padding:9px 14px;border-radius:14px}#linkpop[hidden]{display:none}
+.card.comment textarea{font-weight:600}.comment .sbody{filter:drop-shadow(2px 0 0 #1d1d1f) drop-shadow(-2px 0 0 #1d1d1f) drop-shadow(0 2px 0 #1d1d1f) drop-shadow(0 -2px 0 #1d1d1f) drop-shadow(0 12px 14px rgba(0,0,0,.35))}.comment .sbody::after{width:36px;height:32px}
+.comment[data-tail=l] .sbody::after,.comment[data-tail=r] .sbody::after{width:30px;height:34px;top:calc(50% - 17px)}.comment[data-tail=l] .sbody::after{left:-29px}.comment[data-tail=r] .sbody::after{right:-29px}
+.badge{position:absolute;top:-22px;right:-12px;display:flex;align-items:center;gap:6px;max-width:80%;padding:9px;border-radius:30px;background:#1d1d1f;color:#ffd60a;font-size:12px;font-weight:700}.badge svg{width:24px;height:24px;flex:none;fill:currentColor}.badge span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}[data-tail=tr] .badge{right:auto;left:-12px}
+#menu:not([hidden]):has(.shp){display:flex;min-width:0}#menu .shp{padding:10px}#menu .shp svg{display:block;width:32px;height:32px;fill:currentColor}
+body.ro #addTodo{display:none}
+.todo{padding:6px 12px 12px;display:grid;gap:6px;align-content:start}.tprog{display:flex;align-items:center;gap:8px;font-size:12px;opacity:.7}.tprog>div{flex:1;height:5px;border-radius:5px;background:var(--line);overflow:hidden}.tprog i{display:block;height:100%;background:#30d158;transition:width .3s}
+.ti{display:flex;align-items:center;gap:8px}.card .todo input{flex:1;min-width:0;width:100%;border:0;background:transparent;color:inherit;font:inherit;padding:4px 0}.ti.done input{text-decoration:line-through;opacity:.5}
+.card .todo .tick{flex:none;width:22px;height:22px;padding:0;border-radius:50%;border:2px solid var(--mute);color:#fff;font-size:13px}.card .todo .ti.done .tick{background:#0a84ff;border-color:#0a84ff}.card .todo .tx{flex:none;width:24px;padding:0;opacity:.5}.card .todo .tadd{border-top:1px solid var(--line);padding-top:8px}
+.pdesc{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;color:var(--mute);font-size:13px;overflow-wrap:anywhere}
+#npDesc{display:block;width:100%;margin:6px 0;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:16px;resize:vertical}
+.auth{max-height:92vh;overflow:auto}.auth .ahead{display:flex;justify-content:center;align-items:center;gap:8px;font-size:20px}.auth .ahead img{height:44px}.auth .seg button{flex:1}.auth .seg .on{background:var(--card)}
+#acct{padding:8px 14px;border-radius:20px;max-width:45vw;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}#acct[hidden]{display:none}
 </style>
 </head>
 <body class="home">
 <dialog id="pw" class="glass"><form id="pwForm"><label for="pwIn" id="pwTitle"></label><input id="pwIn" type="password" autocomplete="off" required><p id="pwErr" role="alert"></p><p><button type="button" id="pwNo"></button><button type="button" id="pwCopy"></button><button class="primary" id="pwOk"></button></p></form></dialog>
 <dialog id="light" onclick="this.close()"><img alt=""></dialog>
 <div id="dock" class="bar glass"></div><div id="toast" class="glass" role="status"></div><div id="hub"><div class="wrap">
-<header><div class="logo"><img id="hlogo" alt=""><b>Warzone D'Ayu</b></div><button id="hubSet" class="glass" aria-haspopup="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="6.5"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></svg><span data-t="Settings"></span></button></header>
+<header><div class="logo"><img id="hlogo" alt=""><b>Warzone D'Ayu</b></div><button type="button" id="acct" class="glass" hidden></button><button id="hubSet" class="glass" aria-haspopup="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="6.5"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></svg><span data-t="Settings"></span></button></header>
 <div class="hero"><h1 data-t="Pre-Production Projects"></h1><button id="newP" class="primary">+ <span data-t="New Project"></span></button></div>
 <nav class="seg"><button data-f="all" data-t="All"></button><button data-f="mine" data-t="My Projects"></button><button data-f="shared" data-t="Shared"></button></nav><p id="hnote" role="status"></p><div id="grid"></div>
 <p id="none" class="glass" hidden></p>
 <footer>By D'Ayu Pictures</footer></div></div>
-<dialog id="np" class="glass"><form id="npForm"><label for="npName" id="npTitle"></label><input id="npName" maxlength="80" required autocomplete="off"><p><button type="button" id="npNo" data-t="Cancel"></button><button class="primary" id="npOk"></button></p></form></dialog>
+<dialog id="np" class="glass"><form id="npForm"><label for="npName" id="npTitle"></label><input id="npName" maxlength="80" required autocomplete="off"><label for="npDesc" id="npDescL"></label><textarea id="npDesc" maxlength="200" rows="3"></textarea><p><button type="button" id="npNo" data-t="Cancel"></button><button class="primary" id="npOk"></button></p></form></dialog>
 <main id="view"><div id="world"><svg id="links"></svg><div id="cards"></div><svg id="ink"></svg></div></main>
 <div id="empty"><div><b>Your board is empty.</b><br>Add a note, or drop reference images anywhere.<br>Drag from a blue dot to another card to link them.</div></div>
 <header id="top" class="bar glass">
-<div id="brand"><img id="logo" alt=""><b>Warzone D'Ayu</b></div><button id="back"><svg viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg><span>Projects</span></button><b id="pname"></b><button id="share"><svg viewBox="0 0 24 24"><path d="M12 15V3M7 8l5-5 5 5M5 12v9h14v-9"/></svg><span>Share</span></button><span id="status" role="status"></span>
-<div class="grp"><button id="addShape"><svg viewBox="0 0 24 24"><path d="M3 4h8v8H3zM17 3l4 8h-8zM12 14a4 4 0 100 8 4 4 0 000-8z"/></svg><span></span></button><button id="addComment"><svg viewBox="0 0 24 24"><path d="M4 4h16v12H10l-5 4v-4H4z"/></svg><span></span></button><button id="addEmbed"><svg viewBox="0 0 24 24"><path d="M3 5h18v14H3zM10 9l5 3-5 3z"/></svg><span></span></button><button id="addNote" ><svg viewBox="0 0 24 24"><path d="M5 4h14v16H5zM9 9h6M9 13h6"/></svg><span>Note</span></button><button id="addImg" ><svg viewBox="0 0 24 24"><path d="M4 5h16v14H4zM4 16l5-5 5 5 3-3 3 3"/></svg><span>Image</span></button><button id="addTl"><svg viewBox="0 0 24 24"><path d="M6 3v18M6 7h12M6 12h9M6 17h12"/></svg><span>Timeline</span></button><button id="addTbl"><svg viewBox="0 0 24 24"><path d="M4 5h16v14H4zM4 10h16M10 10v9"/></svg><span>Schedule</span></button><button id="t-select" data-tool="select"><svg viewBox="0 0 24 24"><path d="M5 3l14 8-6 2-3 6z"/></svg><span>Select</span></button><button id="t-area" data-tool="area" title="Area" aria-label="Area"><svg viewBox="0 0 24 24"><path d="M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4"/></svg><span>Area</span></button><button id="t-pan" data-tool="pan"><svg viewBox="0 0 24 24"><path d="M12 3v18M3 12h18"/></svg><span>Pan</span></button><button id="t-pen" data-tool="pen"><svg viewBox="0 0 24 24"><path d="M4 20l4-1L19 8l-3-3L5 16z"/></svg><span>Pen</span></button><button id="t-hl" data-tool="hl"><svg viewBox="0 0 24 24"><path d="M9 15l-4 4h6l2-2M9 15l8-10 3 3-8 10z"/></svg><span>Highlight</span></button><button id="t-arrow" data-tool="arrow"><svg viewBox="0 0 24 24"><path d="M5 19L19 5M9 5h10v10"/></svg><span>Arrow</span></button><button id="t-erase" data-tool="erase"><svg viewBox="0 0 24 24"><path d="M8 20h12M4 15l10-10 6 6-9 9H9z"/></svg><span>Eraser</span></button><button id="t-line" data-tool="line"><svg viewBox="0 0 24 24"><path d="M4 8c5-8 9 14 16 4M5 19l14-14"/></svg><span>Line eraser</span></button></div><div class="grp"><button id="undo"  title="Undo" aria-label="Undo"><svg viewBox="0 0 24 24"><path d="M9 7L4 12l5 5M4 12h10a6 6 0 016 6"/></svg><span>Undo</span></button><button id="redo"  title="Redo" aria-label="Redo"><svg viewBox="0 0 24 24"><path d="M15 7l5 5-5 5M20 12H10a6 6 0 00-6 6"/></svg><span>Redo</span></button><button id="canvasBtn" ><svg viewBox="0 0 24 24"><path d="M4 9h16M4 15h16M9 4v16M15 4v16"/></svg><span>Canvas</span></button><button id="guideBtn"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.1"/></svg><span>Guide</span></button><button id="settingsBtn" aria-haspopup="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="6.5"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></svg><span>Settings</span></button></div><div class="grp"><button id="save"  title="Save / Export" aria-label="Save / Export"><svg viewBox="0 0 24 24"><path d="M12 4v11m-5-4l5 5 5-5M5 20h14"/></svg><span>Save / Export</span></button><button id="imp" ><svg viewBox="0 0 24 24"><path d="M4 7h6l2 3h8v9H4z"/></svg><span>Import</span></button><button id="clear" ><svg viewBox="0 0 24 24"><path d="M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13"/></svg><span>Clear</span></button></div>
+<div id="brand"><img id="logo" alt=""><b>Warzone D'Ayu</b></div><button id="back"><svg viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg><span>Projects</span></button><b id="pname"></b><button id="share"><svg viewBox="0 0 24 24"><path d="M12 15V3M7 8l5-5 5 5M5 12v9h14v-9"/></svg><span>Share</span></button>
+<div class="grp"><button id="addShape"><svg viewBox="0 0 24 24"><path d="M3 4h8v8H3zM17 3l4 8h-8zM12 14a4 4 0 100 8 4 4 0 000-8z"/></svg><span></span></button><button id="addComment"><svg viewBox="0 0 24 24"><path d="M4 4h16v12H10l-5 4v-4H4z"/></svg><span></span></button><button id="addEmbed"><svg viewBox="0 0 24 24"><path d="M3 5h18v14H3zM10 9l5 3-5 3z"/></svg><span></span></button><button id="addTodo"><svg viewBox="0 0 24 24"><path d="M4 6l2 2 3-4M4 16l2 2 3-4M12 7h8M12 17h8"/></svg><span></span></button><button id="addNote" ><svg viewBox="0 0 24 24"><path d="M5 4h14v16H5zM9 9h6M9 13h6"/></svg><span>Note</span></button><button id="addImg" ><svg viewBox="0 0 24 24"><path d="M4 5h16v14H4zM4 16l5-5 5 5 3-3 3 3"/></svg><span>Image</span></button><button id="addTl"><svg viewBox="0 0 24 24"><path d="M6 3v18M6 7h12M6 12h9M6 17h12"/></svg><span>Timeline</span></button><button id="addTbl"><svg viewBox="0 0 24 24"><path d="M4 5h16v14H4zM4 10h16M10 10v9"/></svg><span>Schedule</span></button><button id="t-select" data-tool="select"><svg viewBox="0 0 24 24"><path d="M5 3l14 8-6 2-3 6z"/></svg><span>Select</span></button><button id="t-area" data-tool="area" title="Area" aria-label="Area"><svg viewBox="0 0 24 24"><path d="M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4"/></svg><span>Area</span></button><button id="t-pan" data-tool="pan"><svg viewBox="0 0 24 24"><path d="M12 3v18M3 12h18"/></svg><span>Pan</span></button><button id="t-pen" data-tool="pen"><svg viewBox="0 0 24 24"><path d="M4 20l4-1L19 8l-3-3L5 16z"/></svg><span>Pen</span></button><button id="t-hl" data-tool="hl"><svg viewBox="0 0 24 24"><path d="M9 15l-4 4h6l2-2M9 15l8-10 3 3-8 10z"/></svg><span>Highlight</span></button><button id="t-arrow" data-tool="arrow"><svg viewBox="0 0 24 24"><path d="M5 19L19 5M9 5h10v10"/></svg><span>Arrow</span></button><button id="t-erase" data-tool="erase"><svg viewBox="0 0 24 24"><path d="M8 20h12M4 15l10-10 6 6-9 9H9z"/></svg><span>Eraser</span></button><button id="t-line" data-tool="line"><svg viewBox="0 0 24 24"><path d="M4 8c5-8 9 14 16 4M5 19l14-14"/></svg><span>Line eraser</span></button></div><div class="grp"><button id="undo"  title="Undo" aria-label="Undo"><svg viewBox="0 0 24 24"><path d="M9 7L4 12l5 5M4 12h10a6 6 0 016 6"/></svg><span>Undo</span></button><button id="redo"  title="Redo" aria-label="Redo"><svg viewBox="0 0 24 24"><path d="M15 7l5 5-5 5M20 12H10a6 6 0 00-6 6"/></svg><span>Redo</span></button><button id="canvasBtn" ><svg viewBox="0 0 24 24"><path d="M4 9h16M4 15h16M9 4v16M15 4v16"/></svg><span>Canvas</span></button><button id="guideBtn"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.1"/></svg><span>Guide</span></button><button id="settingsBtn" aria-haspopup="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="6.5"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></svg><span>Settings</span></button></div><div class="grp"><button id="save"  title="Save / Export" aria-label="Save / Export"><svg viewBox="0 0 24 24"><path d="M12 4v11m-5-4l5 5 5-5M5 20h14"/></svg><span>Save / Export</span></button><button id="imp" ><svg viewBox="0 0 24 24"><path d="M4 7h6l2 3h8v9H4z"/></svg><span>Import</span></button><button id="clear" ><svg viewBox="0 0 24 24"><path d="M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13"/></svg><span>Clear</span></button></div>
 <input type="file" id="imgFile" accept="image/*" multiple hidden><input type="file" id="jsonFile" accept=".json,application/json" hidden>
 </header><button id="hide" class="glass" aria-label="Hide toolbars"></button><div id="marquee" hidden></div><div id="menu" class="glass" hidden></div>
-<nav id="zoom" class="bar glass"><button id="out" aria-label="Zoom out">−</button><button id="pct" title="Reset to 100%">100%</button><button id="in" aria-label="Zoom in">+</button><button id="fit">Fit to screen</button><span class="credit">By D'Ayu Pictures</span></nav>
+<nav id="zoom" class="bar glass"><button id="out" aria-label="Zoom out">−</button><button id="pct" title="Reset to 100%">100%</button><button id="in" aria-label="Zoom in">+</button><button id="fit">Fit to screen</button><span id="status" role="status"></span><span class="credit">By D'Ayu Pictures</span></nav>
 <aside id="panel" class="glass" hidden></aside>
-<div id="settings" class="glass" hidden><b data-t="Appearance"></b><p class="seg"><button data-th="light" data-t="Light"></button><button data-th="dark" data-t="Dark"></button></p><b data-t="Language"></b><p class="seg"><button data-lang="ms">BM</button><button data-lang="en">EN</button></p></div>
+<div id="settings" class="glass" hidden><b data-t="Appearance"></b><p class="seg"><button data-th="light" data-t="Light"></button><button data-th="dark" data-t="Dark"></button></p><b data-t="Language"></b><p class="seg"><button data-lang="ms">BM</button><button data-lang="en">EN</button></p><button type="button" id="outBtn" data-t="Log Out" hidden></button></div>
 <dialog id="guide" class="glass"><section></section></dialog>
 <dialog id="dlg" class="glass"><form method="dialog"><p id="msg"></p><div><button value="no" id="no">Cancel</button><button class="primary" value="yes" id="yes"></button></div></form></dialog>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/html-to-image/1.11.11/html-to-image.min.js"></script>
@@ -288,11 +306,65 @@ async function write(){
   catch(e){status('Not saved. Export a backup.');return false}
 }
 async function refresh(){projects=(await get('index')||[]).sort((a,b)=>b.updatedAt-a.updatedAt);loaded=true;hub()}
+let user=null;
+function logOut(){ask(L('Log keluar daripada akaun ini?','Log out of this account?'),L('Log Keluar','Log Out'),async()=>{await write();await firebase.auth().signOut();sessionStorage.removeItem('me');location.href=location.pathname})}
+function signedIn(u){
+  user=u;const name=u.displayName||u.email.split('@')[0];
+  me={color:TINTS[Math.random()*8|0],avatarId:Math.random()*AV.length|0,...me,name};try{sessionStorage.setItem('me',JSON.stringify(me))}catch(e){}announce();
+  Object.assign($('acct'),{hidden:false,textContent:'👤 '+name+' · '+L('Keluar','Log out'),onclick:logOut});
+  $('outBtn').hidden=false;$('outBtn').textContent=T('Log Out');$('outBtn').onclick=()=>{$('settings').hidden=true;logOut()};
+}
+async function needAuth(){
+  if(!CLOUD)return;let u=null,down=false;
+  try{await fb();u=await within(new Promise(ok=>{const stop=firebase.auth().onAuthStateChanged(v=>{ok(v);setTimeout(()=>stop())})}),10000)}catch(e){down=true}
+  if(u)signedIn(u);else await authScreen(down);
+}
+function authScreen(down){return new Promise(done=>{
+  const d=el('dialog',{className:'glass ask auth'});let reg=false,busyA=false;const val={};
+  const finish=()=>{d.close();d.remove();done()};
+  const why=e=>{const c=e.code||'';if(/network|configuration|operation-not-allowed|api-key/.test(c)||e.message==='timeout'){down=true}
+    return /invalid-credential|wrong-password|user-not-found|invalid-login/.test(c)?L('Emel/nama pengguna atau kata laluan salah.','Wrong email/username or password.'):c==='auth/email-already-in-use'?L('Emel ini sudah didaftarkan.','That email is already registered.'):c==='auth/invalid-email'?L('Emel tidak sah.','Invalid email.'):c==='auth/too-many-requests'?L('Terlalu banyak cubaan. Cuba sebentar lagi.','Too many attempts. Try again later.'):down?L('Perkhidmatan log masuk tidak dapat dihubungi.','Sign-in service is unreachable.'):e.message};
+  const emailOf=async id=>{if(id.includes('@'))return id;const n=id.toLowerCase();if(!/^[a-z0-9_]{3,20}$/.test(n))throw{code:'auth/user-not-found'};const v=(await within((await fb()).ref('usernames/'+n).get())).val();if(!v)throw{code:'auth/user-not-found'};return v.email};
+  async function submit(){
+    const{id='',email='',name='',pass='',again=''}=val,db=await fb(),auth=firebase.auth();
+    if(!reg){if(!id||!pass)throw Error(L('Isi semua ruangan.','Fill in every field.'));return(await auth.signInWithEmailAndPassword(await emailOf(id.trim()),pass)).user}
+    const n=name.trim(),mail=email.trim(),ref=db.ref('usernames/'+n);
+    if(!/^[a-z0-9_]{3,20}$/.test(n))throw Error(L('Nama pengguna: 3–20 huruf kecil, nombor atau _','Username: 3–20 lowercase letters, numbers or _'));
+    if(pass.length<6)throw Error(L('Kata laluan minimum 6 aksara.','Password needs at least 6 characters.'));
+    if(pass!==again)throw Error(L('Kata laluan tidak sepadan.','Passwords do not match.'));
+    const taken=Error(L('Nama pengguna sudah diambil.','That username is taken.'));
+    if((await within(ref.get())).exists())throw taken;
+    const u=(await auth.createUserWithEmailAndPassword(mail,pass)).user,rec={email:mail,username:n,uid:u.uid};
+    try{const t=await within(ref.transaction(v=>v===null?rec:undefined));if(!t.committed)throw taken;await within(db.ref('users/'+u.uid).set(rec));await u.updateProfile({displayName:n})}
+    catch(e){await u.delete().catch(()=>{});throw e}
+    return u;
+  }
+  const forgot=async()=>{const v=await askInput(L('Set semula kata laluan','Reset password'),[{label:L('Emel atau Nama Pengguna','Email or Username'),value:val.id,check:x=>x?'':L('Isi ruangan ini.','This field is required.')}]);if(!v)return;
+    const msg=d.querySelector('.err');try{await firebase.auth().sendPasswordResetEmail(await emailOf(v[0]));msg.textContent=L('Jika akaun wujud, emel set semula telah dihantar.','If the account exists, a reset email has been sent.')}catch(e){msg.textContent=why(e)}toast(msg.textContent)};
+  function paint(note=''){
+    const input=(k,label,type,auto)=>el('label',{},[label,el('input',{type,value:val[k]||'',autocomplete:auto,autocapitalize:'none',oninput:e=>val[k]=e.target.value})]);
+    const b=(text,fn,cls='')=>el('button',{type:'button',className:cls,textContent:text,onclick:fn});
+    const err=el('p',{className:'err',role:'alert',textContent:note}),ok=el('button',{className:'ok',textContent:reg?L('Daftar','Register'):L('Log Masuk','Log In')});
+    const pass=L('Kata Laluan','Password');
+    const form=el('form',{noValidate:true},[el('div',{className:'ahead'},[el('img',{src:LOGO[document.documentElement.dataset.theme==='dark'?'dark':'light'],alt:''}),el('b',{textContent:"Warzone D'Ayu"})]),
+      el('div',{className:'seg'},[b(L('Log Masuk','Log In'),()=>{reg=false;paint()},reg?'':'on'),b(L('Daftar','Register'),()=>{reg=true;paint()},reg?'on':'')]),
+      ...(reg?[input('email',L('Emel','Email'),'email','email'),input('name',L('Nama Pengguna','Username'),'text','username'),input('pass',pass,'password','new-password'),input('again',L('Sahkan Kata Laluan','Confirm Password'),'password','new-password')]
+        :[input('id',L('Emel atau Nama Pengguna','Email or Username'),'text','username'),input('pass',pass,'password','current-password'),b(L('Lupa Kata Laluan?','Forgot Password?'),forgot)]),
+      err,ok,...(down?[b(L('Teruskan sebagai Tetamu','Continue as Guest'),finish)]:[]),
+      el('div',{className:'seg'},[b(lang==='ms'?'English':'Bahasa Malaysia',()=>{lang=lang==='ms'?'en':'ms';try{localStorage.setItem('lang',lang)}catch(e){}applyLang();hub();paint()}),b(L('Tema','Theme'),()=>{theme(document.documentElement.dataset.theme==='dark'?'light':'dark');paint()})])]);
+    form.onsubmit=async e=>{e.preventDefault();if(busyA)return;busyA=true;ok.disabled=true;err.textContent='';
+      try{signedIn(await submit());finish()}catch(x){const m=why(x);paint(m)}busyA=false};
+    d.replaceChildren(form);
+  }
+  d.oncancel=e=>e.preventDefault();d.onclose=()=>{if(d.isConnected)d.showModal()};
+  document.body.append(d);paint(down?L('Perkhidmatan log masuk tidak dapat dihubungi.','Sign-in service is unreachable.'):'');d.showModal();
+})}
 async function boot(){
   try{db=await openDB()}catch(e){}
   try{
     if(db)await edit((l,st)=>{const g=st.get('board');g.onsuccess=()=>{const d=g.result;if(!d)return;const id=uid();l.push({id,name:'Projek Pertama',updatedAt:Date.now(),count:d.nodes?.length||0});st.put(d,'p:'+id);st.put(l,'index');st.delete('board')}});
     await refresh();
+    await needAuth();
     const q=new URLSearchParams(location.search).get('project');if(q!==null)await join(q);
     if(!db)note('Auto-save unavailable. Export to keep your work.');
   }catch(e){note('Could not load your projects. Reload to try again.')}
@@ -328,14 +400,14 @@ async function leave(){
 let naming=null;
 function nameBox(p){
   naming=p;$('npTitle').textContent=T(p?'Rename project':'New project');$('npOk').textContent=T(p?'Save':'Create');
-  $('npName').value=p?p.name:'';$('npName').placeholder=T('Film or drama title');$('np').showModal();$('npName').select();
+  $('npName').value=p?p.name:'';$('npDesc').value=p&&p.desc||'';$('npDescL').textContent=L('Penerangan (pilihan)','Description (optional)');$('npName').placeholder=T('Film or drama title');$('np').showModal();$('npName').select();
 }
 async function submitName(e){
-  e.preventDefault();const name=$('npName').value.trim(),p=naming;if(!name||!$('np').open)return;$('np').close();
+  e.preventDefault();const name=$('npName').value.trim(),p=naming,desc=$('npDesc').value.trim().slice(0,200);if(!name||!$('np').open)return;$('np').close();
   const id=p?p.id:uid();
   try{
-    await edit((l,st)=>{if(p){const x=l.find(x=>x.id===id);if(x){x.name=name;x.updatedAt=Date.now()}}else{l.push({id,name,updatedAt:Date.now(),count:0});st.put(fresh(),'p:'+id)}});
-    await refresh();if(!p)await openProject(id);else if(p.cloud&&CLOUD&&!p.isShared)fb().then(d=>d.ref(root(p)+'/name').set(name)).catch(()=>toast('Could not sync. Your work is saved on this device.'));
+    await edit((l,st)=>{if(p){const x=l.find(x=>x.id===id);if(x){x.name=name;x.desc=desc;x.updatedAt=Date.now()}}else{l.push({id,name,desc,updatedAt:Date.now(),count:0});st.put(fresh(),'p:'+id)}});
+    await refresh();if(!p)await openProject(id);else if(p.cloud&&CLOUD&&!p.isShared)fb().then(d=>d.ref(root(p)).update({name,desc})).catch(()=>toast('Could not sync. Your work is saved on this device.'));
   }catch(err){note('Not saved. Export a backup.')}
 }
 function removeProject(p){
@@ -354,7 +426,7 @@ function hub(){
   const list=projects.filter(p=>filter==='all'||(filter==='shared')===!!p.isShared);
   document.querySelectorAll('[data-f]').forEach(b=>b.classList.toggle('on',b.dataset.f===filter));
   $('grid').replaceChildren(...list.map(p=>el('article',{className:'pc'},[
-    el('button',{type:'button',className:'go',onclick:()=>openProject(p.id)},[el('b',{textContent:p.name}),...(p.isShared?[el('em',{textContent:T('Shared')})]:[]),el('small',{textContent:fmt.format(p.updatedAt)}),el('small',{textContent:ms?`${p.count} kad`:`${p.count} card${p.count===1?'':'s'}`})]),
+    el('button',{type:'button',className:'go',onclick:()=>openProject(p.id)},[el('b',{textContent:p.name}),...(p.desc?[el('span',{className:'pdesc',textContent:p.desc})]:[]),...(p.isShared?[el('em',{textContent:T('Shared')})]:[]),el('small',{textContent:fmt.format(p.updatedAt)}),el('small',{textContent:ms?`${p.count} kad`:`${p.count} card${p.count===1?'':'s'}`})]),
     el('div',{className:'acts'},[...(p.isShared?[]:[icon('Rename','M4 20l4-1L19 8l-3-3L5 16z',()=>nameBox(p))]),icon(p.isShared?'Remove from List':'Delete','M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13',()=>removeProject(p))])])));
   $('none').hidden=!loaded||list.length>0;$('none').textContent=T(filter==='shared'?'No shared projects yet. Open a link from your team to add one.':'No projects yet. Create your first one to start planning.');
 }
@@ -367,7 +439,7 @@ const script=src=>new Promise((ok,no)=>document.head.append(el('script',{src,onl
 function fb(){ /* SDK is downloaded only when configured and needed */
   if(!CLOUD)return Promise.reject(Error('not configured'));
   if(!sdk){const u='https://www.gstatic.com/firebasejs/10.14.1/firebase-';
-    sdk=within(script(u+'app-compat.js').then(()=>script(u+'database-compat.js')).then(()=>{if(!firebase.apps.length)firebase.initializeApp(FIREBASE_CONFIG);return firebase.database()}),15000).catch(e=>{sdk=null;throw e})}
+    sdk=within(script(u+'app-compat.js').then(()=>script(u+'auth-compat.js')).then(()=>script(u+'database-compat.js')).then(()=>{if(!firebase.apps.length)firebase.initializeApp(FIREBASE_CONFIG);return firebase.database()}),15000).catch(e=>{sdk=null;throw e})}
   return sdk;
 }
 const newId=()=>[...crypto.getRandomValues(new Uint8Array(16))].map(b=>b.toString(16).padStart(2,'0')).join('');
@@ -394,7 +466,7 @@ async function upload(p){
   const d=await fb(),mine=norm(S),doc=J(mine);
   if(doc.length>9e6)throw Error('too large');
   await within(upImages(d,p,S.nodes),60000);
-  await within(d.ref(root(p)).update({name:p.name,doc}));
+  await within(d.ref(root(p)).update({name:p.name,desc:p.desc||'',doc}));
   if(p.hash)await within(d.ref(`boards/${p.id}/passHash`).set(p.hash));
   if(p.ownerToken&&!p.isShared)await within(d.ref(root(p)+'/ownerHash').set(await sha(p.ownerToken)));
   base=mine;await keep(p.id,mine);
@@ -402,6 +474,7 @@ async function upload(p){
 async function pull(p){
   const d=await fb(),r=(await within(d.ref(root(p)).get())).val(),id=p.id;
   if(!r)throw Error('gone');
+  await edit(l=>{const x=l.find(x=>x.id===id);if(x)x.desc=String(r.desc||'').slice(0,200)});
   const data=clean(JSON.parse(r.doc));
   for(const[o,k,i]of pics(data.nodes)){o[k]=await image(d,imgRoot(p)+'/'+i);sent.add(id+i)}
   await edit((l,st)=>{st.put(data,'p:'+id);st.put(norm(data),'b:'+id);const x=l.find(x=>x.id===id);if(x){x.name=String(r.name).slice(0,80);x.count=data.nodes.length;x.updatedAt=Date.now()}});
@@ -480,7 +553,7 @@ async function share(){
   const p=cur,old=p.id,id=!p.cloud&&!p.isShared&&old.length<32?newId():old;
   const url=location.origin+location.pathname+'?project='+id;let copied=Promise.resolve(false);
   const copyIt=()=>{if(navigator.clipboard)copied=navigator.clipboard.writeText(url).then(()=>true,()=>false)};
-  const finish=async()=>{if(!await copied)prompt(T('Copy this link'),url);else toast(CLOUD?'Link copied!':'Link copied! It works for others after Firebase is set up.')};
+  const finish=async()=>{if(!await copied)askInput(T('Copy this link'),[{value:url}]);else toast(CLOUD?'Link copied!':'Link copied! It works for others after Firebase is set up.')};
   const was={key:p.key,hash:p.hash,cloud:p.cloud};
   try{
     if(p.isShared){copyIt();await finish()}
@@ -524,10 +597,10 @@ function tableData(n,str){
 function clean(d){
   if(!d||!Array.isArray(d.nodes)||!Array.isArray(d.links))throw Error('bad file');
   const num=(v,f)=>Number.isFinite(v)?v:f, str=(v,f='')=>typeof v==='string'?v:f;
-  const nodes=d.nodes.map(n=>({id:str(n.id,uid()),type:['image','table','timeline','shape','comment','video'].includes(n.type)?n.type:'note',
-    ...(n.type==='shape'?{shape:['rect','tri','circle'].includes(n.shape)?n.shape:'rect',stroke:str(n.stroke,'#0a84ff'),sw:num(n.sw,2)}:{}),...(n.type==='comment'?{tail:['bl','br','tl','tr','l','r'].includes(n.tail)?n.tail:'bl'}:{}),...(/^https?:\/\//.test(n.src)?{src:n.src}:{}),...(n.type==='table'?tableData(n,str):{}),
-    urls:(Array.isArray(n.urls)?n.urls:[]).filter(x=>x&&/^https?:\/\//.test(x.u)).map(x=>({u:str(x.u),l:str(x.l)})),
-    ...(n.type==='timeline'?gantt(n):{}),x:num(n.x,0),y:num(n.y,0),w:num(n.w,260),h:num(n.h,220),title:str(n.title),text:str(n.text),img:str(n.img).startsWith('data:image/')?n.img:'',bg:str(n.bg,'#ffffff'),color:str(n.color,'#1d1d1f'),size:num(n.size,14),mono:!!n.mono,...(n.locked?{locked:true}:{})}));
+  const nodes=d.nodes.map(n=>({id:str(n.id,uid()),type:['image','table','timeline','shape','comment','video','todo'].includes(n.type)?n.type:'note',
+    ...(n.type==='todo'?{items:(Array.isArray(n.items)?n.items:[]).slice(0,200).map((x,i)=>({id:str(x&&x.id,n.id+'i'+i),t:str(x&&x.t),done:!!(x&&x.done)}))}:{}),...(n.type==='shape'?{shape:['rect','tri','circle'].includes(n.shape)?n.shape:'rect',stroke:str(n.stroke,'#0a84ff'),sw:num(n.sw,2)}:{}),...(n.type==='comment'?{tail:['bl','br','tl','tr','l','r'].includes(n.tail)?n.tail:'bl'}:{}),...(/^https?:\/\//.test(n.src)?{src:n.src}:{}),...(n.type==='table'?tableData(n,str):{}),
+    ...(['note','shape'].includes(n.type)||!n.type?{html:toHtml(n)}:{}),...(n.type==='comment'?{by:str(n.by)}:{}),
+    ...(n.type==='timeline'?gantt(n):{}),x:num(n.x,0),y:num(n.y,0),w:num(n.w,260),h:num(n.h,220),title:str(n.title),text:str(n.text),img:str(n.img).startsWith('data:image/')?n.img:'',bg:n.type==='comment'&&(n.bg||'#ffffff')==='#ffffff'?'#ffd60a':n.type==='shape'?str(n.bg,'#0a66d8').slice(0,7):str(n.bg,'#ffffff'),color:str(n.color,'#1d1d1f'),size:num(n.size,14),mono:!!n.mono,...(n.locked?{locked:true}:{})}));
   const ids=new Set(nodes.map(n=>n.id)), v=d.view||{};
   const ink=(Array.isArray(d.ink)?d.ink:[]).filter(k=>k&&Array.isArray(k.pts)&&k.pts.length>1&&k.pts.every(p=>Array.isArray(p)&&p.every(Number.isFinite))).map(k=>({...k,id:str(k.id,uid()),color:str(k.color,'auto'),width:num(k.width,3),op:num(k.op,1)}));
   return{ink,nodes,links:d.links.filter(l=>ids.has(l.a)&&ids.has(l.b)).map(l=>({id:str(l.id,uid()),a:l.a,b:l.b,ap:'tlbr'.includes(l.ap)?l.ap:'r',bp:'tlbr'.includes(l.bp)?l.bp:'l',color:str(l.color,'#86868b'),width:num(l.width,2),style:str(l.style,'solid')})),
@@ -537,7 +610,7 @@ function clean(d){
 /* Drawing */
 function el(tag,props={},kids=[]){const e=Object.assign(document.createElement(tag),props);e.append(...kids);return e}
 function place(n,c){Object.assign(c.style,{left:n.x+'px',top:n.y+'px',width:n.w+'px',height:n.h+'px',background:n.bg==='#ffffff'?'var(--card)':n.bg,color:n.color!=='#1d1d1f'?n.color:n.bg==='#ffffff'?'var(--ink)':'#1d1d1f',fontSize:n.size+'px'});
-  if(n.type==='shape'||n.type==='comment'){c.style.setProperty('--f',c.style.background);c.style.background='transparent';c.style.setProperty('--s',n.stroke||'none');c.style.setProperty('--sw',(n.sw||0)+'px');if(n.bg.length===9&&n.color==='#1d1d1f')c.style.color='var(--ink)';if(n.tail)c.dataset.tail=n.tail}c.classList.toggle('mono',n.mono)}
+  if(n.type==='shape'||n.type==='comment'){c.style.setProperty('--f',c.style.background);c.style.background='transparent';c.style.setProperty('--s',n.stroke||'none');c.style.setProperty('--sw',(n.sw||0)+'px');if(n.color==='#1d1d1f'){const[r,g,b]=[1,3,5].map(i=>parseInt(n.bg.slice(i,i+2),16));c.style.color=n.bg==='#ffffff'?'var(--ink)':r*.3+g*.6+b*.1>140?'#1d1d1f':'#ffffff'}if(n.tail)c.dataset.tail=n.tail}c.classList.toggle('mono',n.mono)}
 const TAGS={'':['None',''],y:['Break / Meal','#ffd60a'],b:['Night shoot','#0a84ff'],r:['Priority / Action','#ff453a'],g:['Wrapped / Done','#30d158']};
 let row=null;
 const cardEl=n=>box.querySelector(`[data-id="${CSS.escape(n.id)}"]`);
@@ -571,13 +644,50 @@ function tableTools(n){
   out.push(el('label',{},[T('Row'),pick]),el('div',{className:'row'},Object.entries(TAGS).map(([k,[name,c]])=>{const b=act(c?'':name,()=>{const r=n.rows[+pick.value];if(r)r.tag=k});if(c){b.className='swatch';b.style.background=c;b.title=b.ariaLabel=T(name)}return b})));
   return out;
 }
+function esc(t){return t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+function webUrl(v){v=v.trim();if(!v||/\s/.test(v))return'';try{const u=new URL(/^[a-z][a-z0-9+.-]*:/i.test(v)?v:'https://'+v);return/^https?:$/.test(u.protocol)&&u.hostname.includes('.')?u.href:''}catch(e){return''}}
+function aTag(href,inner){return`<a href="${esc(href)}" target="_blank" rel="noopener noreferrer">${inner}</a>`}
+function autolink(t){return t.split(/(https?:\/\/[^\s<>"']*[^\s<>"'.,;:!?)\]])/).map((p,i)=>i%2?aTag(p,esc(p)):esc(p)).join('')}
+function sanitize(html){
+  const walk=(node,inA)=>[...node.childNodes].map(c=>{
+    if(c.nodeType===3)return esc(c.data);if(c.nodeType!==1||/^(SCRIPT|STYLE)$/.test(c.tagName))return'';
+    if(c.tagName==='BR')return'<br>';
+    const href=c.tagName==='A'&&!inA&&webUrl(c.getAttribute('href')||''),inner=walk(c,inA||!!href);
+    return href?aTag(href,inner):/^(DIV|P|LI)$/.test(c.tagName)?'<br>'+inner:inner}).join('');
+  return walk(new DOMParser().parseFromString(html,'text/html').body,false);
+}
+function toHtml(n){
+  if(typeof n.html==='string')return sanitize(n.html);
+  const old=(Array.isArray(n.urls)?n.urls:[]).map(x=>{const u=x&&webUrl(String(x.u||''));return u?'<br>'+aTag(u,esc(String(x.l||u))):''}).join('');
+  return autolink(typeof n.text==='string'?n.text:'').replace(/\n/g,'<br>')+old;
+}
+function commit(n,d){n.text=d.innerText;n.html=n.text.trim()?sanitize(d.innerHTML):'';if(!n.html)d.textContent='';save()}
+function rich(n,ph){
+  const d=el('div',{className:'rich',innerHTML:toHtml(n),spellcheck:true});d.contentEditable='true';d.dataset.ph=T(ph);d.setAttribute('aria-label',T(ph));
+  d.oninput=()=>commit(n,d);
+  d.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();document.execCommand('insertLineBreak')}};
+  d.onpaste=e=>{e.preventDefault();e.stopPropagation();document.execCommand('insertHTML',false,autolink(e.clipboardData.getData('text/plain')).replace(/\n/g,'<br>'))};
+  return d;
+}
+function askInput(title,fields){
+  return new Promise(done=>{
+    let out=null;const err=el('p',{className:'err',role:'alert'});
+    const inputs=fields.map(f=>el('input',{type:'text',value:f.value||'',placeholder:f.placeholder||''}));
+    const form=el('form',{noValidate:true},[el('b',{textContent:title}),...fields.map((f,i)=>el('label',{},[f.label||'',inputs[i]])),err,
+      el('div',{className:'acts'},[el('button',{type:'button',textContent:T('Cancel'),onclick:()=>d.close()}),el('button',{className:'ok',textContent:T('Confirm')})])]);
+    const d=el('dialog',{className:'glass ask'},[form]);
+    form.onsubmit=e=>{e.preventDefault();const msg=fields.map((f,i)=>f.check?f.check(inputs[i].value.trim()):'').find(Boolean);if(msg){err.textContent=msg;return}out=inputs.map(i=>i.value.trim());d.close()};
+    d.onclose=()=>{d.remove();done(out)};d.onkeydown=e=>e.stopPropagation();
+    document.body.append(d);d.showModal();inputs[0].select();
+  });
+}
 const URLS=/https?:\/\/[^\s<>"']+/g;
 function chips(text,extra=[]){
   const all=new Map([...(text.match(URLS)||[]).map(u=>[u.replace(/[.,;:)\]]+$/,''),'']),...extra.map(x=>[x.u,x.l])]);
   return el('div',{className:'links'},[...all].map(([u,l])=>el('a',{href:u,target:'_blank',rel:'noopener noreferrer',title:u,textContent:'🔗 '+(l||u.replace(/^https?:\/\/(www\.)?/,'').slice(0,28))})));
 }
 function fit(n){if(n.type==='timeline')n.w=Math.max(n.w,152+n.cols*44);
-  const c=cardEl(n),b=c&&c.querySelector('table,.tl-body');
+  const c=cardEl(n),b=c&&c.querySelector('table,.tl-body,.todo');
   if(b){n.h=Math.max(n.h,b.offsetHeight+c.querySelector('.head').offsetHeight+(n.type==='timeline'?16:4));place(n,c)}
 }
 async function cellImage(n,i,j,file){
@@ -624,7 +734,7 @@ function barEl(n,t,b){
       barPos(e,b)}};
     const up=m=>{if(m.pointerId!==v.pointerId)return;removeEventListener('pointerup',up);removeEventListener('pointercancel',up);
       if(moved||m.type!=='pointerup'||edge)return;
-      setTimeout(()=>{const r=prompt(L('Label bar (taip - untuk padam)','Bar label (type - to delete)'),b.label);if(r===null)return;if(r==='-')t.bars=t.bars.filter(x=>x!==b);else b.label=r;redraw(n)})};
+      setTimeout(async()=>{const v=await askInput(L('Label bar (taip - untuk padam)','Bar label (type - to delete)'),[{value:b.label}]);if(!v)return;const r=v[0];if(r==='-')t.bars=t.bars.filter(x=>x!==b);else b.label=r;redraw(n)})};
     addEventListener('pointerup',up);addEventListener('pointercancel',up);
   };
   return e;
@@ -648,9 +758,10 @@ function timeline(n){
 const SHAPES={rect:'<rect width="100" height="100" rx="5"/>',tri:'<polygon points="50,0 100,100 0,100"/>',circle:'<ellipse cx="50" cy="50" rx="50" ry="50"/>'};
 function bubble(n){
   const d=el('div',{className:'sbody'+(n.shape==='tri'?' tri':'')});
+  if(!n.shape)d.innerHTML=`<div class="badge"><svg viewBox="0 0 24 24"><path d="M4 4h16v12H10l-5 4v-4H4z"/></svg></div>`;if(!n.shape&&n.by)d.firstChild.append(el('span',{textContent:n.by}));
   if(n.shape)d.innerHTML=`<svg viewBox="0 0 100 100" preserveAspectRatio="none">${SHAPES[n.shape]}</svg>`;
-  d.append(el('textarea',{value:n.text,placeholder:T(n.type==='comment'?'Write a comment':'Text'),oninput:e=>{n.text=e.target.value;save()}}));
-  if(n.shape)d.append(chips(n.text,n.urls));return d;
+  d.append(n.shape?rich(n,'Text'):el('textarea',{value:n.text,placeholder:T(n.type==='comment'?'Write a comment':'Text'),oninput:e=>{n.text=e.target.value;save()}}));
+  return d;
 }
 function media(u){
   let x;try{x=new URL(u)}catch(e){return null}
@@ -666,12 +777,24 @@ function player(n){
   else{v.controls=true;v.playsInline=true;v.preload='metadata';v.src=n.src||''}
   return el('div',{className:'player'},[v,chips('',n.src?[{u:n.src,l:''}]:[]),el('div',{className:'head vmove',textContent:'✥'})]);
 }
-function card(n){const c=baseCard(n);c.classList.add(n.type);if(n.type==='video')c.dataset.src=n.src||'';if(n.type==='note')c.append(chips(n.text,n.urls));return c}
+function todo(n){
+  const off=!!n.locked,done=n.items.filter(x=>x.done).length;
+  const btn=(cls,text,label,fn)=>el('button',{type:'button',className:cls,textContent:text,ariaLabel:label,disabled:off,onclick:fn});
+  const bar=el('i');bar.style.width=(n.items.length?done/n.items.length*100:0)+'%';
+  const add=el('input',{className:'tadd',placeholder:L('+ Tambah Tugas','+ Add Task'),maxLength:200,readOnly:off});
+  const push=()=>{const t=add.value.trim();if(!t||off||viewOnly)return;n.items.push({id:uid(),t,done:false});redraw(n);cardEl(n).querySelector('.tadd').focus()};
+  add.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();push()}};add.onchange=push;
+  requestAnimationFrame(()=>fit(n));
+  return el('div',{className:'todo'},[el('div',{className:'tprog'},[el('div',{},[bar]),el('span',{textContent:done+'/'+n.items.length})]),
+    ...n.items.map(x=>{const t=btn('tick',x.done?'✓':'',x.t||L('Tugas','Task'),()=>{x.done=!x.done;redraw(n)});t.setAttribute('role','checkbox');t.setAttribute('aria-checked',x.done);
+      return el('div',{className:'ti'+(x.done?' done':'')},[t,el('input',{value:x.t,maxLength:200,readOnly:off,oninput:e=>{x.t=e.target.value;save()}}),btn('tx','×',L('Padam tugas','Delete task'),()=>{n.items=n.items.filter(y=>y!==x);redraw(n)})])}),add]);
+}
+function card(n){const c=baseCard(n);c.classList.add(n.type);if(n.type==='video')c.dataset.src=n.src||'';return c}
 function baseCard(n){
   const title=el('input',{value:n.title,placeholder:T(n.type==='image'?'Scene label':n.type==='table'?'Schedule title':'Note title'),oninput:e=>{n.title=e.target.value;save()}});
   title.setAttribute('aria-label','Title');
-  const body=n.type==='shape'||n.type==='comment'?bubble(n):n.type==='video'?player(n):n.type==='timeline'?timeline(n):n.type==='table'?table(n):n.type==='image'?el('img',{src:n.img||n.src,alt:n.title||'Reference image',draggable:false})
-    :el('textarea',{value:n.text,placeholder:T('Scene description, director’s note or script beat'),oninput:e=>{n.text=e.target.value;save()}});
+  const body=n.type==='todo'?todo(n):n.type==='shape'||n.type==='comment'?bubble(n):n.type==='video'?player(n):n.type==='timeline'?timeline(n):n.type==='table'?table(n):n.type==='image'?el('img',{src:n.img||n.src,alt:n.title||'Reference image',draggable:false})
+    :rich(n,'Scene description, director’s note or script beat');
   const c=el('article',{className:'card'+(sel===n.id?' sel':'')+(picked.has(n.id)?' picked':'')},[el('div',{className:'head'},[title]),body,...[...'tlbr'].map(p=>{const d=el('div',{className:'port'});d.dataset.p=p;return d}),el('div',{className:'size'})]);
   c.dataset.id=n.id;place(n,c);return c;
 }
@@ -744,19 +867,20 @@ function inspector(){
   if(n){
     const paint=()=>place(n,box.querySelector(`[data-id="${CSS.escape(n.id)}"]`));
     const set=k=>v=>{n[k]=v;paint()};
-    items.push(el('div',{className:'row'},['#ffffff','#fff4c2','#ffe0e6','#dcefff','#e0f5e4','#eee5ff'].map(c=>{
+    items.push(el('div',{className:'row'},(n.type==='shape'?['#0a66d8','#c62828','#1b7f46','#6a3fc0','#d35400','#00796b','#1d1d1f','#ffd60a']:n.type==='comment'?['#ffd60a','#ff6b5e','#4db5ff','#5ee083']:['#ffffff','#fff4c2','#ffe0e6','#dcefff','#e0f5e4','#eee5ff']).map(c=>{
       const b=button('',()=>{n.bg=c;paint();inspector();save()});b.className='swatch';b.style.background=c;b.ariaLabel='Tint '+c;return b})),
       field('Custom tint','color',n.bg,set('bg')),field('Text color','color',n.color,set('color')),
       field('Font size','range',n.size,set('size'),{min:10,max:32}));
     if(n.type==='table')items.push(...tableTools(n));
-    if(n.type==='shape'||n.type==='comment')items.push(el('div',{className:'row'},['#0a84ff33','#30d15833','#ff453a33','#ffd60a55','#bf5af233','#ffffff55'].map(c=>{const b=button('',()=>{n.bg=c;paint();inspector();save()});b.className='swatch';b.style.background=c;b.ariaLabel=c;return b})));
     if(n.type==='shape')items.push(field('Border color','color',n.stroke,set('stroke')),field('Border thickness','range',n.sw,set('sw'),{min:0,max:12}));
     if(n.type==='comment')items.push(choice('Tail',['bl','br','tl','tr','l','r'],n.tail,v=>{n.tail=v;paint();save()}));
-    if(n.type==='note'||n.type==='shape')items.push(button('Add Link',()=>{let u=(prompt(T('Link address (URL)'))||'').trim();if(!u)return;if(!/^https?:\/\//i.test(u))u='https://'+u;(n.urls||(n.urls=[])).push({u,l:(prompt(T('Label (optional)'))||'').trim()});redraw(n)}));
-    if(n.type==='note'||n.type==='shape')(n.urls||[]).forEach((x,i)=>items.push(button('× '+(x.l||x.u.replace(/^https?:\/\//,'').slice(0,26)),()=>{n.urls.splice(i,1);redraw(n)})));
+    if(n.type==='note'||n.type==='shape'){
+      items.push(button('Insert Link',()=>addLink(n)));
+      cardEl(n).querySelectorAll('.rich a').forEach(x=>items.push(button('× '+x.textContent.slice(0,24),()=>{x.replaceWith(...x.childNodes);commit(n,cardEl(n).querySelector('.rich'));inspector()})));
+    }
     if(n.type==='note'){
-      const insert=t=>{const a=box.querySelector(`[data-id="${CSS.escape(n.id)}"] textarea`);n.mono=true;paint();
-        a.setRangeText((a.value&&a.selectionStart?'\n\n':'')+t,a.selectionStart,a.selectionEnd,'end');n.text=a.value;a.focus();inspector();save()};
+      const insert=t=>{const d=cardEl(n).querySelector('.rich');n.mono=true;paint();d.focus();const g=getSelection();g.selectAllChildren(d);g.collapseToEnd();
+        document.execCommand('insertHTML',false,esc((d.textContent?'\n\n':'')+t).replace(/\n/g,'<br>'));commit(n,d);inspector()};
       items.push(field('Screenplay font','checkbox',n.mono,set('mono')),el('div',{className:'row'},[
         button('Slugline',()=>insert('INT. LOCATION - NIGHT')),button('Action',()=>insert('Describe what we see and hear.')),button('Dialogue',()=>insert('                    CHARACTER\n          Line of dialogue.'))]));
     }
@@ -852,7 +976,7 @@ view.addEventListener('pointerdown',e=>{
   if(t.matches('.port')){drag={...start,type:'link',n,p:t.dataset.p};view.classList.add('linking')}
   else if(n.locked){if(grip&&t.matches('input'))t.focus()}
   else if(t.matches('.size'))drag={...start,type:'size',n,c,w:n.w,h:n.h};
-  else if(grip||t.matches('.head,img:not(.thumb)')||(t.closest('.sbody')&&!t.matches('textarea,a')))drag={...start,type:'move',n,c,x:n.x,y:n.y,tap:grip&&t.matches('input')?t:null};
+  else if(grip||t.matches('.head,img:not(.thumb)')||(t.closest('.sbody')&&!t.closest('textarea,.rich')))drag={...start,type:'move',n,c,x:n.x,y:n.y,tap:grip&&t.matches('input')?t:null};
   if(drag){e.preventDefault();document.activeElement.blur()}
 });
 addEventListener('pointermove',e=>{
@@ -899,7 +1023,7 @@ function zoom(z,x=innerWidth/2,y=innerHeight/2){
   S.view={x:x-wx*z,y:y-wy*z,z};applyView();save();
 }
 view.addEventListener('wheel',e=>{
-  const sc=e.target.closest('textarea,.tw,.tl');if(sc&&!e.ctrlKey&&(Math.abs(e.deltaX)>Math.abs(e.deltaY)||e.shiftKey?sc.scrollWidth>sc.clientWidth:sc.scrollHeight>sc.clientHeight))return;
+  const sc=e.target.closest('textarea,.rich,.tw,.tl');if(sc&&!e.ctrlKey&&(Math.abs(e.deltaX)>Math.abs(e.deltaY)||e.shiftKey?sc.scrollWidth>sc.clientWidth:sc.scrollHeight>sc.clientHeight))return;
   e.preventDefault();zoom(S.view.z*Math.exp(-e.deltaY*(e.deltaMode?.05:e.ctrlKey&&Math.abs(e.deltaY)<50?.01:.0015)),e.clientX,e.clientY);
 },{passive:false});
 $('in').onclick=()=>zoom(S.view.z*1.2);
@@ -913,7 +1037,7 @@ $('fit').onclick=()=>{
 
 /* Keyboard, drop, toolbar */
 addEventListener('keydown',e=>{if(!e.altKey||e.code!=='KeyS'||blocked())return;e.preventDefault();e.stopImmediatePropagation();document.activeElement.blur();add({});cardEl(S.nodes.at(-1)).querySelector('input').focus()},true);
-const typing=()=>!viewOnly&&document.activeElement.matches('input,textarea,select');
+const typing=()=>!viewOnly&&document.activeElement.matches('input,textarea,select,[contenteditable=true]')||!!document.querySelector('dialog[open]');
 addEventListener('keydown',e=>{const t={v:'select',h:'pan',p:'pen',e:'erase',a:'arrow'}[e.key.toLowerCase()];if(t&&!typing()&&!blocked()&&!e.ctrlKey&&!e.metaKey)setTool(t)});
 addEventListener('keydown',e=>{
   if(blocked())return;
@@ -926,9 +1050,12 @@ addEventListener('keyup',e=>{if(e.code==='Space')release()});addEventListener('b
 addEventListener('dragover',e=>e.preventDefault());
 addEventListener('drop',e=>{e.preventDefault();if(!blocked())addImages(e.dataTransfer.files,e.clientX,e.clientY)});
 $('addNote').onclick=()=>add({});
-$('addShape').onclick=()=>{const r=$('addShape').getBoundingClientRect();menu(r.left,r.bottom+8,[['Rectangle','rect'],['Triangle','tri'],['Circle','circle']].map(([t,k])=>[t,()=>add({type:'shape',shape:k,stroke:'#0a84ff',sw:2,bg:'#0a84ff33',w:220,h:k==='rect'?150:200})]))};
-$('addComment').onclick=()=>add({type:'comment',tail:'bl',w:250,h:130});
-$('addEmbed').onclick=()=>{const u=(prompt(T('Paste a YouTube, video or image link'))||'').trim();if(!u)return;const p=media(u);p?add(p):status('That link is not supported.')};
+$('addTodo').onclick=()=>add({type:'todo',title:L('Senarai Tugas','To-Do List'),items:[],w:290,h:150});
+$('addShape').onclick=()=>{const r=$('addShape').getBoundingClientRect(),list=[['Rectangle','rect'],['Triangle','tri'],['Circle','circle']];
+  menu(r.left,r.bottom+8,list.map(([t,k])=>[t,()=>add({type:'shape',shape:k,sw:0,stroke:'#1d1d1f',bg:'#0a66d8',size:20,w:240,h:k==='rect'?110:210})]));
+  [...$('menu').children].forEach((b,i)=>{b.title=b.ariaLabel=T(list[i][0]);b.className='shp';b.innerHTML=`<svg viewBox="-6 -6 112 112">${SHAPES[list[i][1]]}</svg>`})};
+$('addComment').onclick=()=>add({type:'comment',tail:'bl',bg:'#ffd60a',by:me&&me.name||'',w:250,h:130});
+$('addEmbed').onclick=async()=>{const v=await askInput(T('Paste a YouTube, video or image link'),[{placeholder:'https://',check:u=>media(u)?'':T('That link is not supported.')}]);if(v)add(media(v[0]))};
 $('addImg').onclick=()=>$('imgFile').click();
 $('imgFile').onchange=e=>{addImages(e.target.files);e.target.value=''};
 $('canvasBtn').onclick=()=>{$('menu').hidden=true;if(sel==='canvas'){shut=true;select(null)}else select('canvas')};
@@ -972,9 +1099,10 @@ async function shot(type){
   select(old);exporting=false;
 }
 
+const LOGO={light:'data:image/png;base64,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',dark:'data:image/png;base64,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'};
 function theme(t){
   document.documentElement.dataset.theme=t;document.querySelector('meta[name=theme-color]').content=t==='dark'?'#0B0C0E':'#f6f4f0';document.querySelectorAll('[data-th]').forEach(b=>b.classList.toggle('on',b.dataset.th===t));try{localStorage.setItem('theme',t)}catch(e){}
-  for(const i of[$('logo'),$('hlogo')]){i.hidden=false;i.onerror=()=>i.hidden=true;i.src=t==='dark'?'DYP%20WHITE.png':'DYP%20BLACK.png'}
+  for(const i of[$('logo'),$('hlogo')]){i.hidden=false;i.onerror=()=>i.hidden=true;i.src=LOGO[t==='dark'?'dark':'light']}
 }
 let saved;try{saved=localStorage.getItem('theme')}catch(e){}
 theme(saved||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));
@@ -1043,13 +1171,23 @@ addEventListener('paste',e=>{
   if(clip&&t===clipText)paste();else if(c.files.length)addImages(c.files);else if(media(t.trim()))add(media(t.trim()));else if(t)add({text:t});
 });
 function arrange(){
-  const set=ids().size?ids():new Set([...S.nodes,...S.ink].map(o=>o.id)),list=items(set);
+  const set=ids().size?ids():new Set([...S.nodes,...S.ink].map(o=>o.id)),list=items(set).filter(o=>!o.locked);
   const cards=list.filter(o=>!o.pts),groups=cards.map(o=>[o]);
   for(const k of list.filter(o=>o.pts)){const[x,y,w,h]=rect(k),i=cards.findIndex(n=>x+w/2>n.x&&x+w/2<n.x+n.w&&y+h/2>n.y&&y+h/2<n.y+n.h);if(i<0)groups.push([k]);else groups[i].push(k)}
   if(!groups.length)return;
-  const g=groups.map(m=>({m,r:rect(m[0])})).sort((a,b)=>a.r[1]-b.r[1]||a.r[0]-b.r[0]),cols=Math.ceil(Math.sqrt(g.length)),cw=Math.max(...g.map(i=>i.r[2]))+32,x0=Math.min(...g.map(i=>i.r[0]));
-  let y=Math.min(...g.map(i=>i.r[1]));
-  for(let i=0;i<g.length;i+=cols){const row=g.slice(i,i+cols);row.forEach((it,j)=>shift(copyOf(new Set(it.m.map(o=>o.id))),x0+j*cw-it.r[0],y-it.r[1]));y+=Math.max(...row.map(i=>i.r[3]))+32}
+  const g=groups.map(m=>{const[x,y,w,h]=rect(m[0]);return{m,x,y,w,h,ox:x,oy:y}}),G=32,GAP=24;
+  for(const k of['x','y']){let first=-Infinity,to=0;for(const i of[...g].sort((a,b)=>a[k]-b[k])){if(i[k]-first>48){first=i[k];to=Math.round(i[k]/G)*G}i['n'+k]=to}}
+  g.forEach(i=>{i.x=i.nx;i.y=i.ny});
+  const done=S.nodes.filter(n=>n.locked);
+  for(const b of[...g].sort((a,b)=>a.y-b.y||a.x-b.x)){
+    for(let t=0;t<200;t++){
+      const a=done.find(a=>b.x<a.x+a.w&&b.x+b.w>a.x&&b.y<a.y+a.h&&b.y+b.h>a.y);if(!a)break;
+      const dx=a.x+a.w+GAP-b.x,dy=a.y+a.h+GAP-b.y;
+      if(b.ox>(a.ox??a.x)&&dx<dy)b.x+=dx;else b.y+=dy;
+    }
+    done.push(b);
+  }
+  g.forEach(i=>shift(copyOf(new Set(i.m.map(o=>o.id))),i.x-i.ox,i.y-i.oy));
   save();
 }
 /* Pointer: area tool, group move, pinch zoom */
@@ -1072,7 +1210,7 @@ addEventListener('pointermove',e=>{
 });
 for(const t of ['pointerup','pointercancel'])addEventListener(t,e=>{touches.delete(e.pointerId);pinch=null});
 view.addEventListener('contextmenu',e=>{
-  if(e.target.matches('input,textarea'))return;e.preventDefault();
+  if(e.target.closest('input,textarea,.rich'))return;e.preventDefault();
   const c=e.target.closest('.card'),id=c?c.dataset.id:e.target.dataset.id;
   if(id&&!picked.has(id)){picked.clear();picked.add(id);sel=null;render()}context(e.clientX,e.clientY);
 });
@@ -1086,16 +1224,16 @@ addEventListener('keydown',e=>{
 },true);
 $('save').onclick=()=>{const r=$('save').getBoundingClientRect();menu(r.left,r.bottom+8,[['PDF',()=>shot('pdf')],['PNG',()=>shot('png')],['JPG',()=>shot('jpg')],['JSON',exportJSON]])};
 $('hide').onclick=()=>{const h=document.body.classList.toggle('hideui');$('hide').ariaLabel=h?'Show toolbars':'Hide toolbars'};
-box.addEventListener('focusin',e=>{if(e.target.matches('input,textarea'))document.body.classList.add('busy')});
+box.addEventListener('focusin',e=>{if(e.target.matches('input,textarea,.rich'))document.body.classList.add('busy')});
 box.addEventListener('focusout',()=>document.body.classList.remove('busy'));
 new ResizeObserver(()=>document.body.style.setProperty('--th',$('top').offsetHeight+'px')).observe($('top'));
-for(const id of ['addComment','addEmbed','addTbl','guideBtn','settingsBtn','addNote','addImg','imp','clear','undo','redo','hide'])$(id).addEventListener('click',()=>{$('menu').hidden=true;shut=true;if(sel==='canvas')select(null);else inspector()},true);
+for(const id of ['addTodo','addComment','addEmbed','addTbl','guideBtn','settingsBtn','addNote','addImg','imp','clear','undo','redo','hide'])$(id).addEventListener('click',()=>{$('menu').hidden=true;shut=true;if(sel==='canvas')select(null);else inspector()},true);
 /* Language, settings, guide */
 var lang='ms';try{if(localStorage.getItem('lang')==='en')lang='en'}catch(e){}
 function T(t){return lang==='ms'&&MS[t]||t}
-const NAV={addShape:['Shapes','Bentuk'],addComment:['Comment','Komen'],addEmbed:['Embed','Video / Pautan'],addTl:['Timeline','Garis Masa'],share:['Share','Kongsi'],back:['Projects','Projek'],addNote:['Note','Nota'],addImg:['Image','Imej'],addTbl:['Schedule','Jadual'],'t-select':['Select','Pilih','V'],'t-area':['Area','Kawasan','S'],'t-pan':['Pan','Gerak','H'],'t-pen':['Pen','Pen','P'],'t-hl':['Highlight','Serlah'],'t-arrow':['Arrow','Anak panah','A'],'t-erase':['Eraser','Pemadam','E'],'t-line':['Line eraser','Padam garisan'],undo:['Undo','Buat asal','Ctrl+Z'],redo:['Redo','Buat semula','Ctrl+Y'],canvasBtn:['Canvas','Kanvas'],save:['Save / Export','Simpan / Eksport'],imp:['Import','Import'],clear:['Clear','Kosongkan'],guideBtn:['Guide','Panduan'],settingsBtn:['Settings','Tetapan']};
-const HELP={addShape:['Rectangle, triangle or circle with text and links','Segi empat, segi tiga atau bulatan dengan teks dan pautan'],addComment:['Chat bubble; change the tail direction in settings','Gelembung komen; ubah arah ekor dalam tetapan'],addEmbed:['Paste a YouTube, video or image link','Tampal pautan YouTube, video atau imej'],addTl:['Add a production timeline','Tambah garis masa produksi'],share:['Copy the project link for your team','Salin pautan projek untuk pasukan'],back:['Save and return to the project list','Simpan dan kembali ke senarai projek'],addNote:['Add a note or script beat','Tambah nota atau babak skrip'],addImg:['Add reference images (or drop them in)','Tambah imej rujukan (atau seret masuk)'],addTbl:['Add a shooting schedule','Tambah jadual penggambaran'],'t-select':['Select and drag cards','Pilih dan seret kad'],'t-area':['Drag a box to select many','Seret kotak untuk pilih banyak'],'t-pan':['Move around the board','Gerakkan papan'],'t-pen':['Draw freehand','Lukis bebas'],'t-hl':['Highlight ideas','Serlahkan idea'],'t-arrow':['Draw an arrow','Lukis anak panah'],'t-erase':['Erase parts of a drawing','Padam sebahagian lukisan'],'t-line':['Erase a whole stroke','Padam satu garisan penuh'],undo:['Undo / Redo (Ctrl+Z / Ctrl+Y)','Buat asal / semula (Ctrl+Z / Ctrl+Y)'],canvasBtn:['Grid and snap','Grid dan lekat ke grid'],save:['Export PDF, PNG, JPG or JSON','Eksport PDF, PNG, JPG atau JSON'],imp:['Open a JSON project','Buka projek JSON'],clear:['Empty the board','Kosongkan papan'],settingsBtn:['Theme and language','Tema dan bahasa']};
-const MS={Rectangle:'Segi Empat',Triangle:'Segi Tiga',Circle:'Bulatan','Write a comment':'Tulis komen',Text:'Teks','Border color':'Warna sempadan','Border thickness':'Tebal sempadan',Tail:'Arah ekor',bl:'Bawah kiri',br:'Bawah kanan',tl:'Atas kiri',tr:'Atas kanan',l:'Kiri',r:'Kanan','Paste a YouTube, video or image link':'Tampal pautan YouTube, video atau imej','That link is not supported.':'Pautan itu tidak disokong.','Add Note':'Tambah Nota','Add Link':'Tambah Pautan','Remove last link':'Buang pautan akhir','Link address (URL)':'Alamat pautan (URL)','Label (optional)':'Label (pilihan)','Add image':'Tambah imej','Remove image':'Buang imej','Could not read that image.':'Imej tidak dapat dibaca.','To Do':'Belum Mula','In Progress':'Sedang Jalan','Done':'Selesai','+ Add Milestone':'+ Tambah Fasa','Phase / task':'Fasa / tugasan','Date / time':'Tarikh / masa','Colour tag':'Warna tag','Undo':'Buat asal','Copy link':'Salin pautan','Unlock':'Buka','Enter Project Password':'Masukkan Kata Laluan Projek','Incorrect password':'Kata laluan salah','Set a project password':'Tetapkan kata laluan projek','Update project password':'Kemas kini kata laluan projek','Save & copy link':'Simpan & salin pautan','Use at least 6 characters.':'Guna sekurang-kurangnya 6 aksara.','Cannot check the password while offline.':'Kata laluan tidak dapat disemak tanpa internet.','All':'Semua','My Projects':'Projek Saya','Shared':'Dikongsi','Remove from List':'Buang dari Senarai','Link copied!':'Pautan disalin!','Link copied! It works for others after Firebase is set up.':'Pautan disalin! Orang lain boleh guna selepas Firebase disediakan.','Copy this link':'Salin pautan ini','Loading…':'Memuatkan…','Invalid project link.':'Pautan projek tidak sah.','This shared project is no longer available.':'Projek dikongsi ini tidak lagi tersedia.','This shared board will load once Firebase is set up.':'Papan dikongsi ini akan dimuatkan selepas Firebase disediakan.','Offline. Changes are saved on this device.':'Luar talian. Perubahan disimpan pada peranti ini.','Could not sync. Your work is saved on this device.':'Gagal segerak. Kerja anda disimpan pada peranti ini.','Board is too large to sync.':'Papan terlalu besar untuk disegerak.','Sharing failed. Check your connection and try again.':'Gagal kongsi. Semak sambungan dan cuba lagi.','Could not delete. Check your connection and try again.':'Gagal padam. Semak sambungan dan cuba lagi.','No shared projects yet. Open a link from your team to add one.':'Belum ada projek dikongsi. Buka pautan daripada pasukan untuk menambahnya.','Settings':'Tetapan','Pre-Production Projects':'Projek Pra-Produksi','New Project':'Projek Baru','New project':'Projek baru','Rename project':'Namakan semula projek','Rename':'Namakan semula','Save':'Simpan','Create':'Cipta','Film or drama title':'Tajuk filem / drama','No projects yet. Create your first one to start planning.':'Belum ada projek. Cipta projek pertama untuk mula merancang.','Could not load your projects. Reload to try again.':'Projek tidak dapat dimuatkan. Muat semula untuk cuba lagi.','Could not open this project.':'Projek ini tidak dapat dibuka.','Card':'Kad','Connection':'Sambungan','Drawing':'Lukisan','Canvas':'Kanvas','Color':'Warna','Thickness':'Ketebalan','Opacity':'Kelegapan','Heads':'Hujung','Arrowhead':'Kepala panah','Style':'Gaya','Soft glow':'Cahaya lembut','single':'satu','double':'dua','chevron':'terbuka','triangle':'segi tiga','solid':'penuh','dashed':'putus-putus','dotted':'bertitik','animated':'beranimasi','dots':'titik','lines':'garisan','none':'tiada','Delete drawing':'Padam lukisan','Custom tint':'Warna latar','Text color':'Warna teks','Font size':'Saiz huruf','Screenplay font':'Fon skrip','Slugline':'Tajuk babak','Action':'Aksi','Dialogue':'Dialog','Line color':'Warna garisan','Grid':'Grid','Snap to grid':'Lekat ke grid','Delete card':'Padam kad','Delete connection':'Padam sambungan','Close':'Keluar','Cancel':'Batal','Copy':'Salin','Delete':'Padam','Paste':'Tampal','Arrange':'Susun','Select all':'Pilih semua','Replace board':'Ganti papan','Clear board':'Kosongkan papan','Replace the current board with this project? Export first if you want to keep it.':'Ganti papan semasa dengan projek ini? Eksport dahulu jika mahu simpan.','Clear every card, connection and drawing? This cannot be undone.':'Padam semua kad, sambungan dan lukisan? Tindakan ini tidak boleh dibatalkan.','Saving…':'Menyimpan…','Saved':'Disimpan','Not saved. Export a backup.':'Tidak disimpan. Eksport sandaran.','Auto-save unavailable. Export to keep your work.':'Auto-simpan tiada. Eksport untuk simpan kerja anda.','Nothing to export yet.':'Belum ada apa untuk dieksport.','Exporting…':'Mengeksport…','Exported':'Sudah dieksport','Export failed. Check your connection and try again.':'Eksport gagal. Semak sambungan dan cuba lagi.','That file is not a whiteboard project.':'Fail itu bukan projek papan putih.','Copied':'Disalin','Copied in this board only':'Disalin dalam papan ini sahaja','Nothing to paste yet.':'Belum ada apa untuk ditampal.','Scene label':'Label babak','Note title':'Tajuk nota','Schedule title':'Tajuk jadual','Scene description, director’s note or script beat':'Huraian babak, nota pengarah atau skrip','+ Row':'+ Baris','- Row':'- Baris','+ Column':'+ Lajur','- Column':'- Lajur','Column':'Lajur','Row':'Baris','Row colour':'Warna baris','Header colour':'Warna kepala','Stripe tint':'Warna jalur','None':'Tiada','Break / Meal':'Rehat / Makan','Night shoot':'Syuting malam','Priority / Action':'Keutamaan / Aksi','Wrapped / Done':'Selesai','Appearance':'Tema','Light':'Cerah','Dark':'Gelap','Language':'Bahasa'};
+const NAV={addTodo:['To-Do','Tugas'],addShape:['Shapes','Bentuk'],addComment:['Comment','Komen'],addEmbed:['Embed','Video / Pautan'],addTl:['Timeline','Garis Masa'],share:['Share','Kongsi'],back:['Projects','Projek'],addNote:['Note','Nota'],addImg:['Image','Imej'],addTbl:['Schedule','Jadual'],'t-select':['Select','Pilih','V'],'t-area':['Area','Kawasan','S'],'t-pan':['Pan','Gerak','H'],'t-pen':['Pen','Pen','P'],'t-hl':['Highlight','Serlah'],'t-arrow':['Arrow','Anak panah','A'],'t-erase':['Eraser','Pemadam','E'],'t-line':['Line eraser','Padam garisan'],undo:['Undo','Buat asal','Ctrl+Z'],redo:['Redo','Buat semula','Ctrl+Y'],canvasBtn:['Canvas','Kanvas'],save:['Save / Export','Simpan / Eksport'],imp:['Import','Import'],clear:['Clear','Kosongkan'],guideBtn:['Guide','Panduan'],settingsBtn:['Settings','Tetapan']};
+const HELP={addTodo:['Checklist with progress; press Enter to add a task','Senarai semak dengan kemajuan; tekan Enter untuk tambah tugas'],addShape:['Rectangle, triangle or circle with text and links','Segi empat, segi tiga atau bulatan dengan teks dan pautan'],addComment:['Chat bubble; change the tail direction in settings','Gelembung komen; ubah arah ekor dalam tetapan'],addEmbed:['Paste a YouTube, video or image link','Tampal pautan YouTube, video atau imej'],addTl:['Add a production timeline','Tambah garis masa produksi'],share:['Copy the project link for your team','Salin pautan projek untuk pasukan'],back:['Save and return to the project list','Simpan dan kembali ke senarai projek'],addNote:['Add a note or script beat','Tambah nota atau babak skrip'],addImg:['Add reference images (or drop them in)','Tambah imej rujukan (atau seret masuk)'],addTbl:['Add a shooting schedule','Tambah jadual penggambaran'],'t-select':['Select and drag cards','Pilih dan seret kad'],'t-area':['Drag a box to select many','Seret kotak untuk pilih banyak'],'t-pan':['Move around the board','Gerakkan papan'],'t-pen':['Draw freehand','Lukis bebas'],'t-hl':['Highlight ideas','Serlahkan idea'],'t-arrow':['Draw an arrow','Lukis anak panah'],'t-erase':['Erase parts of a drawing','Padam sebahagian lukisan'],'t-line':['Erase a whole stroke','Padam satu garisan penuh'],undo:['Undo / Redo (Ctrl+Z / Ctrl+Y)','Buat asal / semula (Ctrl+Z / Ctrl+Y)'],canvasBtn:['Grid and snap','Grid dan lekat ke grid'],save:['Export PDF, PNG, JPG or JSON','Eksport PDF, PNG, JPG atau JSON'],imp:['Open a JSON project','Buka projek JSON'],clear:['Empty the board','Kosongkan papan'],settingsBtn:['Theme and language','Tema dan bahasa']};
+const MS={'Log Out':'Log Keluar','Insert Link':'Tambah Pautan','Link text':'Teks pautan','Enter a valid link':'Masukkan pautan yang sah',Confirm:'Sahkan',Rectangle:'Segi Empat',Triangle:'Segi Tiga',Circle:'Bulatan','Write a comment':'Tulis komen',Text:'Teks','Border color':'Warna sempadan','Border thickness':'Tebal sempadan',Tail:'Arah ekor',bl:'Bawah kiri',br:'Bawah kanan',tl:'Atas kiri',tr:'Atas kanan',l:'Kiri',r:'Kanan','Paste a YouTube, video or image link':'Tampal pautan YouTube, video atau imej','That link is not supported.':'Pautan itu tidak disokong.','Add Note':'Tambah Nota','Add Link':'Tambah Pautan','Remove last link':'Buang pautan akhir','Link address (URL)':'Alamat pautan (URL)','Label (optional)':'Label (pilihan)','Add image':'Tambah imej','Remove image':'Buang imej','Could not read that image.':'Imej tidak dapat dibaca.','To Do':'Belum Mula','In Progress':'Sedang Jalan','Done':'Selesai','+ Add Milestone':'+ Tambah Fasa','Phase / task':'Fasa / tugasan','Date / time':'Tarikh / masa','Colour tag':'Warna tag','Undo':'Buat asal','Copy link':'Salin pautan','Unlock':'Buka','Enter Project Password':'Masukkan Kata Laluan Projek','Incorrect password':'Kata laluan salah','Set a project password':'Tetapkan kata laluan projek','Update project password':'Kemas kini kata laluan projek','Save & copy link':'Simpan & salin pautan','Use at least 6 characters.':'Guna sekurang-kurangnya 6 aksara.','Cannot check the password while offline.':'Kata laluan tidak dapat disemak tanpa internet.','All':'Semua','My Projects':'Projek Saya','Shared':'Dikongsi','Remove from List':'Buang dari Senarai','Link copied!':'Pautan disalin!','Link copied! It works for others after Firebase is set up.':'Pautan disalin! Orang lain boleh guna selepas Firebase disediakan.','Copy this link':'Salin pautan ini','Loading…':'Memuatkan…','Invalid project link.':'Pautan projek tidak sah.','This shared project is no longer available.':'Projek dikongsi ini tidak lagi tersedia.','This shared board will load once Firebase is set up.':'Papan dikongsi ini akan dimuatkan selepas Firebase disediakan.','Offline. Changes are saved on this device.':'Luar talian. Perubahan disimpan pada peranti ini.','Could not sync. Your work is saved on this device.':'Gagal segerak. Kerja anda disimpan pada peranti ini.','Board is too large to sync.':'Papan terlalu besar untuk disegerak.','Sharing failed. Check your connection and try again.':'Gagal kongsi. Semak sambungan dan cuba lagi.','Could not delete. Check your connection and try again.':'Gagal padam. Semak sambungan dan cuba lagi.','No shared projects yet. Open a link from your team to add one.':'Belum ada projek dikongsi. Buka pautan daripada pasukan untuk menambahnya.','Settings':'Tetapan','Pre-Production Projects':'Projek Pra-Produksi','New Project':'Projek Baru','New project':'Projek baru','Rename project':'Namakan semula projek','Rename':'Namakan semula','Save':'Simpan','Create':'Cipta','Film or drama title':'Tajuk filem / drama','No projects yet. Create your first one to start planning.':'Belum ada projek. Cipta projek pertama untuk mula merancang.','Could not load your projects. Reload to try again.':'Projek tidak dapat dimuatkan. Muat semula untuk cuba lagi.','Could not open this project.':'Projek ini tidak dapat dibuka.','Card':'Kad','Connection':'Sambungan','Drawing':'Lukisan','Canvas':'Kanvas','Color':'Warna','Thickness':'Ketebalan','Opacity':'Kelegapan','Heads':'Hujung','Arrowhead':'Kepala panah','Style':'Gaya','Soft glow':'Cahaya lembut','single':'satu','double':'dua','chevron':'terbuka','triangle':'segi tiga','solid':'penuh','dashed':'putus-putus','dotted':'bertitik','animated':'beranimasi','dots':'titik','lines':'garisan','none':'tiada','Delete drawing':'Padam lukisan','Custom tint':'Warna latar','Text color':'Warna teks','Font size':'Saiz huruf','Screenplay font':'Fon skrip','Slugline':'Tajuk babak','Action':'Aksi','Dialogue':'Dialog','Line color':'Warna garisan','Grid':'Grid','Snap to grid':'Lekat ke grid','Delete card':'Padam kad','Delete connection':'Padam sambungan','Close':'Keluar','Cancel':'Batal','Copy':'Salin','Delete':'Padam','Paste':'Tampal','Arrange':'Susun','Select all':'Pilih semua','Replace board':'Ganti papan','Clear board':'Kosongkan papan','Replace the current board with this project? Export first if you want to keep it.':'Ganti papan semasa dengan projek ini? Eksport dahulu jika mahu simpan.','Clear every card, connection and drawing? This cannot be undone.':'Padam semua kad, sambungan dan lukisan? Tindakan ini tidak boleh dibatalkan.','Saving…':'Menyimpan…','Saved':'Disimpan','Not saved. Export a backup.':'Tidak disimpan. Eksport sandaran.','Auto-save unavailable. Export to keep your work.':'Auto-simpan tiada. Eksport untuk simpan kerja anda.','Nothing to export yet.':'Belum ada apa untuk dieksport.','Exporting…':'Mengeksport…','Exported':'Sudah dieksport','Export failed. Check your connection and try again.':'Eksport gagal. Semak sambungan dan cuba lagi.','That file is not a whiteboard project.':'Fail itu bukan projek papan putih.','Copied':'Disalin','Copied in this board only':'Disalin dalam papan ini sahaja','Nothing to paste yet.':'Belum ada apa untuk ditampal.','Scene label':'Label babak','Note title':'Tajuk nota','Schedule title':'Tajuk jadual','Scene description, director’s note or script beat':'Huraian babak, nota pengarah atau skrip','+ Row':'+ Baris','- Row':'- Baris','+ Column':'+ Lajur','- Column':'- Lajur','Column':'Lajur','Row':'Baris','Row colour':'Warna baris','Header colour':'Warna kepala','Stripe tint':'Warna jalur','None':'Tiada','Break / Meal':'Rehat / Makan','Night shoot':'Syuting malam','Priority / Action':'Keutamaan / Aksi','Wrapped / Done':'Selesai','Appearance':'Tema','Light':'Cerah','Dark':'Gelap','Language':'Bahasa'};
 function applyLang(){
   const k=lang==='ms'?1:0;document.documentElement.lang=lang;
   for(const[id,v]of Object.entries(NAV)){const b=$(id);b.querySelector('span').textContent=v[k];b.ariaLabel=v[k];b.title=v[k]+(v[2]?` (${v[2]})`:'')}
@@ -1316,7 +1454,7 @@ document.body.append(acc,reqpop);$('top').insertBefore(accB,$('online'));$('top'
 accB.onclick=reqpop.onclick=()=>{acc.hidden=!acc.hidden;reqpop.hidden=true};
 roB.onclick=()=>{if(!room||!vid)return toast(L('Tiada sambungan.','Not connected.'));room.child('requests/'+vid).update({upgrade:true,requestedRole:'edit'}).then(()=>toast(L('Permintaan dihantar kepada pemilik.','Request sent to the owner.')),()=>toast(L('Gagal dihantar.','Could not send.')))};
 function labels(){roB.textContent='';roB.append(el('span',{className:'long',textContent:L('Mod Lihat Sahaja · Minta Akses Edit','View Only · Request Edit Access')}),el('span',{className:'short',textContent:L('Minta Edit','Request Edit')}))}
-const readOnly=()=>{if(viewOnly)box.querySelectorAll('input,textarea,select,.card button').forEach(e=>{if(e.matches('textarea,input:not([type=color],[type=checkbox],[type=datetime-local])'))e.readOnly=true;else e.disabled=true})};
+const readOnly=()=>{if(viewOnly)box.querySelectorAll('.rich').forEach(e=>e.contentEditable='false');if(viewOnly)box.querySelectorAll('input,textarea,select,.card button').forEach(e=>{if(e.matches('textarea,input:not([type=color],[type=checkbox],[type=datetime-local])'))e.readOnly=true;else e.disabled=true})};
 new MutationObserver(readOnly).observe(box,{childList:true,subtree:true});
 const baseTool=setTool;setTool=t=>baseTool(viewOnly?'pan':t);
 const baseInspect=inspector;inspector=()=>{baseInspect();labels();if(viewOnly)panel.hidden=true};
@@ -1391,6 +1529,31 @@ function paintReqs(){
       el('div',{},[btn(L('Luluskan','Approve'),()=>send(id,{status:'approved',grantedRole:role==='edit'?'edit':'view',upgrade:null}),'primary'),btn(L('Tolak','Reject'),()=>send(id,v.upgrade?{upgrade:null}:{status:'rejected'}))])]);
   }),el('b',{textContent:L('Diluluskan','Approved')}),...ok.map(([id,v])=>el('div',{className:'rq'},[who(v,v.grantedRole),...(v.verified?[]:code(v)),btn(L('Tarik Balik','Revoke'),()=>send(id,{status:'revoked'}))])));
 }
+/* Inline links */
+let lastSel=null,press=null;
+const linkpop=el('button',{type:'button',id:'linkpop',className:'glass',hidden:true,onpointerdown:e=>e.preventDefault(),onclick:()=>{const n=lastSel&&node(lastSel.id);if(n)addLink(n)}});document.body.append(linkpop);
+document.addEventListener('selectionchange',()=>{
+  const g=getSelection(),at=g.rangeCount&&g.anchorNode,d=at&&(at.nodeType===1?at:at.parentElement).closest('.rich');
+  linkpop.hidden=true;if(!d||!d.contains(g.focusNode))return;
+  lastSel={id:d.closest('.card').dataset.id,range:g.getRangeAt(0).cloneRange()};
+  if(g.isCollapsed||viewOnly)return;const r=g.getRangeAt(0).getBoundingClientRect();
+  linkpop.textContent='🔗 '+T('Insert Link');linkpop.hidden=false;linkpop.style.left=Math.max(8,Math.min(r.left,innerWidth-170))+'px';linkpop.style.top=(r.bottom+10)+'px';
+});
+async function addLink(n){
+  if(viewOnly||n.locked)return;
+  let r=lastSel&&lastSel.id===n.id?lastSel.range:null;const need=!r||r.collapsed;linkpop.hidden=true;
+  const v=await askInput(T('Insert Link'),[{label:'URL',placeholder:'https://',check:u=>webUrl(u)?'':T('Enter a valid link')},...(need?[{label:T('Link text')}]:[])]);
+  if(!v||!node(n.id))return;n=node(n.id);
+  const d=cardEl(n).querySelector('.rich'),a=el('a',{href:webUrl(v[0]),target:'_blank',rel:'noopener noreferrer'});
+  if(r&&!d.contains(r.commonAncestorContainer))r=null;
+  if(r&&!r.collapsed){a.append(r.extractContents());a.querySelectorAll('a').forEach(x=>x.replaceWith(...x.childNodes));r.insertNode(a)}
+  else{a.textContent=v[1]||v[0];if(r)r.insertNode(a);else d.append(a)}
+  commit(n,d);d.innerHTML=n.html;inspector();
+}
+box.addEventListener('pointerdown',e=>{const a=e.target.closest('.rich a');press=a&&e.button===0?{a,x:e.clientX,y:e.clientY,go:e.ctrlKey||e.metaKey||document.activeElement!==a.closest('.rich')}:null},true);
+box.addEventListener('mousedown',e=>{if(press&&press.go&&e.target.closest('.rich a'))e.preventDefault()});
+box.addEventListener('click',e=>{if(e.target.closest('.rich a'))e.preventDefault()});
+addEventListener('pointerup',e=>{const p=press;press=null;if(p&&p.go&&Math.hypot(e.clientX-p.x,e.clientY-p.y)<6)window.open(p.a.href,'_blank','noopener,noreferrer')},true);
 boot();
 </script>
 </body>
