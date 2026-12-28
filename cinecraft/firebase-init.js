@@ -18,15 +18,47 @@ import {
   serverTimestamp
 } from "https://www.gstatic.com/firebasejs/GANTI_VERSI_SDK/firebase-database.js";
 
+
+
+
+
+
+
+// firebase-init.js
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+import { getDatabase } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
+
+// Konfigurasi Firebase untuk projek cinecraft anda
 const firebaseConfig = {
-  apiKey: "ISI_API_KEY",
-  authDomain: "ISI_AUTH_DOMAIN",
-  databaseURL: "https://cinecraft-server-default-rtdb.asia-southeast1.firebasedatabase.app",
-  projectId: "ISI_PROJECT_ID",
-  storageBucket: "ISI_STORAGE_BUCKET",
-  messagingSenderId: "ISI_MESSAGING_SENDER_ID",
-  appId: "ISI_APP_ID"
+  apiKey: "API_KEY_ANDA", // Gantikan dengan API Key sebenar anda
+  authDomain: "cinecraft-server.firebaseapp.com",
+  projectId: "cinecraft-server",
+  storageBucket: "cinecraft-server.firebasestorage.app",
+  messagingSenderId: "241359373587",
+  appId: "APP_ID_ANDA",  // Gantikan dengan App ID sebenar anda
+  // MASUKKAN LINK RTDB ANDA DI SINI:
+  databaseURL: "https://cinecraft-server-default-rtdb.asia-southeast1.firebasedatabase.app"
 };
+
+// Initialize Firebase
+const app = initializeApp(firebaseConfig);
+
+// Initialize Realtime Database dan eksport untuk digunakan di fail lain (cth: game.js)
+export const db = getDatabase(app);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
