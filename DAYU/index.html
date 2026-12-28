@@ -245,6 +245,23 @@ body.logged-out>:not(dialog.auth,dialog.ask,#toast){display:none!important}body.
 .bicon svg{width:48px;height:48px;fill:none;stroke:var(--a);stroke-width:1.6;stroke-linejoin:round}
 .bbody small{padding:2px 9px;border-radius:12px;background:color-mix(in srgb,var(--a) 22%,transparent);font-weight:600}
 .bopen{display:none}body.ro .bopen{display:block}
+#voice{display:flex;align-items:center;gap:2px;flex:none;border-radius:22px;background:var(--line);padding:0 4px}#voice.on{background:#1f9d4d;color:#fff}#voice.on button{color:#fff}#voice b:empty{display:none}#voice b{padding:0 8px}
+#voice .slash{display:none;stroke:#ff453a;stroke-width:3}#voice .off{background:#fff;border-radius:50%}#voice .off svg{color:#1d1d1f}#voice .off .slash{display:block}
+#chatBtn{position:relative;flex:none}#present{flex:none}.nbadge{position:absolute;top:4px;right:4px;width:9px;height:9px;border-radius:50%;background:#ff453a}
+#voice[hidden],#voice [hidden],#chatBtn[hidden],.nbadge[hidden],#chat[hidden],body.home #chat,body.home #exitP,body:not(.present) #exitP{display:none!important}
+#chat{position:fixed;z-index:6;right:12px;top:calc(env(safe-area-inset-top,0px) + 74px);bottom:calc(env(safe-area-inset-bottom,0px) + 74px);width:min(330px,calc(100vw - 24px));display:flex;flex-direction:column;gap:8px;padding:12px;border-radius:28px}
+#chat header,#cform{display:flex;gap:6px;justify-content:space-between;align-items:center}#clog{flex:1;overflow-y:auto;overscroll-behavior:contain}
+.msg{display:flex;gap:8px;margin:8px 0;align-items:flex-end}.msg.mine{flex-direction:row-reverse}.msg>svg{width:30px;height:30px;flex:none;border-radius:50%;border:2px solid;fill:initial;stroke:none}
+.msg>div{max-width:80%;padding:7px 11px;border-radius:18px;background:var(--line)}.msg small{margin-left:6px;opacity:.6}.msg p{margin:2px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
+#cin{flex:1;min-width:0;font-size:16px;padding:9px 14px;border-radius:20px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+#who .incall>span:after{content:" ●";color:#30b158}#who .talk svg{box-shadow:0 0 0 3px #30b158}
+#exitP{position:fixed;z-index:7;right:12px;top:calc(env(safe-area-inset-top,0px) + 10px);padding:10px 16px;border-radius:24px;color:var(--ink)}
+#top,#dock{transition:opacity .3s}
+body.present :is(#top,#dock,#panel,#selui,#menu,#hide,#who,#chat,#status){opacity:0!important;visibility:hidden!important;pointer-events:none!important}
+body.present #zoom{visibility:visible!important;opacity:1!important}body.present #crumbs{top:calc(env(safe-area-inset-top,0px) + 62px)!important}
+body.present #world{transition:transform .26s cubic-bezier(.22,1,.36,1)}body.present #view.panning #world{transition:none}body.present .card.board{cursor:pointer}
+@media(max-width:1200px){#present span,#chatBtn span,#joinCall span{display:none!important}}@media(max-width:700px){#top{overflow-x:auto}}
+@media(prefers-reduced-motion:reduce){body.present #world,#top,#dock{transition:none}}
 </style>
 </head>
 <body class="home logged-out">
@@ -260,10 +277,10 @@ body.logged-out>:not(dialog.auth,dialog.ask,#toast){display:none!important}body.
 <main id="view"><div id="world"><svg id="links"></svg><div id="cards"></div><svg id="ink"></svg></div></main>
 <div id="empty"><div><b>Your board is empty.</b><br>Add a note, or drop reference images anywhere.<br>Drag from a blue dot to another card to link them.</div></div>
 <header id="top" class="bar glass">
-<div id="brand"><img id="logo" alt=""><b>Warzone D'Ayu</b></div><button id="back"><svg viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg><span>Projects</span></button><b id="pname"></b><button id="share"><svg viewBox="0 0 24 24"><path d="M12 15V3M7 8l5-5 5 5M5 12v9h14v-9"/></svg><span>Share</span></button>
+<div id="brand"><img id="logo" alt=""><b>Warzone D'Ayu</b></div><button id="back"><svg viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg><span>Projects</span></button><b id="pname"></b><button id="present"><svg viewBox="0 0 24 24"><path d="M3 4h18v12H3zM12 16v4M8 20h8M10 7l5 3-5 3z"/></svg><span></span></button><button id="chatBtn" hidden><svg viewBox="0 0 24 24"><path d="M4 5h16v11H10l-5 4v-4H4zM8 10h8"/></svg><span></span><i class="nbadge" hidden></i></button><div id="voice" hidden><button id="joinCall"><svg viewBox="0 0 24 24"><path d="M4 15v-3a8 8 0 0116 0v3M4 14h4v6H4zM16 14h4v6h-4z"/></svg><span></span></button><button id="mic" hidden><svg viewBox="0 0 24 24"><path d="M9 6a3 3 0 016 0v5a3 3 0 01-6 0zM6 11a6 6 0 0012 0M12 17v4"/><path class="slash" d="M4 4l16 16"/></svg></button><button id="deaf" hidden><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4zM16 9a4 4 0 010 6"/><path class="slash" d="M4 4l16 16"/></svg></button><b id="vcount"></b></div><button id="share"><svg viewBox="0 0 24 24"><path d="M12 15V3M7 8l5-5 5 5M5 12v9h14v-9"/></svg><span>Share</span></button>
 <div class="grp"><button id="addBoard"><svg viewBox="0 0 24 24"><path d="M3 3h13v13H3zM8 16v5h13V8h-5"/></svg><span></span></button><button id="addShape"><svg viewBox="0 0 24 24"><path d="M3 4h8v8H3zM17 3l4 8h-8zM12 14a4 4 0 100 8 4 4 0 000-8z"/></svg><span></span></button><button id="addComment"><svg viewBox="0 0 24 24"><path d="M4 4h16v12H10l-5 4v-4H4z"/></svg><span></span></button><button id="addEmbed"><svg viewBox="0 0 24 24"><path d="M3 5h18v14H3zM10 9l5 3-5 3z"/></svg><span></span></button><button id="addTodo"><svg viewBox="0 0 24 24"><path d="M4 6l2 2 3-4M4 16l2 2 3-4M12 7h8M12 17h8"/></svg><span></span></button><button id="addNote" ><svg viewBox="0 0 24 24"><path d="M5 4h14v16H5zM9 9h6M9 13h6"/></svg><span>Note</span></button><button id="addImg" ><svg viewBox="0 0 24 24"><path d="M4 5h16v14H4zM4 16l5-5 5 5 3-3 3 3"/></svg><span>Image</span></button><button id="addTl"><svg viewBox="0 0 24 24"><path d="M6 3v18M6 7h12M6 12h9M6 17h12"/></svg><span>Timeline</span></button><button id="addTbl"><svg viewBox="0 0 24 24"><path d="M4 5h16v14H4zM4 10h16M10 10v9"/></svg><span>Schedule</span></button><button id="t-select" data-tool="select"><svg viewBox="0 0 24 24"><path d="M5 3l14 8-6 2-3 6z"/></svg><span>Select</span></button><button id="t-area" data-tool="area" title="Area" aria-label="Area"><svg viewBox="0 0 24 24"><path d="M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4"/></svg><span>Area</span></button><button id="t-pan" data-tool="pan"><svg viewBox="0 0 24 24"><path d="M12 3v18M3 12h18"/></svg><span>Pan</span></button><button id="t-pen" data-tool="pen"><svg viewBox="0 0 24 24"><path d="M4 20l4-1L19 8l-3-3L5 16z"/></svg><span>Pen</span></button><button id="t-hl" data-tool="hl"><svg viewBox="0 0 24 24"><path d="M9 15l-4 4h6l2-2M9 15l8-10 3 3-8 10z"/></svg><span>Highlight</span></button><button id="t-arrow" data-tool="arrow"><svg viewBox="0 0 24 24"><path d="M5 19L19 5M9 5h10v10"/></svg><span>Arrow</span></button><button id="t-erase" data-tool="erase"><svg viewBox="0 0 24 24"><path d="M8 20h12M4 15l10-10 6 6-9 9H9z"/></svg><span>Eraser</span></button><button id="t-line" data-tool="line"><svg viewBox="0 0 24 24"><path d="M4 8c5-8 9 14 16 4M5 19l14-14"/></svg><span>Line eraser</span></button></div><div class="grp"><button id="undo"  title="Undo" aria-label="Undo"><svg viewBox="0 0 24 24"><path d="M9 7L4 12l5 5M4 12h10a6 6 0 016 6"/></svg><span>Undo</span></button><button id="redo"  title="Redo" aria-label="Redo"><svg viewBox="0 0 24 24"><path d="M15 7l5 5-5 5M20 12H10a6 6 0 00-6 6"/></svg><span>Redo</span></button><button id="canvasBtn" ><svg viewBox="0 0 24 24"><path d="M4 9h16M4 15h16M9 4v16M15 4v16"/></svg><span>Canvas</span></button><button id="guideBtn"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.1"/></svg><span>Guide</span></button><button id="settingsBtn" aria-haspopup="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="6.5"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></svg><span>Settings</span></button></div><div class="grp"><button id="save"  title="Save / Export" aria-label="Save / Export"><svg viewBox="0 0 24 24"><path d="M12 4v11m-5-4l5 5 5-5M5 20h14"/></svg><span>Save / Export</span></button><button id="imp" ><svg viewBox="0 0 24 24"><path d="M4 7h6l2 3h8v9H4z"/></svg><span>Import</span></button><button id="clear" ><svg viewBox="0 0 24 24"><path d="M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13"/></svg><span>Clear</span></button></div>
 <input type="file" id="imgFile" accept="image/*" multiple hidden><input type="file" id="jsonFile" accept=".json,application/json" hidden>
-</header><button id="hide" class="glass" aria-label="Hide toolbars"></button><nav id="crumbs" class="glass" hidden></nav><div id="marquee" hidden></div><div id="menu" class="glass" hidden></div>
+</header><button id="hide" class="glass" aria-label="Hide toolbars"></button><nav id="crumbs" class="glass" hidden></nav><button type="button" id="exitP" class="glass"></button><aside id="chat" class="glass" hidden><header><b></b><button type="button" id="cx" aria-label="Close">✕</button></header><div id="clog" aria-live="polite"></div><form id="cform"><input id="cin" maxlength="500" autocomplete="off" enterkeyhint="send"><button>➤</button></form></aside><div id="marquee" hidden></div><div id="menu" class="glass" hidden></div>
 <nav id="zoom" class="bar glass"><button id="out" aria-label="Zoom out">−</button><button id="pct" title="Reset to 100%">100%</button><button id="in" aria-label="Zoom in">+</button><button id="fit">Fit to screen</button><span id="status" role="status"></span><span class="credit">By D'Ayu Pictures</span></nav>
 <aside id="panel" class="glass" hidden></aside>
 <div id="settings" class="glass" hidden><b data-t="Appearance"></b><p class="seg"><button data-th="light" data-t="Light"></button><button data-th="dark" data-t="Dark"></button></p><b data-t="Language"></b><p class="seg"><button data-lang="ms">BM</button><button data-lang="en">EN</button></p><button type="button" id="outBtn" data-t="Log Out" hidden></button><button type="button" id="profBtn" hidden></button></div>
@@ -327,7 +344,7 @@ function go(id){
   if(room){room.child('cursors/'+sid).remove().catch(()=>{});announce()}
   if(!matchMedia('(prefers-reduced-motion: reduce)').matches)view.animate([{opacity:0,transform:`scale(${deeper?.94:1.06})`},{opacity:1,transform:'none'}],{duration:280,easing:'cubic-bezier(.22,1,.36,1)'});
 }
-addEventListener('keydown',e=>{if(e.altKey&&e.key==='ArrowUp'&&layer!=='root'&&cur&&!blocked()){e.preventDefault();const p=trail(layer);go(p.length>1?p[p.length-2].id:'root')}},true);;
+addEventListener('keydown',e=>{if(e.altKey&&e.key==='ArrowUp'&&layer!=='root'&&cur&&!document.querySelector('dialog[open]')){e.preventDefault();const p=trail(layer);go(p.length>1?p[p.length-2].id:'root')}},true);;
 const snap=v=>S.snap?Math.round(v/32)*32:Math.round(v);
 const status=t=>$('status').textContent=T(t);
 
@@ -456,7 +473,7 @@ async function openProject(id){
   }catch(e){e.message==='gone'?dead(id):note('Could not open this project.')}
   busy=false;
 }
-async function leave(){
+async function leave(){present(false);
   if(busy||exporting)return;busy=true;
   document.activeElement.blur();clearTimeout(timer);record();
   if(await write()){unwatch();setRole('edit');history.replaceState(null,'',window.location.pathname);cur=null;canSave=false;$('menu').hidden=true;$('settings').hidden=true;document.body.classList.remove('busy','hideui');document.body.classList.add('home');await refresh().catch(()=>note('Could not load your projects. Reload to try again.'))}
@@ -589,14 +606,14 @@ async function listen(p){
 async function apply(){
   clearTimeout(retry);
   if(!cur||!incoming)return;
-  if(applying||drag||typing()||document.querySelector('dialog[open]')){retry=setTimeout(apply,800);return}
+  if(applying||drag||(typing()&&!document.activeElement.closest('#chat'))||document.querySelector('dialog[open]')){retry=setTimeout(apply,800);return}
   applying=true;const id=cur.id,v=incoming;
   try{
     const theirs=norm(JSON.parse(v.doc)),imgs=new Map(pics(R).filter(([o,k])=>o[k]).map(([o,k,i])=>[i,o[k]]));
     for(const[,,i]of pics(theirs)){if(!imgs.has(i))imgs.set(i,await image(await fb(),imgRoot(cur)+'/'+i));sent.add(id+i)}
     if(!cur||cur.id!==id)return;
-    if(drag||typing()){retry=setTimeout(apply,800);return}
-    const mine=norm(R),m=viewOnly?theirs:merge(base||mine,mine,theirs),changed=J(m)!==J(mine);
+    if(drag||(typing()&&!document.activeElement.closest('#chat'))){retry=setTimeout(apply,800);return}
+    const mine=norm(R),m=roleView?theirs:merge(base||mine,mine,theirs),changed=J(m)!==J(mine);
     base=theirs;await keep(id,theirs);
     if(v.name&&v.name!==cur.name){cur.name=String(v.name).slice(0,80);$('pname').textContent=cur.name;await edit(l=>{const x=l.find(x=>x.id===id);if(x)x.name=cur.name})}
     if(changed){const next=structuredClone(m);pics(next).forEach(([o,k,i])=>o[k]=imgs.get(i)||'');for(const[k,v]of Object.entries(next.subs))v.view=R.subs[k]?.view||{x:0,y:0,z:1};next.subs={...R.subs,...next.subs};Object.assign(R,next);if(layer!=='root'&&!trail(layer).length)layer='root';S=layer==='root'?R:R.subs[layer];H={};hist=[];hi=-1;picked.clear();if(sel!=='canvas'&&![...S.nodes,...S.links,...S.ink].some(o=>o.id===sel))sel=null;record();render();save()}
@@ -605,7 +622,7 @@ async function apply(){
   finally{applying=false}
 }
 async function push(){
-  if(viewOnly||!watch||!cur||!base)return;
+  if(roleView||!watch||!cur||!base)return;
   if(pushing){again=true;return}
   pushing=true;const p=cur,id=p.id,b=base,mine=norm(R),nodes=R;
   try{
@@ -864,7 +881,7 @@ function todo(n){
 }
 function card(n){const c=baseCard(n);c.classList.add(n.type);if(n.type==='video')c.dataset.src=n.src||'';return c}
 function baseCard(n){
-  const title=el('input',{value:n.title,placeholder:T(n.type==='board'?'Node name':n.type==='image'?'Scene label':n.type==='table'?'Schedule title':'Note title'),oninput:e=>{n.title=e.target.value;save()}});
+  const title=el('input',{value:n.title,placeholder:T(n.type==='board'?'Board name':n.type==='image'?'Scene label':n.type==='table'?'Schedule title':'Note title'),oninput:e=>{n.title=e.target.value;save()}});
   title.setAttribute('aria-label','Title');
   const body=n.type==='board'?boardBody(n):n.type==='todo'?todo(n):n.type==='shape'||n.type==='comment'?bubble(n):n.type==='video'?player(n):n.type==='timeline'?timeline(n):n.type==='table'?table(n):n.type==='image'?el('img',{src:n.img||n.src,alt:n.title||'Reference image',draggable:false})
     :rich(n,'Scene description, director’s note or script beat');
@@ -1028,7 +1045,7 @@ function addImages(files,x,y){
   });
 }
 
-view.addEventListener('dblclick',e=>{const c=document.elementFromPoint(e.clientX,e.clientY)?.closest('.card.board');if(c&&!e.target.closest('input,.port,.size'))go(c.dataset.id)});
+view.addEventListener('dblclick',e=>{const c=document.elementFromPoint(e.clientX,e.clientY)?.closest('.card.board');if(c&&!presenting&&!e.target.closest('input,.port,.size'))go(c.dataset.id)});
 /* Pointer: drag, resize, link, pan */
 view.addEventListener('pointerdown',e=>{
   if(drag||e.button>1)return;
@@ -1309,9 +1326,9 @@ for(const id of ['addTodo','addComment','addEmbed','addTbl','guideBtn','settings
 /* Language, settings, guide */
 var lang='ms';try{if(localStorage.getItem('lang')==='en')lang='en'}catch(e){}
 function T(t){return lang==='ms'&&MS[t]||t}
-const NAV={addBoard:['Sub-Board','Sub-Papan'],addTodo:['To-Do','Tugas'],addShape:['Shapes','Bentuk'],addComment:['Comment','Komen'],addEmbed:['Embed','Video / Pautan'],addTl:['Timeline','Garis Masa'],share:['Share','Kongsi'],back:['Projects','Projek'],addNote:['Note','Nota'],addImg:['Image','Imej'],addTbl:['Schedule','Jadual'],'t-select':['Select','Pilih','V'],'t-area':['Area','Kawasan','S'],'t-pan':['Pan','Gerak','H'],'t-pen':['Pen','Pen','P'],'t-hl':['Highlight','Serlah'],'t-arrow':['Arrow','Anak panah','A'],'t-erase':['Eraser','Pemadam','E'],'t-line':['Line eraser','Padam garisan'],undo:['Undo','Buat asal','Ctrl+Z'],redo:['Redo','Buat semula','Ctrl+Y'],canvasBtn:['Canvas','Kanvas'],save:['Save / Export','Simpan / Eksport'],imp:['Import','Import'],clear:['Clear','Kosongkan'],guideBtn:['Guide','Panduan'],settingsBtn:['Settings','Tetapan']};
-const HELP={addBoard:['A board inside a board, shown as a colour node. Double-click it (or tap Open) to go in; use the path bar or Alt + Up to go back. Link nodes by their dots to map a pipeline.','Papan di dalam papan, dipaparkan sebagai nod berwarna. Klik dua kali (atau ketik Buka) untuk masuk; guna bar laluan atau Alt + Atas untuk kembali. Sambung nod melalui titiknya untuk bina aliran kerja.'],addTodo:['Checklist with progress; press Enter to add a task','Senarai semak dengan kemajuan; tekan Enter untuk tambah tugas'],addShape:['Rectangle, triangle or circle with text and links','Segi empat, segi tiga atau bulatan dengan teks dan pautan'],addComment:['Chat bubble; change the tail direction in settings','Gelembung komen; ubah arah ekor dalam tetapan'],addEmbed:['Paste a YouTube, video or image link','Tampal pautan YouTube, video atau imej'],addTl:['Add a production timeline','Tambah garis masa produksi'],share:['Copy the project link for your team','Salin pautan projek untuk pasukan'],back:['Save and return to the project list','Simpan dan kembali ke senarai projek'],addNote:['Add a note or script beat','Tambah nota atau babak skrip'],addImg:['Add reference images (or drop them in)','Tambah imej rujukan (atau seret masuk)'],addTbl:['Add a shooting schedule','Tambah jadual penggambaran'],'t-select':['Select and drag cards','Pilih dan seret kad'],'t-area':['Drag a box to select many','Seret kotak untuk pilih banyak'],'t-pan':['Move around the board','Gerakkan papan'],'t-pen':['Draw freehand','Lukis bebas'],'t-hl':['Highlight ideas','Serlahkan idea'],'t-arrow':['Draw an arrow','Lukis anak panah'],'t-erase':['Erase parts of a drawing','Padam sebahagian lukisan'],'t-line':['Erase a whole stroke','Padam satu garisan penuh'],undo:['Undo / Redo (Ctrl+Z / Ctrl+Y)','Buat asal / semula (Ctrl+Z / Ctrl+Y)'],canvasBtn:['Grid and snap','Grid dan lekat ke grid'],save:['Export PDF, PNG, JPG or JSON','Eksport PDF, PNG, JPG atau JSON'],imp:['Open a JSON project','Buka projek JSON'],clear:['Empty the board','Kosongkan papan'],settingsBtn:['Theme and language','Tema dan bahasa']};
-const MS={'This sub-board is not empty. Delete it and everything inside?':'Sub-papan ini tidak kosong. Padam berserta semua isinya?','Node name':'Nama nod','Log Out':'Log Keluar','Insert Link':'Tambah Pautan','Link text':'Teks pautan','Enter a valid link':'Masukkan pautan yang sah',Confirm:'Sahkan',Rectangle:'Segi Empat',Triangle:'Segi Tiga',Circle:'Bulatan','Write a comment':'Tulis komen',Text:'Teks','Border color':'Warna sempadan','Border thickness':'Tebal sempadan',Tail:'Arah ekor',bl:'Bawah kiri',br:'Bawah kanan',tl:'Atas kiri',tr:'Atas kanan',l:'Kiri',r:'Kanan','Paste a YouTube, video or image link':'Tampal pautan YouTube, video atau imej','That link is not supported.':'Pautan itu tidak disokong.','Add Note':'Tambah Nota','Add Link':'Tambah Pautan','Remove last link':'Buang pautan akhir','Link address (URL)':'Alamat pautan (URL)','Label (optional)':'Label (pilihan)','Add image':'Tambah imej','Remove image':'Buang imej','Could not read that image.':'Imej tidak dapat dibaca.','To Do':'Belum Mula','In Progress':'Sedang Jalan','Done':'Selesai','+ Add Milestone':'+ Tambah Fasa','Phase / task':'Fasa / tugasan','Date / time':'Tarikh / masa','Colour tag':'Warna tag','Undo':'Buat asal','Copy link':'Salin pautan','Unlock':'Buka','Enter Project Password':'Masukkan Kata Laluan Projek','Incorrect password':'Kata laluan salah','Set a project password':'Tetapkan kata laluan projek','Update project password':'Kemas kini kata laluan projek','Save & copy link':'Simpan & salin pautan','Use at least 6 characters.':'Guna sekurang-kurangnya 6 aksara.','Cannot check the password while offline.':'Kata laluan tidak dapat disemak tanpa internet.','All':'Semua','My Projects':'Projek Saya','Shared':'Dikongsi','Remove from List':'Buang dari Senarai','Link copied!':'Pautan disalin!','Link copied! It works for others after Firebase is set up.':'Pautan disalin! Orang lain boleh guna selepas Firebase disediakan.','Copy this link':'Salin pautan ini','Loading…':'Memuatkan…','Invalid project link.':'Pautan projek tidak sah.','This shared project is no longer available.':'Projek dikongsi ini tidak lagi tersedia.','This shared board will load once Firebase is set up.':'Papan dikongsi ini akan dimuatkan selepas Firebase disediakan.','Offline. Changes are saved on this device.':'Luar talian. Perubahan disimpan pada peranti ini.','Could not sync. Your work is saved on this device.':'Gagal segerak. Kerja anda disimpan pada peranti ini.','Board is too large to sync.':'Papan terlalu besar untuk disegerak.','Sharing failed. Check your connection and try again.':'Gagal kongsi. Semak sambungan dan cuba lagi.','Could not delete. Check your connection and try again.':'Gagal padam. Semak sambungan dan cuba lagi.','No shared projects yet. Open a link from your team to add one.':'Belum ada projek dikongsi. Buka pautan daripada pasukan untuk menambahnya.','Settings':'Tetapan','Pre-Production Projects':'Projek Pra-Produksi','New Project':'Projek Baru','New project':'Projek baru','Rename project':'Namakan semula projek','Rename':'Namakan semula','Save':'Simpan','Create':'Cipta','Film or drama title':'Tajuk filem / drama','No projects yet. Create your first one to start planning.':'Belum ada projek. Cipta projek pertama untuk mula merancang.','Could not load your projects. Reload to try again.':'Projek tidak dapat dimuatkan. Muat semula untuk cuba lagi.','Could not open this project.':'Projek ini tidak dapat dibuka.','Card':'Kad','Connection':'Sambungan','Drawing':'Lukisan','Canvas':'Kanvas','Color':'Warna','Thickness':'Ketebalan','Opacity':'Kelegapan','Heads':'Hujung','Arrowhead':'Kepala panah','Style':'Gaya','Soft glow':'Cahaya lembut','single':'satu','double':'dua','chevron':'terbuka','triangle':'segi tiga','solid':'penuh','dashed':'putus-putus','dotted':'bertitik','animated':'beranimasi','dots':'titik','lines':'garisan','none':'tiada','Delete drawing':'Padam lukisan','Custom tint':'Warna latar','Text color':'Warna teks','Font size':'Saiz huruf','Screenplay font':'Fon skrip','Slugline':'Tajuk babak','Action':'Aksi','Dialogue':'Dialog','Line color':'Warna garisan','Grid':'Grid','Snap to grid':'Lekat ke grid','Delete card':'Padam kad','Delete connection':'Padam sambungan','Close':'Keluar','Cancel':'Batal','Copy':'Salin','Delete':'Padam','Paste':'Tampal','Arrange':'Susun','Select all':'Pilih semua','Replace board':'Ganti papan','Clear board':'Kosongkan papan','Replace the current board with this project? Export first if you want to keep it.':'Ganti papan semasa dengan projek ini? Eksport dahulu jika mahu simpan.','Clear every card, connection and drawing? This cannot be undone.':'Padam semua kad, sambungan dan lukisan? Tindakan ini tidak boleh dibatalkan.','Saving…':'Menyimpan…','Saved':'Disimpan','Not saved. Export a backup.':'Tidak disimpan. Eksport sandaran.','Auto-save unavailable. Export to keep your work.':'Auto-simpan tiada. Eksport untuk simpan kerja anda.','Nothing to export yet.':'Belum ada apa untuk dieksport.','Exporting…':'Mengeksport…','Exported':'Sudah dieksport','Export failed. Check your connection and try again.':'Eksport gagal. Semak sambungan dan cuba lagi.','That file is not a whiteboard project.':'Fail itu bukan projek papan putih.','Copied':'Disalin','Copied in this board only':'Disalin dalam papan ini sahaja','Nothing to paste yet.':'Belum ada apa untuk ditampal.','Scene label':'Label babak','Note title':'Tajuk nota','Schedule title':'Tajuk jadual','Scene description, director’s note or script beat':'Huraian babak, nota pengarah atau skrip','+ Row':'+ Baris','- Row':'- Baris','+ Column':'+ Lajur','- Column':'- Lajur','Column':'Lajur','Row':'Baris','Row colour':'Warna baris','Header colour':'Warna kepala','Stripe tint':'Warna jalur','None':'Tiada','Break / Meal':'Rehat / Makan','Night shoot':'Syuting malam','Priority / Action':'Keutamaan / Aksi','Wrapped / Done':'Selesai','Appearance':'Tema','Light':'Cerah','Dark':'Gelap','Language':'Bahasa'};
+const NAV={present:['Present','Bentang'],chatBtn:['Chat','Sembang'],joinCall:['Voice Call','Panggilan Suara'],addBoard:['Sub-Board','Sub-Papan'],addTodo:['To-Do','Tugas'],addShape:['Shapes','Bentuk'],addComment:['Comment','Komen'],addEmbed:['Embed','Video / Pautan'],addTl:['Timeline','Garis Masa'],share:['Share','Kongsi'],back:['Projects','Projek'],addNote:['Note','Nota'],addImg:['Image','Imej'],addTbl:['Schedule','Jadual'],'t-select':['Select','Pilih','V'],'t-area':['Area','Kawasan','S'],'t-pan':['Pan','Gerak','H'],'t-pen':['Pen','Pen','P'],'t-hl':['Highlight','Serlah'],'t-arrow':['Arrow','Anak panah','A'],'t-erase':['Eraser','Pemadam','E'],'t-line':['Line eraser','Padam garisan'],undo:['Undo','Buat asal','Ctrl+Z'],redo:['Redo','Buat semula','Ctrl+Y'],canvasBtn:['Canvas','Kanvas'],save:['Save / Export','Simpan / Eksport'],imp:['Import','Import'],clear:['Clear','Kosongkan'],guideBtn:['Guide','Panduan'],settingsBtn:['Settings','Tetapan']};
+const HELP={present:['Full-screen, read-only view. Click a sub-board to enter it; Alt + Up goes back, Esc exits.','Paparan penuh baca sahaja. Klik sub-papan untuk masuk; Alt + Atas untuk kembali, Esc untuk keluar.'],chatBtn:['Live chat for people online now. No history: messages leave the server after about 5 seconds.','Sembang langsung untuk yang sedang dalam talian. Tiada sejarah: mesej dipadam dari pelayan selepas kira-kira 5 saat.'],joinCall:['Headphone joins or leaves the call; then use the mic to mute yourself and the speaker to silence others.','Fon kepala untuk sertai atau keluar; kemudian guna mikrofon untuk senyapkan diri dan pembesar suara untuk senyapkan orang lain.'],addBoard:['A board inside a board, shown as a colour node. Double-click it (or tap Open) to go in; use the path bar or Alt + Up to go back. Link nodes by their dots to map a pipeline.','Papan di dalam papan, dipaparkan sebagai nod berwarna. Klik dua kali (atau ketik Buka) untuk masuk; guna bar laluan atau Alt + Atas untuk kembali. Sambung nod melalui titiknya untuk bina aliran kerja.'],addTodo:['Checklist with progress; press Enter to add a task','Senarai semak dengan kemajuan; tekan Enter untuk tambah tugas'],addShape:['Rectangle, triangle or circle with text and links','Segi empat, segi tiga atau bulatan dengan teks dan pautan'],addComment:['Chat bubble; change the tail direction in settings','Gelembung komen; ubah arah ekor dalam tetapan'],addEmbed:['Paste a YouTube, video or image link','Tampal pautan YouTube, video atau imej'],addTl:['Add a production timeline','Tambah garis masa produksi'],share:['Copy the project link for your team','Salin pautan projek untuk pasukan'],back:['Save and return to the project list','Simpan dan kembali ke senarai projek'],addNote:['Add a note or script beat','Tambah nota atau babak skrip'],addImg:['Add reference images (or drop them in)','Tambah imej rujukan (atau seret masuk)'],addTbl:['Add a shooting schedule','Tambah jadual penggambaran'],'t-select':['Select and drag cards','Pilih dan seret kad'],'t-area':['Drag a box to select many','Seret kotak untuk pilih banyak'],'t-pan':['Move around the board','Gerakkan papan'],'t-pen':['Draw freehand','Lukis bebas'],'t-hl':['Highlight ideas','Serlahkan idea'],'t-arrow':['Draw an arrow','Lukis anak panah'],'t-erase':['Erase parts of a drawing','Padam sebahagian lukisan'],'t-line':['Erase a whole stroke','Padam satu garisan penuh'],undo:['Undo / Redo (Ctrl+Z / Ctrl+Y)','Buat asal / semula (Ctrl+Z / Ctrl+Y)'],canvasBtn:['Grid and snap','Grid dan lekat ke grid'],save:['Export PDF, PNG, JPG or JSON','Eksport PDF, PNG, JPG atau JSON'],imp:['Open a JSON project','Buka projek JSON'],clear:['Empty the board','Kosongkan papan'],settingsBtn:['Theme and language','Tema dan bahasa']};
+const MS={'This sub-board is not empty. Delete it and everything inside?':'Sub-papan ini tidak kosong. Padam berserta semua isinya?','Board name':'Nama papan','Log Out':'Log Keluar','Insert Link':'Tambah Pautan','Link text':'Teks pautan','Enter a valid link':'Masukkan pautan yang sah',Confirm:'Sahkan',Rectangle:'Segi Empat',Triangle:'Segi Tiga',Circle:'Bulatan','Write a comment':'Tulis komen',Text:'Teks','Border color':'Warna sempadan','Border thickness':'Tebal sempadan',Tail:'Arah ekor',bl:'Bawah kiri',br:'Bawah kanan',tl:'Atas kiri',tr:'Atas kanan',l:'Kiri',r:'Kanan','Paste a YouTube, video or image link':'Tampal pautan YouTube, video atau imej','That link is not supported.':'Pautan itu tidak disokong.','Add Note':'Tambah Nota','Add Link':'Tambah Pautan','Remove last link':'Buang pautan akhir','Link address (URL)':'Alamat pautan (URL)','Label (optional)':'Label (pilihan)','Add image':'Tambah imej','Remove image':'Buang imej','Could not read that image.':'Imej tidak dapat dibaca.','To Do':'Belum Mula','In Progress':'Sedang Jalan','Done':'Selesai','+ Add Milestone':'+ Tambah Fasa','Phase / task':'Fasa / tugasan','Date / time':'Tarikh / masa','Colour tag':'Warna tag','Undo':'Buat asal','Copy link':'Salin pautan','Unlock':'Buka','Enter Project Password':'Masukkan Kata Laluan Projek','Incorrect password':'Kata laluan salah','Set a project password':'Tetapkan kata laluan projek','Update project password':'Kemas kini kata laluan projek','Save & copy link':'Simpan & salin pautan','Use at least 6 characters.':'Guna sekurang-kurangnya 6 aksara.','Cannot check the password while offline.':'Kata laluan tidak dapat disemak tanpa internet.','All':'Semua','My Projects':'Projek Saya','Shared':'Dikongsi','Remove from List':'Buang dari Senarai','Link copied!':'Pautan disalin!','Link copied! It works for others after Firebase is set up.':'Pautan disalin! Orang lain boleh guna selepas Firebase disediakan.','Copy this link':'Salin pautan ini','Loading…':'Memuatkan…','Invalid project link.':'Pautan projek tidak sah.','This shared project is no longer available.':'Projek dikongsi ini tidak lagi tersedia.','This shared board will load once Firebase is set up.':'Papan dikongsi ini akan dimuatkan selepas Firebase disediakan.','Offline. Changes are saved on this device.':'Luar talian. Perubahan disimpan pada peranti ini.','Could not sync. Your work is saved on this device.':'Gagal segerak. Kerja anda disimpan pada peranti ini.','Board is too large to sync.':'Papan terlalu besar untuk disegerak.','Sharing failed. Check your connection and try again.':'Gagal kongsi. Semak sambungan dan cuba lagi.','Could not delete. Check your connection and try again.':'Gagal padam. Semak sambungan dan cuba lagi.','No shared projects yet. Open a link from your team to add one.':'Belum ada projek dikongsi. Buka pautan daripada pasukan untuk menambahnya.','Settings':'Tetapan','Pre-Production Projects':'Projek Pra-Produksi','New Project':'Projek Baru','New project':'Projek baru','Rename project':'Namakan semula projek','Rename':'Namakan semula','Save':'Simpan','Create':'Cipta','Film or drama title':'Tajuk filem / drama','No projects yet. Create your first one to start planning.':'Belum ada projek. Cipta projek pertama untuk mula merancang.','Could not load your projects. Reload to try again.':'Projek tidak dapat dimuatkan. Muat semula untuk cuba lagi.','Could not open this project.':'Projek ini tidak dapat dibuka.','Card':'Kad','Connection':'Sambungan','Drawing':'Lukisan','Canvas':'Kanvas','Color':'Warna','Thickness':'Ketebalan','Opacity':'Kelegapan','Heads':'Hujung','Arrowhead':'Kepala panah','Style':'Gaya','Soft glow':'Cahaya lembut','single':'satu','double':'dua','chevron':'terbuka','triangle':'segi tiga','solid':'penuh','dashed':'putus-putus','dotted':'bertitik','animated':'beranimasi','dots':'titik','lines':'garisan','none':'tiada','Delete drawing':'Padam lukisan','Custom tint':'Warna latar','Text color':'Warna teks','Font size':'Saiz huruf','Screenplay font':'Fon skrip','Slugline':'Tajuk babak','Action':'Aksi','Dialogue':'Dialog','Line color':'Warna garisan','Grid':'Grid','Snap to grid':'Lekat ke grid','Delete card':'Padam kad','Delete connection':'Padam sambungan','Close':'Keluar','Cancel':'Batal','Copy':'Salin','Delete':'Padam','Paste':'Tampal','Arrange':'Susun','Select all':'Pilih semua','Replace board':'Ganti papan','Clear board':'Kosongkan papan','Replace the current board with this project? Export first if you want to keep it.':'Ganti papan semasa dengan projek ini? Eksport dahulu jika mahu simpan.','Clear every card, connection and drawing? This cannot be undone.':'Padam semua kad, sambungan dan lukisan? Tindakan ini tidak boleh dibatalkan.','Saving…':'Menyimpan…','Saved':'Disimpan','Not saved. Export a backup.':'Tidak disimpan. Eksport sandaran.','Auto-save unavailable. Export to keep your work.':'Auto-simpan tiada. Eksport untuk simpan kerja anda.','Nothing to export yet.':'Belum ada apa untuk dieksport.','Exporting…':'Mengeksport…','Exported':'Sudah dieksport','Export failed. Check your connection and try again.':'Eksport gagal. Semak sambungan dan cuba lagi.','That file is not a whiteboard project.':'Fail itu bukan projek papan putih.','Copied':'Disalin','Copied in this board only':'Disalin dalam papan ini sahaja','Nothing to paste yet.':'Belum ada apa untuk ditampal.','Scene label':'Label babak','Note title':'Tajuk nota','Schedule title':'Tajuk jadual','Scene description, director’s note or script beat':'Huraian babak, nota pengarah atau skrip','+ Row':'+ Baris','- Row':'- Baris','+ Column':'+ Lajur','- Column':'- Lajur','Column':'Lajur','Row':'Baris','Row colour':'Warna baris','Header colour':'Warna kepala','Stripe tint':'Warna jalur','None':'Tiada','Break / Meal':'Rehat / Makan','Night shoot':'Syuting malam','Priority / Action':'Keutamaan / Aksi','Wrapped / Done':'Selesai','Appearance':'Tema','Light':'Cerah','Dark':'Gelap','Language':'Bahasa'};
 function applyLang(){
   const k=lang==='ms'?1:0;document.documentElement.lang=lang;
   for(const[id,v]of Object.entries(NAV)){const b=$(id);b.querySelector('span').textContent=v[k];b.ariaLabel=v[k];b.title=v[k]+(v[2]?` (${v[2]})`:'')}
@@ -1382,7 +1399,7 @@ function announce(){if(!room||!me)return;const r=room.child('presence/'+sid);r.o
 function roster(){
   const list=Object.entries(peers.presence||{}).filter(([,u])=>u&&u.name);
   pill.hidden=!room;pill.replaceChildren(...list.slice(0,4).map(([,u])=>pic(u)),el('span',{textContent:list.length+' Online'}));
-  who.replaceChildren(...list.map(([id,u])=>{const row=el('div',{},[pic(u),el('span',{textContent:String(u.name)+(id===sid?L(' (Anda)',' (You)'):'')})]);if(id===sid)row.append(el('button',{type:'button',textContent:L('Ubah Profil','Customize Profile'),onclick:()=>{who.hidden=true;profile()}}));return row}));
+  who.replaceChildren(...list.map(([id,u])=>{const row=el('div',{},[pic(u),el('span',{textContent:String(u.name)+(id===sid?L(' (Anda)',' (You)'):'')})]);row.dataset.s=id;row.classList.toggle('incall',!!vp[id]);if(id===sid)row.append(el('button',{type:'button',textContent:L('Ubah Profil','Customize Profile'),onclick:()=>{who.hidden=true;profile()}}));return row}));
   cursors();
 }
 function cursors(){
@@ -1425,14 +1442,15 @@ async function start(p){
   const on=(r,ev,fn)=>{r.on(ev,fn,()=>{});offs.push(()=>r.off(ev,fn))};
   for(const k of['presence','cursors'])on(room.child(k),'value',s=>{peers[k]=s.val()||{};roster()});
   for(const ev of['child_added','child_changed'])on(room.child('live'),ev,s=>{if(s.key!==sid)receive(s.val())});
-  on(room.root.child('.info/connected'),'value',s=>{if(s.val()){for(const k of['cursors/','live/'])room.child(k+sid).onDisconnect().remove();announce()}});
+  on(room.root.child('.info/connected'),'value',s=>{if(s.val()){for(const k of['cursors/','live/'])room.child(k+sid).onDisconnect().remove();announce();if(call)call.register()}});
   access(p,on);
+  liveStart(on);
   if(!me)profile();
 }
 function stop(){
   if(!room)return;offs.forEach(f=>f());offs=[];
   for(const k of['presence/','cursors/','live/'])room.child(k+sid).remove().catch(()=>{});
-  room=null;peers={};accessOff();curs.replaceChildren();who.hidden=pill.hidden=true;
+  endCall();chatEnd();vp={};room=null;peers={};$('voice').hidden=true;accessOff();curs.replaceChildren();who.hidden=pill.hidden=true;
 }
 addEventListener('pointermove',e=>{
   if(!room||!me)return;const now=Date.now();
@@ -1518,6 +1536,7 @@ async function vanished(p){
 }
 function dead(id){
   if($('gone'))return;
+  present(false);
   unwatch();clearTimeout(timer);canSave=false;cur=null;
   document.querySelectorAll('dialog[open]').forEach(x=>x.close());
   $('menu').hidden=$('settings').hidden=true;document.body.classList.remove('busy','hideui');document.body.classList.add('home');
@@ -1528,7 +1547,7 @@ function dead(id){
   document.body.append(d);d.showModal();
 }
 /* Permission gate: owner approval + 4-digit code. A UI gate; real security needs server rules */
-var viewOnly=false;
+var viewOnly=false,roleView=false,presenting=false,vp={},call=null,joining=false,lastGo=0;
 let vid=null,reqs={},seen=new Set(),pick={};
 const accB=el('button',{type:'button',id:'access',hidden:true}),roB=el('button',{type:'button',id:'robadge',hidden:true}),acc=el('div',{id:'acc',className:'glass',hidden:true}),reqpop=el('button',{type:'button',id:'reqpop',className:'glass',hidden:true});
 document.body.append(acc,reqpop);$('top').insertBefore(accB,$('online'));$('top').insertBefore(roB,$('online'));
@@ -1541,8 +1560,11 @@ const baseTool=setTool;setTool=t=>baseTool(viewOnly?'pan':t);
 const baseInspect=inspector;inspector=()=>{baseInspect();labels();if(viewOnly)panel.hidden=true};
 for(const t of['contextmenu','drop','paste','dblclick'])addEventListener(t,e=>{if(viewOnly&&cur&&!(t==='dblclick'&&document.elementFromPoint(e.clientX,e.clientY)?.closest('.card.board'))){e.preventDefault();e.stopImmediatePropagation()}},true);
 function setRole(r){
-  const ro=r==='view',changed=ro!==viewOnly;viewOnly=ro;
-  document.body.classList.toggle('ro',ro);roB.hidden=!ro;labels();
+  roleView=r==='view';lockView();
+}
+function lockView(){
+  const ro=roleView||presenting,changed=ro!==viewOnly;viewOnly=ro;
+  document.body.classList.toggle('ro',ro);roB.hidden=!roleView;labels();
   if(!changed||!cur)return;
   document.activeElement.blur();drag=null;picked.clear();sel=null;setTool('select');render();
 }
@@ -1635,6 +1657,115 @@ box.addEventListener('pointerdown',e=>{const a=e.target.closest('.rich a');press
 box.addEventListener('mousedown',e=>{if(press&&press.go&&e.target.closest('.rich a'))e.preventDefault()});
 box.addEventListener('click',e=>{if(e.target.closest('.rich a'))e.preventDefault()});
 addEventListener('pointerup',e=>{const p=press;press=null;if(p&&p.go&&Math.hypot(e.clientX-p.x,e.clientY-p.y)<6)window.open(p.a.href,'_blank','noopener,noreferrer')},true);
+/* Present mode */
+function present(on){
+  if(on===presenting||(on&&!cur))return;
+  if(on){document.activeElement.blur();clearTimeout(timer);record();write();for(const id of['menu','who','settings','chat'])$(id).hidden=true;document.body.classList.remove('hideui')}
+  presenting=on;document.body.classList.toggle('present',on);$('exitP').textContent=L('✕ Keluar Bentang','✕ Exit Present Mode');
+  sel=null;picked.clear();drag=null;lockView();render();
+}
+$('present').onclick=()=>present(true);$('exitP').onclick=()=>present(false);
+addEventListener('keydown',e=>{
+  if(!presenting||document.querySelector('dialog[open]')||e.ctrlKey||e.metaKey||e.key==='Tab'||(e.key==='Enter'&&e.target.closest('button')))return;
+  if(e.key==='Escape')present(false);else if(e.key==='+'||e.key==='=')$('in').click();else if(e.key==='-')$('out').click();else if(e.key==='0')$('pct').click();
+  e.stopImmediatePropagation();
+},true);
+let tapAt=null;
+view.addEventListener('pointerdown',e=>tapAt=e.isPrimary?[e.clientX,e.clientY]:null,true);
+addEventListener('pointerup',e=>{
+  if(!presenting||!tapAt||Math.hypot(e.clientX-tapAt[0],e.clientY-tapAt[1])>7||Date.now()-lastGo<500)return;
+  const t=document.elementFromPoint(e.clientX,e.clientY),c=t&&t.closest('.card.board');
+  if(c&&!t.closest('.bopen')){lastGo=Date.now();go(c.dataset.id)}
+},true);
+/* Live chat: relayed, never kept. Each message is removed from the database after 5s. */
+function chatEnd(){$('clog').replaceChildren();$('chat').hidden=$('chatBtn').hidden=true;$('chatBtn').querySelector('.nbadge').hidden=true}
+async function liveStart(on){
+  const r=room;$('chatBtn').hidden=$('voice').hidden=false;
+  on(r.child('rtc/peers'),'value',s=>{vp=s.val()||{};voiceUI();roster()});
+  const off=(await r.root.child('.info/serverTimeOffset').once('value')).val()||0,joined=Date.now()+off;
+  if(room!==r)return;
+  on(r.child('chat'),'child_added',s=>{
+    const m=s.val();if(!m||typeof m.text!=='string')return;
+    if(!(m.t>=joined)){if(m.t<joined-30000)s.ref.remove().catch(()=>{});return}
+    const name=el('b',{textContent:String(m.name).slice(0,24)});name.style.color=hex(m.color,TINTS[3]);
+    const log=$('clog');
+    log.append(el('div',{className:'msg'+(m.sid===sid?' mine':'')},[pic(m),el('div',{},[name,el('small',{textContent:new Date(m.t).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})}),el('p',{textContent:m.text.slice(0,500)})])]));
+    while(log.children.length>200)log.firstChild.remove();
+    log.scrollTop=log.scrollHeight;
+    if($('chat').hidden&&m.sid!==sid)$('chatBtn').querySelector('.nbadge').hidden=false;
+  });
+}
+function chatUI(open){
+  $('chat').hidden=!open;if(!open)return;
+  $('chatBtn').querySelector('.nbadge').hidden=true;$('chat').querySelector('b').textContent=L('Sembang langsung','Live chat');$('cin').placeholder=L('Tulis mesej','Write a message');$('clog').scrollTop=1e9;$('cin').focus();
+}
+$('chatBtn').onclick=()=>chatUI($('chat').hidden);$('cx').onclick=()=>chatUI(false);
+$('cform').onsubmit=async e=>{
+  e.preventDefault();const text=$('cin').value.trim();if(!text||!room||!me)return;$('cin').value='';
+  const m=room.child('chat').push();
+  try{await m.onDisconnect().remove();setTimeout(()=>m.remove().catch(()=>{}),5000);await m.set({sid,name:me.name,color:me.color,avatarId:me.avatarId,text,t:firebase.database.ServerValue.TIMESTAMP})}
+  catch(err){toast(L('Mesej tidak dihantar.','Message not sent.'))}
+};
+/* Voice call: WebRTC audio mesh, signalled through the board's rtc node */
+function voiceUI(){
+  $('voice').classList.toggle('on',!!call);$('mic').hidden=$('deaf').hidden=!call;
+  $('vcount').textContent=Object.keys(vp).length||'';
+  $('mic').classList.toggle('off',!!call&&!call.stream.getAudioTracks()[0].enabled);$('deaf').classList.toggle('off',!!call&&call.deaf);
+  $('mic').title=$('mic').ariaLabel=L('Senyapkan mikrofon','Mute microphone');$('deaf').title=$('deaf').ariaLabel=L('Senyapkan pembesar suara','Mute speaker');
+}
+async function joinCall(){
+  if(call)return endCall();
+  const r=room;if(!r||joining)return;joining=true;let ctx,stream;
+  try{
+    ctx=new(window.AudioContext||window.webkitAudioContext)();ctx.resume();
+    stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}});
+    const rtc=r.child('rtc'),inbox=rtc.child('signals/'+sid),mine=rtc.child('peers/'+sid);
+    await inbox.remove();
+    if(room!==r)throw Error('left');
+    const c={stream,ctx,deaf:false,links:new Map(),meters:new Map(),offs:[],queue:Promise.resolve()};
+    const send=(to,d)=>rtc.child('signals/'+to).push({from:sid,data:JSON.stringify(d)}).catch(()=>{});
+    const meter=(id,st)=>{const a=ctx.createAnalyser();a.fftSize=512;ctx.createMediaStreamSource(st).connect(a);c.meters.set(id,a)};
+    const drop=id=>{const p=c.links.get(id);if(!p)return;c.links.delete(id);c.meters.delete(id);p.pc.close();p.audio.remove()};
+    const link=id=>{
+      if(c.links.has(id))return c.links.get(id);
+      const pc=new RTCPeerConnection({iceServers:[{urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302']}]}),audio=el('audio',{autoplay:true,muted:c.deaf}),p={pc,audio,wait:[]};
+      audio.setAttribute('playsinline','');document.body.append(audio);c.links.set(id,p);
+      stream.getTracks().forEach(t=>pc.addTrack(t,stream));
+      pc.onicecandidate=e=>{if(e.candidate)send(id,{ice:e.candidate})};
+      pc.ontrack=e=>{audio.srcObject=e.streams[0];audio.play().catch(()=>addEventListener('pointerdown',()=>audio.play(),{once:true}));meter(id,e.streams[0])};
+      pc.onconnectionstatechange=()=>{if(pc.connectionState!=='failed')return;toast(L('Sambungan suara gagal (rangkaian menyekat).','Voice connection failed (network blocked it).'));drop(id)};
+      return p;
+    };
+    const receive=async({from,data})=>{
+      const d=JSON.parse(data);
+      if(d.sdp&&d.sdp.type==='offer'&&c.links.get(from)?.pc.remoteDescription)drop(from);
+      const p=link(from);
+      if(d.ice){if(p.pc.remoteDescription)await p.pc.addIceCandidate(d.ice);else p.wait.push(d.ice);return}
+      await p.pc.setRemoteDescription(d.sdp);
+      for(const i of p.wait.splice(0))await p.pc.addIceCandidate(i);
+      if(d.sdp.type==='offer'){await p.pc.setLocalDescription(await p.pc.createAnswer());send(from,{sdp:p.pc.localDescription})}
+    };
+    const on=(ref,ev,fn)=>{ref.on(ev,fn);c.offs.push(()=>ref.off(ev,fn))};
+    c.register=()=>{inbox.onDisconnect().remove();mine.onDisconnect().remove().then(()=>mine.set(true)).catch(()=>{})};
+    c.end=()=>{c.offs.forEach(f=>f());[...c.links.keys()].forEach(drop);clearInterval(c.timer);stream.getTracks().forEach(t=>t.stop());ctx.close();for(const x of[mine,inbox]){x.onDisconnect().cancel();x.remove().catch(()=>{})}};
+    call=c;meter(sid,stream);
+    on(inbox,'child_added',s=>{const v=s.val();s.ref.remove();c.queue=c.queue.then(()=>receive(v)).catch(console.warn)});
+    c.register();
+    /* the smaller id always makes the offer, so two people never offer at once */
+    on(rtc.child('peers'),'child_added',async s=>{const id=s.key;if(sid>=id)return;const p=link(id);await p.pc.setLocalDescription(await p.pc.createOffer());send(id,{sdp:p.pc.localDescription})});
+    on(rtc.child('peers'),'child_removed',s=>drop(s.key));
+    const buf=new Uint8Array(512);
+    c.timer=setInterval(()=>who.querySelectorAll('[data-s]').forEach(row=>{const a=c.meters.get(row.dataset.s);let loud=false;if(a){a.getByteTimeDomainData(buf);loud=buf.some(v=>Math.abs(v-128)>10)}row.classList.toggle('talk',loud)}),200);
+  }catch(e){
+    if(call)endCall();else{stream?.getTracks().forEach(t=>t.stop());ctx?.close()}
+    if(e.message!=='left')toast(e.name==='NotAllowedError'?L('Akses mikrofon ditolak. Benarkan dalam tetapan pelayar.','Microphone blocked. Allow it in your browser settings.'):L('Tidak dapat mulakan panggilan.','Could not start the call.'));
+  }finally{joining=false;voiceUI()}
+}
+function endCall(){if(call){call.end();call=null}$('voice').hidden=!room;voiceUI();if(!room)$('voice').hidden=true}
+$('joinCall').onclick=joinCall;
+$('mic').onclick=()=>{const t=call.stream.getAudioTracks()[0];t.enabled=!t.enabled;voiceUI()};
+$('deaf').onclick=()=>{call.deaf=!call.deaf;call.links.forEach(p=>p.audio.muted=call.deaf);voiceUI()};
+for(const id of['voice','chatBtn'])$('top').insertBefore($(id),$('online').nextSibling);
 boot();
 </script>
 </body>
