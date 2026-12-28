@@ -1557,7 +1557,7 @@ const linkpop=el('button',{type:'button',id:'linkpop',className:'glass',hidden:t
 document.addEventListener('selectionchange',()=>{
   const g=getSelection(),at=g.rangeCount&&g.anchorNode,d=at&&(at.nodeType===1?at:at.parentElement).closest('.rich');
   linkpop.hidden=true;if(!d||!d.contains(g.focusNode))return;
-  lastSel={id:d.closest('.card').dataset.id,range:g.getRangeAt(0).cloneRange()};
+  lastSel={id:d.closest('.card').datasset.id,range:g.getRangeAt(0).cloneRange()};
   if(g.isCollapsed||viewOnly)return;const r=g.getRangeAt(0).getBoundingClientRect();
   linkpop.textContent='🔗 '+T('Insert Link');linkpop.hidden=false;linkpop.style.left=Math.max(8,Math.min(r.left,innerWidth-170))+'px';linkpop.style.top=(r.bottom+10)+'px';
 });
