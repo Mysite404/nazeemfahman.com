@@ -233,9 +233,11 @@ body.ro #addTodo{display:none}
 #npDesc{display:block;width:100%;margin:6px 0;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:16px;resize:vertical}
 .auth{max-height:92vh;overflow:auto}.auth .ahead{display:flex;justify-content:center;align-items:center;gap:8px;font-size:20px}.auth .ahead img{height:44px}.auth .seg button{flex:1}.auth .seg .on{background:var(--card)}
 #acct{padding:8px 14px;border-radius:20px;max-width:45vw;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}#acct[hidden]{display:none}
+body.logged-out>:not(dialog.auth,dialog.ask,#toast){display:none!important}body.logged-out,dialog.auth::backdrop{background:var(--bg)}
+.lrow{display:grid;gap:4px}.ask .lrow input{font-size:12px;padding:7px 10px;opacity:.7}#profBtn[hidden]{display:none}
 </style>
 </head>
-<body class="home">
+<body class="home logged-out">
 <dialog id="pw" class="glass"><form id="pwForm"><label for="pwIn" id="pwTitle"></label><input id="pwIn" type="password" autocomplete="off" required><p id="pwErr" role="alert"></p><p><button type="button" id="pwNo"></button><button type="button" id="pwCopy"></button><button class="primary" id="pwOk"></button></p></form></dialog>
 <dialog id="light" onclick="this.close()"><img alt=""></dialog>
 <div id="dock" class="bar glass"></div><div id="toast" class="glass" role="status"></div><div id="hub"><div class="wrap">
@@ -254,7 +256,7 @@ body.ro #addTodo{display:none}
 </header><button id="hide" class="glass" aria-label="Hide toolbars"></button><div id="marquee" hidden></div><div id="menu" class="glass" hidden></div>
 <nav id="zoom" class="bar glass"><button id="out" aria-label="Zoom out">−</button><button id="pct" title="Reset to 100%">100%</button><button id="in" aria-label="Zoom in">+</button><button id="fit">Fit to screen</button><span id="status" role="status"></span><span class="credit">By D'Ayu Pictures</span></nav>
 <aside id="panel" class="glass" hidden></aside>
-<div id="settings" class="glass" hidden><b data-t="Appearance"></b><p class="seg"><button data-th="light" data-t="Light"></button><button data-th="dark" data-t="Dark"></button></p><b data-t="Language"></b><p class="seg"><button data-lang="ms">BM</button><button data-lang="en">EN</button></p><button type="button" id="outBtn" data-t="Log Out" hidden></button></div>
+<div id="settings" class="glass" hidden><b data-t="Appearance"></b><p class="seg"><button data-th="light" data-t="Light"></button><button data-th="dark" data-t="Dark"></button></p><b data-t="Language"></b><p class="seg"><button data-lang="ms">BM</button><button data-lang="en">EN</button></p><button type="button" id="outBtn" data-t="Log Out" hidden></button><button type="button" id="profBtn" hidden></button></div>
 <dialog id="guide" class="glass"><section></section></dialog>
 <dialog id="dlg" class="glass"><form method="dialog"><p id="msg"></p><div><button value="no" id="no">Cancel</button><button class="primary" value="yes" id="yes"></button></div></form></dialog>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/html-to-image/1.11.11/html-to-image.min.js"></script>
@@ -307,15 +309,33 @@ async function write(){
 }
 async function refresh(){projects=(await get('index')||[]).sort((a,b)=>b.updatedAt-a.updatedAt);loaded=true;hub()}
 let user=null;
-function logOut(){ask(L('Log keluar daripada akaun ini?','Log out of this account?'),L('Log Keluar','Log Out'),async()=>{await write();await firebase.auth().signOut();sessionStorage.removeItem('me');location.href=location.pathname})}
+let locking=false;
+async function lock(){
+  if(locking)return;locking=true;document.body.classList.add('logged-out');$('toast').classList.remove('show');
+  try{clearTimeout(timer);if(cur)await within(write(),3000)}catch(e){}
+  unwatch();cur=null;canSave=false;projects=[];for(const x of[box,svg,ink,$('grid')])x.replaceChildren();
+  try{await firebase.auth().signOut()}catch(e){}
+  sessionStorage.clear();location.replace(location.pathname);
+}
+function logOut(){ask(L('Log keluar daripada akaun ini?','Log out of this account?'),L('Log Keluar','Log Out'),lock)}
+function saveProfile(){
+  if(!user||!me)return;const v={color:me.color,avatarId:me.avatarId};
+  try{localStorage.setItem('prof:'+user.uid,J(v))}catch(e){}
+  firebase.database().ref('users/'+user.uid+'/profile').set(v).catch(()=>{});
+}
 function signedIn(u){
   user=u;const name=u.displayName||u.email.split('@')[0];
-  me={color:TINTS[Math.random()*8|0],avatarId:Math.random()*AV.length|0,...me,name};try{sessionStorage.setItem('me',JSON.stringify(me))}catch(e){}announce();
+  let saved=null;try{saved=JSON.parse(localStorage.getItem('prof:'+u.uid))}catch(e){}
+  me={color:TINTS[Math.random()*8|0],avatarId:Math.random()*AV.length|0,...saved,name};
+  document.body.classList.remove('logged-out');
+  firebase.auth().onAuthStateChanged(v=>{if(!v)lock()});
+  within(firebase.database().ref('users/'+u.uid+'/profile').get()).then(r=>{if(r.val())Object.assign(me,r.val(),{name});saveProfile();announce()}).catch(()=>{});
+  $('profBtn').hidden=false;$('profBtn').textContent=L('Ubah Profil','Customize Profile');$('profBtn').onclick=()=>{$('settings').hidden=true;profile()};try{sessionStorage.setItem('me',JSON.stringify(me))}catch(e){}announce();
   Object.assign($('acct'),{hidden:false,textContent:'👤 '+name+' · '+L('Keluar','Log out'),onclick:logOut});
   $('outBtn').hidden=false;$('outBtn').textContent=T('Log Out');$('outBtn').onclick=()=>{$('settings').hidden=true;logOut()};
 }
 async function needAuth(){
-  if(!CLOUD)return;let u=null,down=false;
+  if(!CLOUD){document.body.classList.remove('logged-out');return}let u=null,down=false;
   try{await fb();u=await within(new Promise(ok=>{const stop=firebase.auth().onAuthStateChanged(v=>{ok(v);setTimeout(()=>stop())})}),10000)}catch(e){down=true}
   if(u)signedIn(u);else await authScreen(down);
 }
@@ -350,7 +370,7 @@ function authScreen(down){return new Promise(done=>{
       el('div',{className:'seg'},[b(L('Log Masuk','Log In'),()=>{reg=false;paint()},reg?'':'on'),b(L('Daftar','Register'),()=>{reg=true;paint()},reg?'on':'')]),
       ...(reg?[input('email',L('Emel','Email'),'email','email'),input('name',L('Nama Pengguna','Username'),'text','username'),input('pass',pass,'password','new-password'),input('again',L('Sahkan Kata Laluan','Confirm Password'),'password','new-password')]
         :[input('id',L('Emel atau Nama Pengguna','Email or Username'),'text','username'),input('pass',pass,'password','current-password'),b(L('Lupa Kata Laluan?','Forgot Password?'),forgot)]),
-      err,ok,...(down?[b(L('Teruskan sebagai Tetamu','Continue as Guest'),finish)]:[]),
+      err,ok,...(down?[b(L('Cuba Lagi','Try Again'),()=>location.reload())]:[]),
       el('div',{className:'seg'},[b(lang==='ms'?'English':'Bahasa Malaysia',()=>{lang=lang==='ms'?'en':'ms';try{localStorage.setItem('lang',lang)}catch(e){}applyLang();hub();paint()}),b(L('Tema','Theme'),()=>{theme(document.documentElement.dataset.theme==='dark'?'light':'dark');paint()})])]);
     form.onsubmit=async e=>{e.preventDefault();if(busyA)return;busyA=true;ok.disabled=true;err.textContent='';
       try{signedIn(await submit());finish()}catch(x){const m=why(x);paint(m)}busyA=false};
@@ -365,7 +385,7 @@ async function boot(){
     if(db)await edit((l,st)=>{const g=st.get('board');g.onsuccess=()=>{const d=g.result;if(!d)return;const id=uid();l.push({id,name:'Projek Pertama',updatedAt:Date.now(),count:d.nodes?.length||0});st.put(d,'p:'+id);st.put(l,'index');st.delete('board')}});
     await refresh();
     await needAuth();
-    const q=new URLSearchParams(location.search).get('project');if(q!==null)await join(q);
+    const sp=new URLSearchParams(location.search),q=sp.get('project');if(q!==null&&sp.get('invite'))sessionStorage.setItem('inv:'+q,sp.get('invite'));if(q!==null)await join(q);
     if(!db)note('Auto-save unavailable. Export to keep your work.');
   }catch(e){note('Could not load your projects. Reload to try again.')}
 }
@@ -548,31 +568,33 @@ async function push(){
   }catch(e){toast('Could not sync. Your work is saved on this device.')}
   pushing=false;if(again){again=false;push()}
 }
+function linkBox(id,owner){return new Promise(done=>{
+  let out=null;const d=el('dialog',{className:'glass ask'});
+  const row=(kind,label)=>{const url=location.origin+location.pathname+'?project='+id+'&invite='+kind,i=el('input',{value:url,readOnly:true});
+    return el('div',{className:'lrow'},[el('button',{type:'button',className:'ok',textContent:label,onclick:()=>{const manual=()=>{i.select();toast(L('Salin pautan secara manual','Copy the link by hand'))};navigator.clipboard?navigator.clipboard.writeText(url).then(()=>toast('Link copied!'),manual):manual()}}),i])};
+  d.append(el('form',{method:'dialog'},[el('b',{textContent:L('Kongsi projek','Share project')}),row('view',L('Salin Pautan Lihat','Copy Viewer Link')),...(owner?[row('edit',L('Salin Pautan Sunting','Copy Editor Link')),el('button',{type:'button',textContent:L('Tukar kata laluan','Change password'),onclick:()=>{out='pass';d.close()}})]:[]),el('button',{textContent:T('Close')})]));
+  d.onclose=()=>{d.remove();done(out)};document.body.append(d);d.showModal();
+})}
 async function share(){
-  if(!cur||busy)return;busy=true;
+  if(!cur||busy)return;
   const p=cur,old=p.id,id=!p.cloud&&!p.isShared&&old.length<32?newId():old;
-  const url=location.origin+location.pathname+'?project='+id;let copied=Promise.resolve(false);
-  const copyIt=()=>{if(navigator.clipboard)copied=navigator.clipboard.writeText(url).then(()=>true,()=>false)};
-  const finish=async()=>{if(!await copied)askInput(T('Copy this link'),[{value:url}]);else toast(CLOUD?'Link copied!':'Link copied! It works for others after Firebase is set up.')};
-  const was={key:p.key,hash:p.hash,cloud:p.cloud};
+  if(p.isShared)return linkBox(old,false);
+  if(p.hash&&await linkBox(old,true)!=='pass')return;
+  busy=true;const was={key:p.key,hash:p.hash,cloud:p.cloud};
   try{
-    if(p.isShared){copyIt();await finish()}
-    else{
-      const r=await askPass({title:p.hash?'Update project password':'Set a project password',ok:'Save & copy link',copy:!!p.hash,onClick:copyIt,check:v=>v.length>=6||'Use at least 6 characters.'});
-      if(r&&r.copy)await finish();
-      else if(r){
-        clearTimeout(timer);record();
-        if(!await write())throw Error('save');
-        if(id!==old){await edit((l,st)=>{const x=l.find(x=>x.id===old);if(x)x.id=id;st.put(S,'p:'+id);st.delete('p:'+old)});p.id=id}
-        p.hash=await sha(r.v+'|pass|'+id);p.key=await sha(r.v+'|key|'+id);
-        if(CLOUD){
-          unwatch();sent.clear();await upload(p);p.cloud=true;
-          if(was.cloud&&was.key!==p.key){const d=await fb(),o={id,key:was.key};await within(Promise.all([d.ref(root(o)).remove(),d.ref(imgRoot(o)).remove()])).catch(()=>{})}
-          history.replaceState(null,'','?project='+id);
-        }
-        await edit(l=>{const x=l.find(x=>x.id===id);if(x)Object.assign(x,{key:p.key,hash:p.hash,cloud:p.cloud})});
-        listen(p);await finish();
+    const r=await askPass({title:p.hash?'Update project password':'Set a project password',ok:'Save',check:v=>v.length>=6||'Use at least 6 characters.'});
+    if(r){
+      clearTimeout(timer);record();
+      if(!await write())throw Error('save');
+      if(id!==old){await edit((l,st)=>{const x=l.find(x=>x.id===old);if(x)x.id=id;st.put(S,'p:'+id);st.delete('p:'+old)});p.id=id}
+      p.hash=await sha(r.v+'|pass|'+id);p.key=await sha(r.v+'|key|'+id);
+      if(CLOUD){
+        unwatch();sent.clear();await upload(p);p.cloud=true;
+        if(was.cloud&&was.key!==p.key){const d=await fb(),o={id,key:was.key};await within(Promise.all([d.ref(root(o)).remove(),d.ref(imgRoot(o)).remove()])).catch(()=>{})}
+        history.replaceState(null,'','?project='+id);
       }
+      await edit(l=>{const x=l.find(x=>x.id===id);if(x)Object.assign(x,{key:p.key,hash:p.hash,cloud:p.cloud})});
+      listen(p);await linkBox(id,true);
     }
   }catch(e){Object.assign(p,was);listen(p);toast('Sharing failed. Check your connection and try again.')}
   busy=false;
@@ -1296,15 +1318,15 @@ function profile(ask){return new Promise(done=>{
   for(const c of TINTS){const b=el('button',{type:'button',value:c,ariaLabel:c,onclick:()=>{p.color=c;show()}});b.style.background=c;sw.append(b)}
   sw.append(el('input',{type:'color',value:p.color,oninput:e=>{p.color=e.target.value;show()}}));
   $('meMix').onclick=()=>{p.avatarId=(p.avatarId+1+(Math.random()*(AV.length-1)|0))%AV.length;show()};
-  $('meName').value=p.name;show();
-  dlg.returnValue='';dlg.onclose=()=>{if(ask&&dlg.returnValue!=='ok')return done(null);p.name=$('meName').value.trim()||p.name||L('Tetamu','Guest');me=p;try{sessionStorage.setItem('me',JSON.stringify(me))}catch(e){}announce();done(ask?dlg.querySelector('[name=role]:checked').value:true)};
+  $('meName').value=p.name;$('meName').readOnly=!!user;show();
+  dlg.returnValue='';dlg.onclose=()=>{if(ask&&dlg.returnValue!=='ok')return done(null);p.name=$('meName').value.trim()||p.name||L('Tetamu','Guest');me=p;try{sessionStorage.setItem('me',JSON.stringify(me))}catch(e){}saveProfile();announce();done(ask?dlg.querySelector('[name=role]:checked').value:true)};
   dlg.showModal();
 })}
 function announce(){if(!room||!me)return;const r=room.child('presence/'+sid);r.onDisconnect().remove();r.set(me).catch(()=>{})}
 function roster(){
   const list=Object.entries(peers.presence||{}).filter(([,u])=>u&&u.name);
   pill.hidden=!room;pill.replaceChildren(...list.slice(0,4).map(([,u])=>pic(u)),el('span',{textContent:list.length+' Online'}));
-  who.replaceChildren(...list.map(([id,u])=>{const row=el('div',{},[pic(u),el('span',{textContent:String(u.name)+(id===sid?L(' (Anda)',' (You)'):'')})]);if(id===sid)row.append(el('button',{type:'button',textContent:'✎',ariaLabel:'Edit',onclick:()=>{who.hidden=true;profile()}}));return row}));
+  who.replaceChildren(...list.map(([id,u])=>{const row=el('div',{},[pic(u),el('span',{textContent:String(u.name)+(id===sid?L(' (Anda)',' (You)'):'')})]);if(id===sid)row.append(el('button',{type:'button',textContent:L('Ubah Profil','Customize Profile'),onclick:()=>{who.hidden=true;profile()}}));return row}));
   cursors();
 }
 function cursors(){
@@ -1472,7 +1494,7 @@ async function gate(p){
     ref=(await fb()).ref(root(p));
     if(p.ownerToken&&(await within(ref.child('ownerHash').get())).val()===await sha(p.ownerToken))return'edit';
     if(saved){const v=(await within(ref.child('requests/'+saved.vid).get())).val();if(v&&v.status==='approved'){vid=saved.vid;return v.grantedRole==='edit'?'edit':'view'}}
-    const want=await profile(true);if(!want)return null;
+    const want=sessionStorage.getItem('inv:'+p.id)==='edit'?'edit':'view';
     vid=newId();const r=ref.child('requests/'+vid),code=String(1000+crypto.getRandomValues(new Uint16Array(1))[0]%9000);
     await within(r.onDisconnect().remove());
     await within(r.set({name:me.name,color:me.color,avatarId:me.avatarId,requestedRole:want,status:'pending',code,createdAt:Date.now()}));
@@ -1523,11 +1545,11 @@ function paintReqs(){
   const code=v=>[el('div',{className:'code',textContent:String(v.code)}),btn(L('Salin Kod','Copy Code'),()=>navigator.clipboard.writeText(String(v.code)).then(()=>toast(L('Kod disalin','Code copied')),()=>toast(L('Salin kod secara manual','Copy the code by hand'))))];
   acc.replaceChildren(el('b',{textContent:L('Menunggu kelulusan','Waiting for approval')}),...waitingList.map(([id,v])=>{
     const role=pick[id]||v.requestedRole;
-    return el('div',{className:'rq'},[who(v,v.requestedRole),
+    return el('div',{className:'rq'},[who(v,v.requestedRole),el('small',{textContent:v.upgrade?L('Minta naik taraf ke Sunting','Asking to upgrade to Editor'):v.requestedRole==='edit'?L('Melalui Pautan Sunting','Via Editor Link'):L('Melalui Pautan Lihat','Via Viewer Link')}),
       el('div',{},['view','edit'].map(k=>btn(k==='view'?L('Lihat Sahaja','View Only'):L('Sunting','Edit'),()=>{pick[id]=k;paintReqs()},role===k?'on':''))),
       ...(v.upgrade?[]:code(v)),
       el('div',{},[btn(L('Luluskan','Approve'),()=>send(id,{status:'approved',grantedRole:role==='edit'?'edit':'view',upgrade:null}),'primary'),btn(L('Tolak','Reject'),()=>send(id,v.upgrade?{upgrade:null}:{status:'rejected'}))])]);
-  }),el('b',{textContent:L('Diluluskan','Approved')}),...ok.map(([id,v])=>el('div',{className:'rq'},[who(v,v.grantedRole),...(v.verified?[]:code(v)),btn(L('Tarik Balik','Revoke'),()=>send(id,{status:'revoked'}))])));
+  }),el('b',{textContent:L('Diluluskan','Approved')}),...ok.map(([id,v])=>el('div',{className:'rq'},[who(v,v.grantedRole),...(v.verified?[]:code(v)),btn(v.grantedRole==='edit'?L('Jadikan Lihat Sahaja','Make View Only'):L('Benarkan Sunting','Allow Edit'),()=>send(id,{grantedRole:v.grantedRole==='edit'?'view':'edit'})),btn(L('Tarik Balik','Revoke'),()=>send(id,{status:'revoked'}))])));
 }
 /* Inline links */
 let lastSel=null,press=null;
