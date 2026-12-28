@@ -35,15 +35,16 @@ button.primary{background:var(--accent);color:#fff}
 .card{position:absolute;display:flex;flex-direction:column;background:#fff;border:1px solid var(--line);border-radius:18px;box-shadow:0 1px 3px rgba(0,0,0,.06),0 10px 28px rgba(0,0,0,.08)}
 .card.sel{outline:2px solid var(--accent)}
 .head{padding:10px 12px 8px;cursor:move;border-bottom:1px solid var(--line);border-radius:17px 17px 0 0;background:rgba(255,255,255,.5);-webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%)}
-.head input{width:100%;border:0;background:transparent;font:600 13px inherit;font-family:inherit;color:inherit}
+.head input{width:100%;border:0;background:transparent;font-family:inherit;font-weight:600;font-size:1em;color:inherit}
 .card textarea{flex:1;min-height:0;border:0;resize:none;background:transparent;color:inherit;font:inherit;line-height:1.5;padding:10px 14px}
 .card.mono textarea{font-family:"Courier Prime","Courier New",monospace}
 .card img{flex:1;min-height:0;width:100%;object-fit:contain;padding:8px;cursor:move;-webkit-user-drag:none}
-.port{position:absolute;width:13px;height:13px;border-radius:50%;background:#fff;border:2px solid var(--accent);opacity:0;cursor:crosshair;z-index:2}
+.port{position:absolute;width:22px;height:22px;border-radius:50%;background:#fff;border:2.5px solid var(--accent);box-shadow:0 2px 7px rgba(0,0,0,.3);opacity:0;cursor:crosshair;z-index:2;transition:transform .15s,background .15s}
+.port::after{content:"";position:absolute;inset:-10px;border-radius:50%}.port:hover,.port:active{transform:scale(1.22);background:var(--accent)}
 .card:hover .port,.card.sel .port,.linking .port{opacity:1}
 @media(hover:none){.port{opacity:1}}
-.port[data-p=t]{left:50%;top:-7px;margin-left:-6px}.port[data-p=b]{left:50%;bottom:-7px;margin-left:-6px}
-.port[data-p=l]{top:50%;left:-7px;margin-top:-6px}.port[data-p=r]{top:50%;right:-7px;margin-top:-6px}
+.port[data-p=t]{left:50%;top:-11px;margin-left:-11px}.port[data-p=b]{left:50%;bottom:-11px;margin-left:-11px}
+.port[data-p=l]{top:50%;left:-11px;margin-top:-11px}.port[data-p=r]{top:50%;right:-11px;margin-top:-11px}
 .size{position:absolute;right:3px;bottom:3px;width:16px;height:16px;cursor:nwse-resize;border-right:2px solid var(--mute);border-bottom:2px solid var(--mute);border-radius:0 0 12px 0}
 path{fill:none;stroke-linecap:round}
 .hit{stroke:transparent;stroke-width:18;cursor:pointer}
@@ -99,7 +100,7 @@ button:hover,select,button.on{background:var(--line)}
 #guide .tip{padding:12px 14px;border-radius:16px;background:rgba(10,102,216,.14);border:1px solid var(--accent);line-height:1.5}
 .tw{flex:1;min-height:0;overflow:auto;border-radius:0 0 17px 17px}.tw table{width:100%;border-collapse:collapse;table-layout:fixed}
 .tw th,.tw td{border:1px solid var(--line);position:relative;vertical-align:top}
-.tw th input{width:100%;border:0;background:transparent;color:inherit;font:600 1em inherit;font-family:inherit;padding:8px 6px 8px 18px}
+.tw th input{width:100%;border:0;background:transparent;color:inherit;font-family:inherit;font-weight:600;font-size:1em;padding:8px 6px 8px 18px}
 .card .tw textarea{display:block;width:100%;padding:5px 6px;line-height:1.35}.card .tw td:first-child textarea{padding-left:20px}
 .dot{position:absolute;left:4px;top:8px;width:11px;height:11px;padding:0;border-radius:50%;border:1.5px solid var(--mute);z-index:1}
 #brand{margin-right:0}#pname{max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 8px;flex:none}
@@ -143,10 +144,10 @@ body.home #dock,.hideui #dock,.busy #dock{visibility:hidden}
 @media(pointer:coarse){.card .head{padding:15px 12px 13px}.card .size{width:34px;height:34px}}
 .tl{padding:0}.gt{display:flex;gap:5px;padding:6px;flex-wrap:wrap}.gt button{background:var(--line);padding:5px 10px}
 .gr{display:flex;width:max-content;border-top:1px solid var(--line);min-height:40px}
-.gn{width:132px;flex:none;position:sticky;left:0;z-index:2;background:var(--card);display:flex;align-items:center;gap:2px;padding:0 4px;font-size:11px}
+.gn{width:132px;flex:none;position:sticky;left:0;z-index:2;background:var(--card);display:flex;align-items:center;gap:2px;padding:0 4px;font-size:.85em}
 .gn input[type=text],.gn>input:not([type]){flex:1;min-width:0;border:0;background:none;color:inherit;font:inherit}.gn input[type=color]{width:16px;height:16px;border:0;padding:0;background:none;flex:none}.gn button{padding:2px 4px}
-.gl{position:relative;background:repeating-linear-gradient(90deg,transparent 0 43px,var(--line) 43px 44px)}.gh span{display:inline-block;width:44px;text-align:center;font-size:11px;line-height:28px;color:var(--mute)}.gr.gh{min-height:28px}
-.gbar{position:absolute;top:7px;height:26px;border-radius:20px;cursor:grab;color:#fff;font-size:11px;line-height:24px;padding:0 12px;white-space:nowrap;overflow:hidden;text-shadow:0 1px 2px #0007;border:1px solid #fff8;box-shadow:inset 0 1px #fff8,0 3px 8px #0003}
+.gl{position:relative;background:repeating-linear-gradient(90deg,transparent 0 43px,var(--line) 43px 44px)}.gh span{display:inline-block;width:44px;text-align:center;font-size:min(.85em,22px);line-height:28px;color:var(--mute)}.gr.gh{min-height:28px}
+.gbar{position:absolute;top:7px;height:26px;border-radius:20px;cursor:grab;color:#fff;font-size:.85em;line-height:24px;padding:0 12px;white-space:nowrap;overflow:hidden;text-shadow:0 1px 2px #0007;border:1px solid #fff8;box-shadow:inset 0 1px #fff8,0 3px 8px #0003}
 .gbar i{position:absolute;top:0;bottom:0;width:11px;cursor:ew-resize}.gbar i:first-child{left:0}.gbar i:last-child{right:0}
 #online{display:flex;align-items:center;gap:5px;flex:none;border-radius:20px;background:var(--line)}#online svg,#who svg{width:22px;height:22px;flex:none;border-radius:50%;border:2px solid;fill:initial;stroke:none}#online svg+svg{margin-left:-13px}
 #online span{display:inline!important}
@@ -164,7 +165,7 @@ body.home #dock,.hideui #dock,.busy #dock{visibility:hidden}
 #selui svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 #selui .mv{left:50%;margin-left:-22px;width:44px;height:44px;border-radius:50%;cursor:move;color:var(--ink)}
 #selui.locked .h,#selui.locked .mv,.card.sel .size{display:none}
-.card.sel .port[data-p=t]{top:-30px}.card.sel .port[data-p=b]{bottom:-30px}.card.sel .port[data-p=l]{left:-30px}.card.sel .port[data-p=r]{right:-30px}
+.card.sel .port[data-p=t]{top:-38px}.card.sel .port[data-p=b]{bottom:-38px}.card.sel .port[data-p=l]{left:-38px}.card.sel .port[data-p=r]{right:-38px}
 @media(pointer:coarse){#selui .h{width:40px;height:40px;margin:-20px}}
 #gone{margin:auto;width:min(360px,90vw);padding:30px 24px;border-radius:30px;text-align:center;color:var(--ink)}#gone::backdrop{background:rgba(0,0,0,.3);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
 #gone form{display:grid;gap:12px;justify-items:center}#gone svg{width:52px;height:52px;fill:none;stroke:#ff9f0a;stroke-width:1.6;stroke-linecap:round}#gone p{color:var(--mute);line-height:1.5}#gone button{padding:12px 22px}
@@ -195,8 +196,8 @@ dialog{max-height:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-ins
 #panel{bottom:calc(env(safe-area-inset-bottom,0px) + 68px)!important}}
 @media(max-width:700px){#panel{left:calc(env(safe-area-inset-left,0px) + 8px)}#brand img{max-width:76px;object-fit:contain}#robadge .long,#zoom .credit{display:none!important}}
 @media(min-width:701px){#robadge .short{display:none!important}}
-@media(pointer:coarse){input,textarea,select{font-size:max(16px,1em)!important}.gbar{top:5px;height:30px;line-height:28px;padding:0 16px}.gbar i{width:16px}}
-@supports(-webkit-touch-callout:none){input,textarea,select{font-size:max(16px,1em)!important}}
+@media(pointer:coarse){input:focus,textarea:focus,select:focus{font-size:max(16px,1em)!important}.gbar{top:5px;height:30px;line-height:28px;padding:0 16px}.gbar i{width:16px}}
+@supports(-webkit-touch-callout:none){input:focus,textarea:focus,select:focus{font-size:max(16px,1em)!important}}
 @media(min-width:1025px) and (max-width:1750px) and (pointer:fine){#top .grp button span{display:none}}
 #wait input{font-size:30px!important}
 @media(prefers-reduced-motion:reduce){dialog[open],#who,#acc,#reqpop,dialog[open]::backdrop{animation:none}}
@@ -262,6 +263,12 @@ body.present #zoom{visibility:visible!important;opacity:1!important}body.present
 body.present #world{transition:transform .26s cubic-bezier(.22,1,.36,1)}body.present #view.panning #world{transition:none}body.present .card.board{cursor:pointer}
 @media(max-width:1200px){#present span,#chatBtn span,#joinCall span{display:none!important}}@media(max-width:700px){#top{overflow-x:auto}}
 @media(prefers-reduced-motion:reduce){body.present #world,#top,#dock{transition:none}}
+@media(pointer:coarse){.port{width:28px;height:28px}.port[data-p=t]{top:-14px;margin-left:-14px}.port[data-p=b]{bottom:-14px;margin-left:-14px}.port[data-p=l]{left:-14px;margin-top:-14px}.port[data-p=r]{right:-14px;margin-top:-14px}
+.card.sel .port[data-p=t]{top:-44px}.card.sel .port[data-p=b]{bottom:-44px}.card.sel .port[data-p=l]{left:-44px}.card.sel .port[data-p=r]{right:-44px}}
+.gr:not(.gh){min-height:max(40px,calc(1.2em + 16px))}.gbar{height:max(26px,1.5em);line-height:max(24px,1.4em)}
+.fsize{display:grid;grid-template-columns:1fr auto;gap:4px}.fsize>div{grid-column:1/3;display:flex;align-items:center;gap:6px}.fsize input{flex:1;min-width:0}.fsize .fbtn{background:var(--line);min-width:40px;min-height:36px}
+#selui .pill .fbtn{width:34px;font-weight:700;font-size:13px}#selui .pill{white-space:nowrap}
+#dock .grp:has(#redo){order:-1}
 </style>
 </head>
 <body class="home logged-out">
@@ -337,6 +344,7 @@ function crumbs(){
 }
 function go(id){
   if(id===layer||!cur)return;
+  hideLinkPop();
   const deeper=id!=='root'&&!trail(layer).some(n=>n.id===id);
   document.activeElement.blur();clearTimeout(timer);record();write();
   H[layer]=[hist,hi];layer=id;S=id==='root'?R:(R.subs[id]||=fresh());[hist,hi]=H[id]||[[],-1];
@@ -473,7 +481,7 @@ async function openProject(id){
   }catch(e){e.message==='gone'?dead(id):note('Could not open this project.')}
   busy=false;
 }
-async function leave(){present(false);
+async function leave(){hideLinkPop();present(false);
   if(busy||exporting)return;busy=true;
   document.activeElement.blur();clearTimeout(timer);record();
   if(await write()){unwatch();setRole('edit');history.replaceState(null,'',window.location.pathname);cur=null;canSave=false;$('menu').hidden=true;$('settings').hidden=true;document.body.classList.remove('busy','hideui');document.body.classList.add('home');await refresh().catch(()=>note('Could not load your projects. Reload to try again.'))}
@@ -689,7 +697,7 @@ function clean(d,nested){
   const nodes=d.nodes.map(n=>({id:str(n.id,uid()),type:['board','image','table','timeline','shape','comment','video','todo'].includes(n.type)?n.type:'note',
     ...(n.type==='todo'?{items:(Array.isArray(n.items)?n.items:[]).slice(0,200).map((x,i)=>({id:str(x&&x.id,n.id+'i'+i),t:str(x&&x.t),done:!!(x&&x.done)}))}:{}),...(n.type==='shape'?{shape:['rect','tri','circle'].includes(n.shape)?n.shape:'rect',stroke:str(n.stroke,'#0a84ff'),sw:num(n.sw,2)}:{}),...(n.type==='comment'?{tail:['bl','br','tl','tr','l','r'].includes(n.tail)?n.tail:'bl'}:{}),...(/^https?:\/\//.test(n.src)?{src:n.src}:{}),...(n.type==='table'?tableData(n,str):{}),
     ...(['note','shape'].includes(n.type)||!n.type?{html:toHtml(n)}:{}),...(n.type==='comment'?{by:str(n.by)}:{}),
-    ...(n.type==='timeline'?gantt(n):{}),x:num(n.x,0),y:num(n.y,0),w:num(n.w,260),h:num(n.h,220),title:str(n.title),text:str(n.text),img:str(n.img).startsWith('data:image/')?n.img:'',bg:n.type==='comment'&&(n.bg||'#ffffff')==='#ffffff'?'#ffd60a':n.type==='shape'?str(n.bg,'#0a66d8').slice(0,7):str(n.bg,n.type==='board'?'#0a84ff':'#ffffff'),color:str(n.color,'#1d1d1f'),size:num(n.size,14),mono:!!n.mono,...(n.locked?{locked:true}:{})}));
+    ...(n.type==='timeline'?gantt(n):{}),x:num(n.x,0),y:num(n.y,0),w:num(n.w,260),h:num(n.h,220),title:str(n.title),text:str(n.text),img:str(n.img).startsWith('data:image/')?n.img:'',bg:n.type==='comment'&&(n.bg||'#ffffff')==='#ffffff'?'#ffd60a':n.type==='shape'?str(n.bg,'#0a66d8').slice(0,7):str(n.bg,n.type==='board'?'#0a84ff':'#ffffff'),color:str(n.color,'#1d1d1f'),size:Math.min(72,Math.max(10,num(n.size,14))),mono:!!n.mono,...(n.locked?{locked:true}:{})}));
   const ids=new Set(nodes.map(n=>n.id)), v=d.view||{};
   const ink=(Array.isArray(d.ink)?d.ink:[]).filter(k=>k&&Array.isArray(k.pts)&&k.pts.length>1&&k.pts.every(p=>Array.isArray(p)&&p.every(Number.isFinite))).map(k=>({...k,id:str(k.id,uid()),color:str(k.color,'auto'),width:num(k.width,3),op:num(k.op,1)}));
   const subs={};if(!nested)walk(nodes,id=>subs[id]=clean(d.subs?.[id]||fresh(),true));
@@ -910,7 +918,7 @@ function drawLinks(){
     path(d,'hit').dataset.id=l.id;
   }
 }
-function applyView(){
+function applyView(){hideLinkPop();
   const{x,y,z}=S.view,g=32*z,dot=S.grid==='dots';
   world.style.willChange='transform';clearTimeout(world.t);world.t=setTimeout(()=>world.style.willChange='',200);
   world.style.transform=`translate3d(${x}px,${y}px,0) scale(${z})`;
@@ -925,7 +933,7 @@ function render(){
   drawLinks();drawInk();applyView();inspector();crumbs();$('empty').hidden=S.nodes.length+S.ink.length>0}
 
 /* Inspector */
-function select(id){if(id!==sel)more=null;
+function select(id){hideLinkPop();if(id!==sel)more=null;
   if(!id||!picked.has(id))picked.clear();sel=id;
   box.querySelectorAll('.card').forEach(c=>c.classList.toggle('sel',c.dataset.id===id));
   drawLinks();drawInk();inspector();
@@ -960,7 +968,7 @@ function inspector(){
     items.push(el('div',{className:'row'},(n.type==='board'?['#0a84ff','#30b158','#e5b800','#ff7a1a','#ff453a','#e0479e','#8e5cf7','#00a3a3']:n.type==='shape'?['#0a66d8','#c62828','#1b7f46','#6a3fc0','#d35400','#00796b','#1d1d1f','#ffd60a']:n.type==='comment'?['#ffd60a','#ff6b5e','#4db5ff','#5ee083']:['#ffffff','#fff4c2','#ffe0e6','#dcefff','#e0f5e4','#eee5ff']).map(c=>{
       const b=button('',()=>{n.bg=c;paint();inspector();save()});b.className='swatch';b.style.background=c;b.ariaLabel='Tint '+c;return b})),
       field('Custom tint','color',n.bg,set('bg')),field('Text color','color',n.color,set('color')),
-      field('Font size','range',n.size,set('size'),{min:10,max:32}));
+      fontRow(n));
     if(n.type==='table')items.push(...tableTools(n));
     if(n.type==='shape')items.push(field('Border color','color',n.stroke,set('stroke')),field('Border thickness','range',n.sw,set('sw'),{min:0,max:12}));
     if(n.type==='comment')items.push(choice('Tail',['bl','br','tl','tr','l','r'],n.tail,v=>{n.tail=v;paint();save()}));
@@ -986,7 +994,11 @@ function inspector(){
   const key=[sel,o&&!a?tool:''].join();if(key!==shown){shown=key;pop(panel)}
 }
 function remove(){guard(new Set([sel]),removeNow)}
-function removeNow(){
+function hideLinkPop(){if(linkpop)linkpop.hidden=true;lastSel=null}
+function dropSelection(set){const g=getSelection(),a=g.anchorNode;if(!a)return;const c=(a.nodeType===1?a:a.parentElement)?.closest('.card');if(!a.isConnected||(c&&set.has(c.dataset.id)))g.removeAllRanges()}
+addEventListener('keydown',e=>{if(e.key==='Escape')hideLinkPop()},true);
+addEventListener('pointerdown',e=>{if(!e.target.closest?.('#linkpop,#panel'))hideLinkPop()},true);
+function removeNow(){hideLinkPop();dropSelection(new Set([sel]));
   S.nodes=S.nodes.filter(n=>n.id!==sel);
   S.links=S.links.filter(l=>l.id!==sel&&l.a!==sel&&l.b!==sel);
   S.ink=S.ink.filter(k=>k.id!==sel);sel=null;render();save();
@@ -1050,7 +1062,7 @@ view.addEventListener('dblclick',e=>{const c=document.elementFromPoint(e.clientX
 view.addEventListener('pointerdown',e=>{
   if(drag||e.button>1)return;
   const t=e.target,c=t.closest('.card'),n=c&&node(c.dataset.id),start={sx:e.clientX,sy:e.clientY,pid:e.pointerId};
-  if(!space&&e.button===0&&!['select','pan'].includes(tool)&&!t.matches('.port,.size,a')){
+  if(!space&&e.button===0&&!['select','pan'].includes(tool)&&!t.closest('.port,.size,a')){
     e.preventDefault();document.activeElement.blur();const p=toWorld(e.clientX,e.clientY);
     if(tool==='erase'||tool==='line'){drag={...start,type:'erase'};erase(p)}
     else{const k={...opt[tool],id:uid(),pts:[p,[p[0]+.1,p[1]]]};S.ink.push(k);drag={...start,type:'draw',k};drawInk();$('empty').hidden=true}
@@ -1065,7 +1077,7 @@ view.addEventListener('pointerdown',e=>{
   if(!c){const k=S.ink.find(k=>k.id===t.dataset.id),end=t.dataset.end;select(t.dataset.id);
     if(k){e.preventDefault();drag={...start,type:'shift',k,end,pts:k.pts.map(p=>[...p])}}return}
   if(sel!==n.id)select(n.id);
-  if(t.matches('.port')){drag={...start,type:'link',n,p:t.dataset.p};view.classList.add('linking')}
+  if(t.closest('.port')){drag={...start,type:'link',n,p:t.closest('.port').dataset.p};view.classList.add('linking')}
   else if(n.locked){if(grip&&t.matches('input'))t.focus()}
   else if(t.matches('.size'))drag={...start,type:'size',n,c,w:n.w,h:n.h};
   else if(grip||t.matches('.head,img:not(.thumb)')||(t.closest('.sbody')&&!t.closest('textarea,.rich')))drag={...start,type:'move',n,c,x:n.x,y:n.y,tap:grip&&t.matches('input')?t:null};
@@ -1168,7 +1180,7 @@ $('jsonFile').onchange=async e=>{
     ask('Replace the current board with this project? Export first if you want to keep it.','Replace board',()=>{R=S=data;layer='root';H={};hist=[];hi=-1;sel=null;render();save()})}
   catch(err){status('That file is not a whiteboard project.')}
 };
-$('clear').onclick=()=>ask('Clear every card, connection and drawing? This cannot be undone.','Clear board',()=>{Object.assign(S,{...fresh(),view:S.view});sel=null;render();save()});
+$('clear').onclick=()=>ask('Clear every card, connection and drawing? This cannot be undone.','Clear board',()=>{hideLinkPop();getSelection().removeAllRanges();Object.assign(S,{...fresh(),view:S.view});sel=null;render();save()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)write()});
 function bounds(){
   const p=S.nodes.flatMap(n=>[[n.x,n.y],[n.x+n.w,n.y+n.h]]);
@@ -1208,7 +1220,7 @@ scheme.addEventListener('change',fav);fav();
 let hist=[],hi=-1;
 const state=()=>({nodes:structuredClone(S.nodes),links:S.links.map(l=>({...l})),ink:S.ink.map(k=>({...k,pts:k.pts.map(p=>[...p])})),grid:S.grid,snap:S.snap});
 function record(){const c=state();if(hi>=0&&JSON.stringify(c)===JSON.stringify(hist[hi]))return;hist.splice(++hi);hist.push(c);if(hist.length>60){hist.shift();hi--}}
-function travel(step){if(viewOnly)return;clearTimeout(timer);record();const c=hist[hi+step];if(!c)return;hi+=step;Object.assign(S,c);Object.assign(S,state());picked.clear();sel=null;render();write()}
+function travel(step){if(viewOnly||presenting||!cur)return false;hideLinkPop();clearTimeout(timer);record();const c=hist[hi+step];if(!c)return false;hi+=step;Object.assign(S,c);Object.assign(S,state());picked.clear();sel=null;render();write();toast(step<0?'Undo':'Redo');return true}
 $('undo').onclick=()=>travel(-1);$('redo').onclick=()=>travel(1);
 /* Area selection */
 const picked=new Set();let clip=null,clipText='';
@@ -1237,7 +1249,7 @@ function context(x,y){
   menu(x,y,[['Add Note',()=>{add({},x,y);const n=S.nodes.at(-1);[n.x,n.y]=toWorld(x,y);render();save()}],...(has?[['Copy',copy],['Delete',del]]:[]),['Paste',()=>paste(null,x,y)],['Arrange',arrange],['Select all',()=>{[...S.nodes,...S.ink].forEach(o=>picked.add(o.id));sel=null;render()}]]);
 }
 function del(){guard(new Set(ids()),delNow)}
-function delNow(){const d=ids();S.nodes=S.nodes.filter(n=>!d.has(n.id));S.ink=S.ink.filter(k=>!d.has(k.id));S.links=S.links.filter(l=>!d.has(l.id)&&!d.has(l.a)&&!d.has(l.b));picked.clear();sel=null;render();save()}
+function delNow(){const d=ids();hideLinkPop();dropSelection(d);S.nodes=S.nodes.filter(n=>!d.has(n.id));S.ink=S.ink.filter(k=>!d.has(k.id));S.links=S.links.filter(l=>!d.has(l.id)&&!d.has(l.a)&&!d.has(l.b));picked.clear();sel=null;render();save()}
 const png=src=>new Promise(ok=>{const im=new Image();im.onload=()=>{const cv=el('canvas',{width:im.width,height:im.height});cv.getContext('2d').drawImage(im,0,0);cv.toBlob(ok,'image/png')};im.src=src});
 function copy(){
   const set=ids(),list=items(set);if(!list.length)return;
@@ -1288,7 +1300,7 @@ function arrange(){
 /* Pointer: area tool, group move, pinch zoom */
 const touches=new Map();let pinch=null;
 view.addEventListener('pointerdown',e=>{
-  if(e.target.matches('.port, .size, a'))return;
+  if(e.target.closest('.port, .size, a'))return;
   if(e.pointerType==='touch'){touches.set(e.pointerId,e);if(touches.size>1){if(drag&&drag.type==='draw')S.ink=S.ink.filter(k=>k!==drag.k);drag=pinch=null;$('marquee').hidden=true;drawInk();e.stopImmediatePropagation();return}}
   if(viewOnly||e.button!==0||space||drag||e.target.closest('.gbar'))return;
   const c=e.target.closest('.card'),id=c?c.dataset.id:e.target.dataset.id,start={sx:e.clientX,sy:e.clientY,pid:e.pointerId};
@@ -1310,9 +1322,13 @@ view.addEventListener('contextmenu',e=>{
   if(id&&!picked.has(id)){picked.clear();picked.add(id);sel=null;render()}context(e.clientX,e.clientY);
 });
 addEventListener('keydown',e=>{
-  if(blocked()||typing())return;const k=e.key.toLowerCase(),mod=e.ctrlKey||e.metaKey;
-  if(mod&&k==='z'){e.preventDefault();travel(e.shiftKey?1:-1)}
-  else if(mod&&(k==='y'||(e.shiftKey&&k==='d'))){e.preventDefault();travel(1)}
+  const k=e.key.toLowerCase(),mod=e.ctrlKey||e.metaKey,y=k==='y',z=k==='z'||(e.code==='KeyZ'&&!y);
+  if(mod&&!e.altKey&&(z||y)){
+    if(blocked()||document.activeElement.matches('textarea,[contenteditable=true],input:not([type=range],[type=checkbox],[type=color],[type=button],[type=file])'))return;
+    e.preventDefault();travel(y||e.shiftKey?1:-1);return;
+  }
+  if(blocked()||typing())return;
+  if(mod&&e.shiftKey&&k==='d'){e.preventDefault();travel(1)}
   else if(mod&&k==='c'&&ids().size){e.preventDefault();copy()}
   else if(!mod&&k==='s')setTool('area');
   else if((k==='delete'||k==='backspace')&&picked.size){e.stopImmediatePropagation();del()}
@@ -1326,9 +1342,9 @@ for(const id of ['addTodo','addComment','addEmbed','addTbl','guideBtn','settings
 /* Language, settings, guide */
 var lang='ms';try{if(localStorage.getItem('lang')==='en')lang='en'}catch(e){}
 function T(t){return lang==='ms'&&MS[t]||t}
-const NAV={present:['Present','Bentang'],chatBtn:['Chat','Sembang'],joinCall:['Voice Call','Panggilan Suara'],addBoard:['Sub-Board','Sub-Papan'],addTodo:['To-Do','Tugas'],addShape:['Shapes','Bentuk'],addComment:['Comment','Komen'],addEmbed:['Embed','Video / Pautan'],addTl:['Timeline','Garis Masa'],share:['Share','Kongsi'],back:['Projects','Projek'],addNote:['Note','Nota'],addImg:['Image','Imej'],addTbl:['Schedule','Jadual'],'t-select':['Select','Pilih','V'],'t-area':['Area','Kawasan','S'],'t-pan':['Pan','Gerak','H'],'t-pen':['Pen','Pen','P'],'t-hl':['Highlight','Serlah'],'t-arrow':['Arrow','Anak panah','A'],'t-erase':['Eraser','Pemadam','E'],'t-line':['Line eraser','Padam garisan'],undo:['Undo','Buat asal','Ctrl+Z'],redo:['Redo','Buat semula','Ctrl+Y'],canvasBtn:['Canvas','Kanvas'],save:['Save / Export','Simpan / Eksport'],imp:['Import','Import'],clear:['Clear','Kosongkan'],guideBtn:['Guide','Panduan'],settingsBtn:['Settings','Tetapan']};
-const HELP={present:['Full-screen, read-only view. Click a sub-board to enter it; Alt + Up goes back, Esc exits.','Paparan penuh baca sahaja. Klik sub-papan untuk masuk; Alt + Atas untuk kembali, Esc untuk keluar.'],chatBtn:['Live chat for people online now. No history: messages leave the server after about 5 seconds.','Sembang langsung untuk yang sedang dalam talian. Tiada sejarah: mesej dipadam dari pelayan selepas kira-kira 5 saat.'],joinCall:['Headphone joins or leaves the call; then use the mic to mute yourself and the speaker to silence others.','Fon kepala untuk sertai atau keluar; kemudian guna mikrofon untuk senyapkan diri dan pembesar suara untuk senyapkan orang lain.'],addBoard:['A board inside a board, shown as a colour node. Double-click it (or tap Open) to go in; use the path bar or Alt + Up to go back. Link nodes by their dots to map a pipeline.','Papan di dalam papan, dipaparkan sebagai nod berwarna. Klik dua kali (atau ketik Buka) untuk masuk; guna bar laluan atau Alt + Atas untuk kembali. Sambung nod melalui titiknya untuk bina aliran kerja.'],addTodo:['Checklist with progress; press Enter to add a task','Senarai semak dengan kemajuan; tekan Enter untuk tambah tugas'],addShape:['Rectangle, triangle or circle with text and links','Segi empat, segi tiga atau bulatan dengan teks dan pautan'],addComment:['Chat bubble; change the tail direction in settings','Gelembung komen; ubah arah ekor dalam tetapan'],addEmbed:['Paste a YouTube, video or image link','Tampal pautan YouTube, video atau imej'],addTl:['Add a production timeline','Tambah garis masa produksi'],share:['Copy the project link for your team','Salin pautan projek untuk pasukan'],back:['Save and return to the project list','Simpan dan kembali ke senarai projek'],addNote:['Add a note or script beat','Tambah nota atau babak skrip'],addImg:['Add reference images (or drop them in)','Tambah imej rujukan (atau seret masuk)'],addTbl:['Add a shooting schedule','Tambah jadual penggambaran'],'t-select':['Select and drag cards','Pilih dan seret kad'],'t-area':['Drag a box to select many','Seret kotak untuk pilih banyak'],'t-pan':['Move around the board','Gerakkan papan'],'t-pen':['Draw freehand','Lukis bebas'],'t-hl':['Highlight ideas','Serlahkan idea'],'t-arrow':['Draw an arrow','Lukis anak panah'],'t-erase':['Erase parts of a drawing','Padam sebahagian lukisan'],'t-line':['Erase a whole stroke','Padam satu garisan penuh'],undo:['Undo / Redo (Ctrl+Z / Ctrl+Y)','Buat asal / semula (Ctrl+Z / Ctrl+Y)'],canvasBtn:['Grid and snap','Grid dan lekat ke grid'],save:['Export PDF, PNG, JPG or JSON','Eksport PDF, PNG, JPG atau JSON'],imp:['Open a JSON project','Buka projek JSON'],clear:['Empty the board','Kosongkan papan'],settingsBtn:['Theme and language','Tema dan bahasa']};
-const MS={'This sub-board is not empty. Delete it and everything inside?':'Sub-papan ini tidak kosong. Padam berserta semua isinya?','Board name':'Nama papan','Log Out':'Log Keluar','Insert Link':'Tambah Pautan','Link text':'Teks pautan','Enter a valid link':'Masukkan pautan yang sah',Confirm:'Sahkan',Rectangle:'Segi Empat',Triangle:'Segi Tiga',Circle:'Bulatan','Write a comment':'Tulis komen',Text:'Teks','Border color':'Warna sempadan','Border thickness':'Tebal sempadan',Tail:'Arah ekor',bl:'Bawah kiri',br:'Bawah kanan',tl:'Atas kiri',tr:'Atas kanan',l:'Kiri',r:'Kanan','Paste a YouTube, video or image link':'Tampal pautan YouTube, video atau imej','That link is not supported.':'Pautan itu tidak disokong.','Add Note':'Tambah Nota','Add Link':'Tambah Pautan','Remove last link':'Buang pautan akhir','Link address (URL)':'Alamat pautan (URL)','Label (optional)':'Label (pilihan)','Add image':'Tambah imej','Remove image':'Buang imej','Could not read that image.':'Imej tidak dapat dibaca.','To Do':'Belum Mula','In Progress':'Sedang Jalan','Done':'Selesai','+ Add Milestone':'+ Tambah Fasa','Phase / task':'Fasa / tugasan','Date / time':'Tarikh / masa','Colour tag':'Warna tag','Undo':'Buat asal','Copy link':'Salin pautan','Unlock':'Buka','Enter Project Password':'Masukkan Kata Laluan Projek','Incorrect password':'Kata laluan salah','Set a project password':'Tetapkan kata laluan projek','Update project password':'Kemas kini kata laluan projek','Save & copy link':'Simpan & salin pautan','Use at least 6 characters.':'Guna sekurang-kurangnya 6 aksara.','Cannot check the password while offline.':'Kata laluan tidak dapat disemak tanpa internet.','All':'Semua','My Projects':'Projek Saya','Shared':'Dikongsi','Remove from List':'Buang dari Senarai','Link copied!':'Pautan disalin!','Link copied! It works for others after Firebase is set up.':'Pautan disalin! Orang lain boleh guna selepas Firebase disediakan.','Copy this link':'Salin pautan ini','Loading…':'Memuatkan…','Invalid project link.':'Pautan projek tidak sah.','This shared project is no longer available.':'Projek dikongsi ini tidak lagi tersedia.','This shared board will load once Firebase is set up.':'Papan dikongsi ini akan dimuatkan selepas Firebase disediakan.','Offline. Changes are saved on this device.':'Luar talian. Perubahan disimpan pada peranti ini.','Could not sync. Your work is saved on this device.':'Gagal segerak. Kerja anda disimpan pada peranti ini.','Board is too large to sync.':'Papan terlalu besar untuk disegerak.','Sharing failed. Check your connection and try again.':'Gagal kongsi. Semak sambungan dan cuba lagi.','Could not delete. Check your connection and try again.':'Gagal padam. Semak sambungan dan cuba lagi.','No shared projects yet. Open a link from your team to add one.':'Belum ada projek dikongsi. Buka pautan daripada pasukan untuk menambahnya.','Settings':'Tetapan','Pre-Production Projects':'Projek Pra-Produksi','New Project':'Projek Baru','New project':'Projek baru','Rename project':'Namakan semula projek','Rename':'Namakan semula','Save':'Simpan','Create':'Cipta','Film or drama title':'Tajuk filem / drama','No projects yet. Create your first one to start planning.':'Belum ada projek. Cipta projek pertama untuk mula merancang.','Could not load your projects. Reload to try again.':'Projek tidak dapat dimuatkan. Muat semula untuk cuba lagi.','Could not open this project.':'Projek ini tidak dapat dibuka.','Card':'Kad','Connection':'Sambungan','Drawing':'Lukisan','Canvas':'Kanvas','Color':'Warna','Thickness':'Ketebalan','Opacity':'Kelegapan','Heads':'Hujung','Arrowhead':'Kepala panah','Style':'Gaya','Soft glow':'Cahaya lembut','single':'satu','double':'dua','chevron':'terbuka','triangle':'segi tiga','solid':'penuh','dashed':'putus-putus','dotted':'bertitik','animated':'beranimasi','dots':'titik','lines':'garisan','none':'tiada','Delete drawing':'Padam lukisan','Custom tint':'Warna latar','Text color':'Warna teks','Font size':'Saiz huruf','Screenplay font':'Fon skrip','Slugline':'Tajuk babak','Action':'Aksi','Dialogue':'Dialog','Line color':'Warna garisan','Grid':'Grid','Snap to grid':'Lekat ke grid','Delete card':'Padam kad','Delete connection':'Padam sambungan','Close':'Keluar','Cancel':'Batal','Copy':'Salin','Delete':'Padam','Paste':'Tampal','Arrange':'Susun','Select all':'Pilih semua','Replace board':'Ganti papan','Clear board':'Kosongkan papan','Replace the current board with this project? Export first if you want to keep it.':'Ganti papan semasa dengan projek ini? Eksport dahulu jika mahu simpan.','Clear every card, connection and drawing? This cannot be undone.':'Padam semua kad, sambungan dan lukisan? Tindakan ini tidak boleh dibatalkan.','Saving…':'Menyimpan…','Saved':'Disimpan','Not saved. Export a backup.':'Tidak disimpan. Eksport sandaran.','Auto-save unavailable. Export to keep your work.':'Auto-simpan tiada. Eksport untuk simpan kerja anda.','Nothing to export yet.':'Belum ada apa untuk dieksport.','Exporting…':'Mengeksport…','Exported':'Sudah dieksport','Export failed. Check your connection and try again.':'Eksport gagal. Semak sambungan dan cuba lagi.','That file is not a whiteboard project.':'Fail itu bukan projek papan putih.','Copied':'Disalin','Copied in this board only':'Disalin dalam papan ini sahaja','Nothing to paste yet.':'Belum ada apa untuk ditampal.','Scene label':'Label babak','Note title':'Tajuk nota','Schedule title':'Tajuk jadual','Scene description, director’s note or script beat':'Huraian babak, nota pengarah atau skrip','+ Row':'+ Baris','- Row':'- Baris','+ Column':'+ Lajur','- Column':'- Lajur','Column':'Lajur','Row':'Baris','Row colour':'Warna baris','Header colour':'Warna kepala','Stripe tint':'Warna jalur','None':'Tiada','Break / Meal':'Rehat / Makan','Night shoot':'Syuting malam','Priority / Action':'Keutamaan / Aksi','Wrapped / Done':'Selesai','Appearance':'Tema','Light':'Cerah','Dark':'Gelap','Language':'Bahasa'};
+const NAV={present:['Present','Bentang'],chatBtn:['Chat','Sembang'],joinCall:['Voice Call','Panggilan Suara'],addBoard:['Sub-Board','Sub-Papan'],addTodo:['To-Do','Tugas'],addShape:['Shapes','Bentuk'],addComment:['Comment','Komen'],addEmbed:['Embed','Video / Pautan'],addTl:['Timeline','Garis Masa'],share:['Share','Kongsi'],back:['Projects','Projek'],addNote:['Note','Nota'],addImg:['Image','Imej'],addTbl:['Schedule','Jadual'],'t-select':['Select','Pilih','V'],'t-area':['Area','Kawasan','S'],'t-pan':['Pan','Gerak','H'],'t-pen':['Pen','Pen','P'],'t-hl':['Highlight','Serlah'],'t-arrow':['Arrow','Anak panah','A'],'t-erase':['Eraser','Pemadam','E'],'t-line':['Line eraser','Padam garisan'],undo:['Undo','Buat asal','Ctrl+Z'],redo:['Redo','Buat semula','Ctrl+Shift+Z / Ctrl+Y'],canvasBtn:['Canvas','Kanvas'],save:['Save / Export','Simpan / Eksport'],imp:['Import','Import'],clear:['Clear','Kosongkan'],guideBtn:['Guide','Panduan'],settingsBtn:['Settings','Tetapan']};
+const HELP={present:['Full-screen, read-only view. Click a sub-board to enter it; Alt + Up goes back, Esc exits.','Paparan penuh baca sahaja. Klik sub-papan untuk masuk; Alt + Atas untuk kembali, Esc untuk keluar.'],chatBtn:['Live chat for people online now. No history: messages leave the server after about 5 seconds.','Sembang langsung untuk yang sedang dalam talian. Tiada sejarah: mesej dipadam dari pelayan selepas kira-kira 5 saat.'],joinCall:['Headphone joins or leaves the call; then use the mic to mute yourself and the speaker to silence others.','Fon kepala untuk sertai atau keluar; kemudian guna mikrofon untuk senyapkan diri dan pembesar suara untuk senyapkan orang lain.'],addBoard:['A board inside a board, shown as a colour node. Double-click it (or tap Open) to go in; use the path bar or Alt + Up to go back. Link nodes by their dots to map a pipeline.','Papan di dalam papan, dipaparkan sebagai nod berwarna. Klik dua kali (atau ketik Buka) untuk masuk; guna bar laluan atau Alt + Atas untuk kembali. Sambung nod melalui titiknya untuk bina aliran kerja.'],addTodo:['Checklist with progress; press Enter to add a task','Senarai semak dengan kemajuan; tekan Enter untuk tambah tugas'],addShape:['Rectangle, triangle or circle with text and links','Segi empat, segi tiga atau bulatan dengan teks dan pautan'],addComment:['Chat bubble; change the tail direction in settings','Gelembung komen; ubah arah ekor dalam tetapan'],addEmbed:['Paste a YouTube, video or image link','Tampal pautan YouTube, video atau imej'],addTl:['Add a production timeline','Tambah garis masa produksi'],share:['Copy the project link for your team','Salin pautan projek untuk pasukan'],back:['Save and return to the project list','Simpan dan kembali ke senarai projek'],addNote:['Add a note or script beat','Tambah nota atau babak skrip'],addImg:['Add reference images (or drop them in)','Tambah imej rujukan (atau seret masuk)'],addTbl:['Add a shooting schedule','Tambah jadual penggambaran'],'t-select':['Select and drag cards','Pilih dan seret kad'],'t-area':['Drag a box to select many','Seret kotak untuk pilih banyak'],'t-pan':['Move around the board','Gerakkan papan'],'t-pen':['Draw freehand','Lukis bebas'],'t-hl':['Highlight ideas','Serlahkan idea'],'t-arrow':['Draw an arrow','Lukis anak panah'],'t-erase':['Erase parts of a drawing','Padam sebahagian lukisan'],'t-line':['Erase a whole stroke','Padam satu garisan penuh'],undo:['Undo: Ctrl+Z. Redo: Ctrl+Shift+Z or Ctrl+Y (Cmd on Mac). On touch screens, double-tap with two fingers to undo.','Buat asal: Ctrl+Z. Buat semula: Ctrl+Shift+Z atau Ctrl+Y (Cmd pada Mac). Pada skrin sentuh, ketik dua kali dengan dua jari untuk buat asal.'],canvasBtn:['Grid and snap','Grid dan lekat ke grid'],save:['Export PDF, PNG, JPG or JSON','Eksport PDF, PNG, JPG atau JSON'],imp:['Open a JSON project','Buka projek JSON'],clear:['Empty the board','Kosongkan papan'],settingsBtn:['Theme and language','Tema dan bahasa']};
+const MS={Undo:'Buat asal',Redo:'Buat semula','This sub-board is not empty. Delete it and everything inside?':'Sub-papan ini tidak kosong. Padam berserta semua isinya?','Board name':'Nama papan','Log Out':'Log Keluar','Insert Link':'Tambah Pautan','Link text':'Teks pautan','Enter a valid link':'Masukkan pautan yang sah',Confirm:'Sahkan',Rectangle:'Segi Empat',Triangle:'Segi Tiga',Circle:'Bulatan','Write a comment':'Tulis komen',Text:'Teks','Border color':'Warna sempadan','Border thickness':'Tebal sempadan',Tail:'Arah ekor',bl:'Bawah kiri',br:'Bawah kanan',tl:'Atas kiri',tr:'Atas kanan',l:'Kiri',r:'Kanan','Paste a YouTube, video or image link':'Tampal pautan YouTube, video atau imej','That link is not supported.':'Pautan itu tidak disokong.','Add Note':'Tambah Nota','Add Link':'Tambah Pautan','Remove last link':'Buang pautan akhir','Link address (URL)':'Alamat pautan (URL)','Label (optional)':'Label (pilihan)','Add image':'Tambah imej','Remove image':'Buang imej','Could not read that image.':'Imej tidak dapat dibaca.','To Do':'Belum Mula','In Progress':'Sedang Jalan','Done':'Selesai','+ Add Milestone':'+ Tambah Fasa','Phase / task':'Fasa / tugasan','Date / time':'Tarikh / masa','Colour tag':'Warna tag','Undo':'Buat asal','Copy link':'Salin pautan','Unlock':'Buka','Enter Project Password':'Masukkan Kata Laluan Projek','Incorrect password':'Kata laluan salah','Set a project password':'Tetapkan kata laluan projek','Update project password':'Kemas kini kata laluan projek','Save & copy link':'Simpan & salin pautan','Use at least 6 characters.':'Guna sekurang-kurangnya 6 aksara.','Cannot check the password while offline.':'Kata laluan tidak dapat disemak tanpa internet.','All':'Semua','My Projects':'Projek Saya','Shared':'Dikongsi','Remove from List':'Buang dari Senarai','Link copied!':'Pautan disalin!','Link copied! It works for others after Firebase is set up.':'Pautan disalin! Orang lain boleh guna selepas Firebase disediakan.','Copy this link':'Salin pautan ini','Loading…':'Memuatkan…','Invalid project link.':'Pautan projek tidak sah.','This shared project is no longer available.':'Projek dikongsi ini tidak lagi tersedia.','This shared board will load once Firebase is set up.':'Papan dikongsi ini akan dimuatkan selepas Firebase disediakan.','Offline. Changes are saved on this device.':'Luar talian. Perubahan disimpan pada peranti ini.','Could not sync. Your work is saved on this device.':'Gagal segerak. Kerja anda disimpan pada peranti ini.','Board is too large to sync.':'Papan terlalu besar untuk disegerak.','Sharing failed. Check your connection and try again.':'Gagal kongsi. Semak sambungan dan cuba lagi.','Could not delete. Check your connection and try again.':'Gagal padam. Semak sambungan dan cuba lagi.','No shared projects yet. Open a link from your team to add one.':'Belum ada projek dikongsi. Buka pautan daripada pasukan untuk menambahnya.','Settings':'Tetapan','Pre-Production Projects':'Projek Pra-Produksi','New Project':'Projek Baru','New project':'Projek baru','Rename project':'Namakan semula projek','Rename':'Namakan semula','Save':'Simpan','Create':'Cipta','Film or drama title':'Tajuk filem / drama','No projects yet. Create your first one to start planning.':'Belum ada projek. Cipta projek pertama untuk mula merancang.','Could not load your projects. Reload to try again.':'Projek tidak dapat dimuatkan. Muat semula untuk cuba lagi.','Could not open this project.':'Projek ini tidak dapat dibuka.','Card':'Kad','Connection':'Sambungan','Drawing':'Lukisan','Canvas':'Kanvas','Color':'Warna','Thickness':'Ketebalan','Opacity':'Kelegapan','Heads':'Hujung','Arrowhead':'Kepala panah','Style':'Gaya','Soft glow':'Cahaya lembut','single':'satu','double':'dua','chevron':'terbuka','triangle':'segi tiga','solid':'penuh','dashed':'putus-putus','dotted':'bertitik','animated':'beranimasi','dots':'titik','lines':'garisan','none':'tiada','Delete drawing':'Padam lukisan','Custom tint':'Warna latar','Text color':'Warna teks','Font size':'Saiz huruf','Screenplay font':'Fon skrip','Slugline':'Tajuk babak','Action':'Aksi','Dialogue':'Dialog','Line color':'Warna garisan','Grid':'Grid','Snap to grid':'Lekat ke grid','Delete card':'Padam kad','Delete connection':'Padam sambungan','Close':'Keluar','Cancel':'Batal','Copy':'Salin','Delete':'Padam','Paste':'Tampal','Arrange':'Susun','Select all':'Pilih semua','Replace board':'Ganti papan','Clear board':'Kosongkan papan','Replace the current board with this project? Export first if you want to keep it.':'Ganti papan semasa dengan projek ini? Eksport dahulu jika mahu simpan.','Clear every card, connection and drawing? This cannot be undone.':'Padam semua kad, sambungan dan lukisan? Tindakan ini tidak boleh dibatalkan.','Saving…':'Menyimpan…','Saved':'Disimpan','Not saved. Export a backup.':'Tidak disimpan. Eksport sandaran.','Auto-save unavailable. Export to keep your work.':'Auto-simpan tiada. Eksport untuk simpan kerja anda.','Nothing to export yet.':'Belum ada apa untuk dieksport.','Exporting…':'Mengeksport…','Exported':'Sudah dieksport','Export failed. Check your connection and try again.':'Eksport gagal. Semak sambungan dan cuba lagi.','That file is not a whiteboard project.':'Fail itu bukan projek papan putih.','Copied':'Disalin','Copied in this board only':'Disalin dalam papan ini sahaja','Nothing to paste yet.':'Belum ada apa untuk ditampal.','Scene label':'Label babak','Note title':'Tajuk nota','Schedule title':'Tajuk jadual','Scene description, director’s note or script beat':'Huraian babak, nota pengarah atau skrip','+ Row':'+ Baris','- Row':'- Baris','+ Column':'+ Lajur','- Column':'- Lajur','Column':'Lajur','Row':'Baris','Row colour':'Warna baris','Header colour':'Warna kepala','Stripe tint':'Warna jalur','None':'Tiada','Break / Meal':'Rehat / Makan','Night shoot':'Syuting malam','Priority / Action':'Keutamaan / Aksi','Wrapped / Done':'Selesai','Appearance':'Tema','Light':'Cerah','Dark':'Gelap','Language':'Bahasa'};
 function applyLang(){
   const k=lang==='ms'?1:0;document.documentElement.lang=lang;
   for(const[id,v]of Object.entries(NAV)){const b=$(id);b.querySelector('span').textContent=v[k];b.ariaLabel=v[k];b.title=v[k]+(v[2]?` (${v[2]})`:'')}
@@ -1363,10 +1379,10 @@ function layout(){for(const g of groups)compact.matches?$('dock').append(g):$('t
 compact.addEventListener('change',layout);layout();
 /* Two-finger double-tap = undo */
 let tap=null,lastTap=0;
-view.addEventListener('touchstart',e=>{if(e.touches.length===2)tap={t:Date.now(),p:new Map([...e.touches].map(t=>[t.identifier,[t.clientX,t.clientY]]))};else if(e.touches.length>2)tap=null},{passive:true});
-view.addEventListener('touchmove',e=>{if(tap)for(const t of e.touches){const p=tap.p.get(t.identifier);if(p&&Math.hypot(t.clientX-p[0],t.clientY-p[1])>14)tap=null}},{passive:true});
+view.addEventListener('touchstart',e=>{if(viewOnly||presenting||!cur||document.querySelector('dialog[open]')){tap=null;return}if(e.touches.length===2)tap={t:Date.now(),p:new Map([...e.touches].map(t=>[t.identifier,[t.clientX,t.clientY]]))};else if(e.touches.length>2)tap=null},{passive:true});
+view.addEventListener('touchmove',e=>{if(tap)for(const t of e.touches){const p=tap.p.get(t.identifier);if(p&&Math.hypot(t.clientX-p[0],t.clientY-p[1])>22)tap=null}},{passive:true});
 view.addEventListener('touchcancel',()=>tap=null);
-view.addEventListener('touchend',e=>{if(!tap||e.touches.length)return;const now=Date.now();if(now-tap.t<350){if(now-lastTap<350){travel(-1);toast('Undo');lastTap=0}else lastTap=now}tap=null});
+view.addEventListener('touchend',e=>{if(!tap||e.touches.length)return;const now=Date.now();if(viewOnly||presenting||!cur||document.querySelector('dialog[open]'))return;if(now-tap.t<450){if(now-lastTap<450){travel(-1);lastTap=0}else lastTap=now}tap=null});
 /* Live collaboration: kept under s/<key>/ so current database rules and passwords apply */
 const sid=uid(),TINTS=['#ff375f','#ff9f0a','#30b158','#0a84ff','#5e5ce6','#bf5af2','#00a3a3','#a2663c'];
 const face=(c,ears,extra='')=>`<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="20" fill="#fff"/><g fill="${c}">${ears}<circle cx="20" cy="23" r="13"/></g>${extra}<g fill="#222"><circle cx="15" cy="21" r="2"/><circle cx="25" cy="21" r="2"/><path d="M18 26h4l-2 2.500z"/></g></svg>`;
@@ -1464,6 +1480,16 @@ const ICON={lock:'M6 11h12v9H6zM8 11V8a4 4 0 0 1 8 0v3',open:'M6 11h12v9H6zM8 11
 const ico=k=>`<svg viewBox="0 0 24 24"><path d="${ICON[k]}"/></svg>`;
 const ui=el('div',{id:'selui',hidden:true}),bar=el('div',{className:'pill glass'}),mv=el('button',{type:'button',className:'mv glass',innerHTML:ico('move')});
 const act=(k,fn)=>{const b=el('button',{type:'button',innerHTML:ico(k),onclick:()=>{const n=node(sel);if(n)fn(n)}});bar.append(b);return b};
+function setSize(n,v){
+  if(viewOnly||!n||n.locked)return;n.size=Math.min(72,Math.max(10,v));const c=cardEl(n);place(n,c);fit(n);drawLinks();save();
+  const row=panel.querySelector('.fsize');if(row){row.querySelector('input').value=n.size;row.querySelector('output').textContent=n.size+'px'}
+}
+function sizeButton(step,get){return el('button',{type:'button',className:'fbtn',textContent:step<0?'A−':'A+',ariaLabel:step<0?'Smaller text':'Larger text',onclick:()=>{const n=get();if(n)setSize(n,n.size+step)}})}
+function fontRow(n){
+  const i=el('input',{type:'range',min:10,max:72,value:n.size,ariaLabel:T('Font size'),oninput:e=>setSize(n,+e.target.value)});
+  return el('div',{className:'fsize'},[el('span',{textContent:T('Font size')}),el('output',{textContent:n.size+'px'}),el('div',{},[sizeButton(-2,()=>n),i,sizeButton(2,()=>n)])]);
+}
+const fontB=[-2,2].map(step=>sizeButton(step,()=>node(sel)));
 const lockB=act('open',n=>{if(n.locked)delete n.locked;else n.locked=true;save()});
 const dupB=act('dup',n=>{const c=structuredClone(n);c.id=uid();if(c.type==='board')copySub(n.id,c.id,R.subs);c.x+=32;c.y+=32;delete c.locked;for(const r of c.rows||[])for(const m of r.m||[])if(m)m.id=uid();S.nodes.push(c);picked.clear();sel=c.id;more=null;render();save()});
 const delB=act('del',()=>remove());
@@ -1491,12 +1517,15 @@ function follow(){
   const n=cur&&!exporting&&picked.size<2&&['select','pan','area'].includes(tool)&&node(sel);
   ui.hidden=!n;if(!n){last='';return}
   openB.hidden=n.type!=='board';openB.title=openB.ariaLabel=L('Buka','Open');if(openB.parentNode!==bar)bar.prepend(openB);
-  const z=S.view.z,X=n.x*z+S.view.x,Y=n.y*z+S.view.y,W=n.w*z,H=n.h*z,gap=36*z+14;
+  const z=S.view.z,X=n.x*z+S.view.x,Y=n.y*z+S.view.y,W=n.w*z,H=n.h*z,gap=(matchMedia('(pointer:coarse)').matches?44:38)*z+22;
   const headBottom=$('top').getBoundingClientRect().bottom;
   const key=[n.id,X,Y,W,H,!!n.locked,headBottom,innerHeight,document.body.className,lang].join();if(key===last)return;last=key;
   Object.assign(ui.style,{left:X+'px',top:Y+'px',width:W+'px',height:H+'px'});
   const top=document.body.matches('.busy,.hideui')?8:headBottom+6;
   bar.style.top=Math.max(top,Y-gap-46)-Y+'px';
+  const texty=['note','shape','comment','todo','table','board'].includes(n.type)&&!n.locked;
+  fontB.forEach(b=>{if(b.parentNode!==bar)bar.append(b);b.hidden=!texty});
+  const half=bar.offsetWidth/2+6;bar.style.left=Math.max(half,Math.min(innerWidth-half,X+W/2))-X+'px';
   mv.style.top=Math.min(innerHeight-60,Y+H+gap)-Y+'px';
   if(ui.classList.contains('locked')!==!!n.locked||!lockB.title){ui.classList.toggle('locked',!!n.locked);lockB.innerHTML=ico(n.locked?'lock':'open');lockB.classList.toggle('on',!!n.locked)}
   [[lockB,n.locked?L('Buka kunci','Unlock'):L('Kunci','Lock')],[dupB,L('Salin','Duplicate')],[delB,L('Padam','Delete')],[moreB,L('Lagi','More')],[mv,L('Alih','Move')]].forEach(([b,t])=>{if(b.title!==t)b.title=b.ariaLabel=t});
@@ -1633,20 +1662,25 @@ function paintReqs(){
   }),el('b',{textContent:L('Diluluskan','Approved')}),...ok.map(([id,v])=>el('div',{className:'rq'},[who(v,v.grantedRole),...(v.verified?[]:code(v)),btn(v.grantedRole==='edit'?L('Jadikan Lihat Sahaja','Make View Only'):L('Benarkan Sunting','Allow Edit'),()=>send(id,{grantedRole:v.grantedRole==='edit'?'view':'edit'})),btn(L('Tarik Balik','Revoke'),()=>send(id,{status:'revoked'}))])));
 }
 /* Inline links */
-let lastSel=null,press=null;
-const linkpop=el('button',{type:'button',id:'linkpop',className:'glass',hidden:true,onpointerdown:e=>e.preventDefault(),onclick:()=>{const n=lastSel&&node(lastSel.id);if(n)addLink(n)}});document.body.append(linkpop);
+var lastSel=null;let press=null;
+var linkpop=el('button',{type:'button',id:'linkpop',className:'glass',hidden:true,onpointerdown:e=>e.preventDefault(),onclick:()=>{const n=lastSel&&node(lastSel.id);if(n)addLink(n)}});document.body.append(linkpop);
 document.addEventListener('selectionchange',()=>{
   const g=getSelection(),at=g.rangeCount&&g.anchorNode,d=at&&(at.nodeType===1?at:at.parentElement).closest('.rich');
-  linkpop.hidden=true;if(!d||!d.contains(g.focusNode))return;
+  if(!(d&&d.isConnected&&!viewOnly&&!presenting&&cur&&d.contains(g.focusNode))){hideLinkPop();return}
+  linkpop.hidden=true;
   lastSel={id:d.closest('.card').dataset.id,range:g.getRangeAt(0).cloneRange()};
-  if(g.isCollapsed||viewOnly)return;const r=g.getRangeAt(0).getBoundingClientRect();
+  if(g.isCollapsed)return;const r=g.getRangeAt(0).getBoundingClientRect();
   linkpop.textContent='🔗 '+T('Insert Link');linkpop.hidden=false;linkpop.style.left=Math.max(8,Math.min(r.left,innerWidth-170))+'px';linkpop.style.top=(r.bottom+10)+'px';
 });
 async function addLink(n){
-  if(viewOnly||n.locked)return;
-  let r=lastSel&&lastSel.id===n.id?lastSel.range:null;const need=!r||r.collapsed;linkpop.hidden=true;
+  if(viewOnly||!n||n.locked)return;
+  if(!node(n.id)||!cardEl(n)){hideLinkPop();return}
+  let r=lastSel&&lastSel.id===n.id?lastSel.range:null;if(r&&!r.commonAncestorContainer.isConnected){hideLinkPop();return}
+  const need=!r||r.collapsed;linkpop.hidden=true;
   const v=await askInput(T('Insert Link'),[{label:'URL',placeholder:'https://',check:u=>webUrl(u)?'':T('Enter a valid link')},...(need?[{label:T('Link text')}]:[])]);
-  if(!v||!node(n.id))return;n=node(n.id);
+  if(!v)return;
+  if(!node(n.id)||!cardEl(n)||(r&&!r.commonAncestorContainer.isConnected)){hideLinkPop();return}
+  n=node(n.id);
   const d=cardEl(n).querySelector('.rich'),a=el('a',{href:webUrl(v[0]),target:'_blank',rel:'noopener noreferrer'});
   if(r&&!d.contains(r.commonAncestorContainer))r=null;
   if(r&&!r.collapsed){a.append(r.extractContents());a.querySelectorAll('a').forEach(x=>x.replaceWith(...x.childNodes));r.insertNode(a)}
@@ -1658,7 +1692,7 @@ box.addEventListener('mousedown',e=>{if(press&&press.go&&e.target.closest('.rich
 box.addEventListener('click',e=>{if(e.target.closest('.rich a'))e.preventDefault()});
 addEventListener('pointerup',e=>{const p=press;press=null;if(p&&p.go&&Math.hypot(e.clientX-p.x,e.clientY-p.y)<6)window.open(p.a.href,'_blank','noopener,noreferrer')},true);
 /* Present mode */
-function present(on){
+function present(on){hideLinkPop();
   if(on===presenting||(on&&!cur))return;
   if(on){document.activeElement.blur();clearTimeout(timer);record();write();for(const id of['menu','who','settings','chat'])$(id).hidden=true;document.body.classList.remove('hideui')}
   presenting=on;document.body.classList.toggle('present',on);$('exitP').textContent=L('✕ Keluar Bentang','✕ Exit Present Mode');
