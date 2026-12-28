@@ -17,4 +17,3 @@ button{padding:9px 16px;margin:8px 6px 0 0;border:0;border-radius:4px;background
 .role{background:#ffffff10;border:1px solid #ffffff22;border-radius:8px;padding:10px}.role.on{border-color:#f2b63d88}.role button{font-size:12px;padding:6px 9px}button:disabled{opacity:.45}
 .seats{display:grid;grid-template-columns:repeat(10,1fr);gap:3px}.seats span{border-top:8px solid #ffffff22;font-size:9px;overflow:hidden}.seats span.on{border-color:#3ccf7a}
 .kpi span{display:inline-block;background:#0b1022;border-radius:20px;padding:5px 12px;margin:3px}.warn{color:#ff8a80;font-weight:bold}.meter{height:6px;background:#0b1022;border-radius:3px;margin-bottom:4px}.meter i{display:block;height:100%;background:#3ccf7a;border-radius:3px}
-#producer{right:8px;top:120px;z-index:3}.role details p{border-top:1px solid #fff2;padding-top:4px}
