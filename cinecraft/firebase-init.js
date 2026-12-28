@@ -21,7 +21,7 @@ import {
 const firebaseConfig = {
   apiKey: "ISI_API_KEY",
   authDomain: "ISI_AUTH_DOMAIN",
-  databaseURL: "ISI_DATABASE_URL",
+  databaseURL: "https://cinecraft-server-default-rtdb.asia-southeast1.firebasedatabase.app",
   projectId: "ISI_PROJECT_ID",
   storageBucket: "ISI_STORAGE_BUCKET",
   messagingSenderId: "ISI_MESSAGING_SENDER_ID",
@@ -132,3 +132,4 @@ window.FB = {
 };
 
 window.dispatchEvent(new Event('fb-ready'));
+
