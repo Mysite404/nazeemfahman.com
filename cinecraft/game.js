@@ -272,6 +272,11 @@ function rerenderAllChat(){
  chatMsgs.forEach(renderChatMessage);
 }
 
+
+addEventListener('keydown',e=>{if(/INPUT|TEXTAREA/.test(e.target.tagName))return;keys[e.code]=true; // MP PATCH
+
+
+
 /* Voice buttons */
 el('mp-voice-btn').onclick=()=>{
  if(!started)return;
