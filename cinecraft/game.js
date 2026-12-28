@@ -2,44 +2,24 @@
 const $=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';'),money=n=>'RM '+Math.floor(n).toLocaleString();
 if(!window.THREE){$('modal').textContent='Three.js could not load. Check your internet connection and reload.';throw new Error('no three')}
 
-
-/* ===== AUTH & SAVE (FIREBASE) ===== */
-let user=null,uid=null,S=null,ui='auth',myPlot=null,saveTimer=null,lastJson='',netOff=false;
+/* ===== AUTH & SAVE ===== */
+let users={},user=null,S=null,ui='auth';
+try{users=JSON.parse(localStorage.getItem('cc_users'))||{}}catch(e){}
 const hash=s=>{let h=2166136261;for(const c of s)h=Math.imul(h^c.charCodeAt(0),16777619);return h>>>0};
-function save(now=false){
-  if(!user||!uid||!window.FB)return;
-  const json=JSON.stringify(S);
-  if(!now&&json===lastJson)return;
-  clearTimeout(saveTimer);
-  const flush=()=>{lastJson=JSON.stringify(S);window.FB.saveData(JSON.parse(lastJson)).catch(e=>console.error('Save gagal:',e));};
-  if(now)flush();else saveTimer=setTimeout(flush,2500);
-}
+function save(){if(!user)return;users['u_'+user].save=S;try{localStorage.setItem('cc_users',JSON.stringify(users))}catch(e){}}
 function modal(html,name){ui=name;$('modal').innerHTML='<div class="card">'+html+'</div>';$('modal').classList.remove('h');document.exitPointerLock&&document.exitPointerLock();for(const k in keys)keys[k]=false}
 function close(){ui=null;$('modal').classList.add('h');hud()}
 function btn(id,fn){$(id).onclick=()=>{sfx('click');fn()}}
 const keys={};
 function authScreen(){
-  modal('<h2>CineCraft Tycoon</h2><p>Online Edition — log masuk atau daftar akaun studio kau.</p><input id="un" placeholder="Username (3–16 letters/numbers/_)" maxlength="16"><input id="pw" type="password" placeholder="Password (min. 6 aksara)"><p>Character gender (new accounts)</p><button class="g on" id="male">♂ Male</button><button class="g" id="female">♀ Female</button><br><button id="li">Log in</button><button id="rg">Register</button><p id="err"></p>','auth');
-  let G='male';
-  for(const k of['male','female'])btn(k,()=>{G=k;$('male').classList.toggle('on',k=='male');$('female').classList.toggle('on',k=='female')});
-  const go=async reg=>{
-    const n=$('un').value.trim(),p=$('pw').value,err=t=>$('err').textContent=t;
-    if(!/^\w{3,16}$/.test(n)||p.length<6)return err('Username 3–16 aksara & password sekurang-kurangnya 6 aksara.');
-    if(!window.FB)return err('Firebase belum sedia. Cuba refresh.');
-    $('li').disabled=$('rg').disabled=true;err(reg?'Mendaftar...':'Log masuk...');
-    try{
-      const r=reg?await window.FB.register(n,p,G):await window.FB.login(n,p);
-      user=r.username;uid=r.uid;S=r.save;migrate();S.gender=S.gender||'male';lastJson=JSON.stringify(S);
-      save(true);setPlayer(S.gender);startOnline();
-      ['hud','obj','map'].forEach(i=>$(i).classList.remove('h'));close();
-      toast('Walk to a green pad and press E to claim a studio plot.');
-    }catch(e){
-      const m={'auth/email-already-in-use':'Username dah dipakai. Sila Log in.','auth/invalid-credential':'Username atau password salah.','auth/wrong-password':'Username atau password salah.','auth/user-not-found':'Akaun tak dijumpai.','auth/weak-password':'Password terlalu lemah (min 6 aksara).'}[e.code]||e.message;
-      err(m);$('li').disabled=$('rg').disabled=false;
-    }
-  };
-  btn('li',()=>go(false));btn('rg',()=>go(true));
-}
+ modal('<h2>CineCraft Tycoon</h2><p>From YouTube to Hollywood. Saves stay in this browser, so use a password you don’t use anywhere else.</p><input id="un" placeholder="Username (3–16 letters or numbers)" maxlength="16"><input id="pw" type="password" placeholder="Password"><p>Character gender (new accounts)</p><button class="g on" id="male">♂ Male</button><button class="g" id="female">♀ Female</button><br><button id="li">Log in</button><button id="rg">Register</button><p id="err"></p>','auth');
+ let G='male';for(const k of['male','female'])btn(k,()=>{G=k;$('male').classList.toggle('on',k=='male');$('female').classList.toggle('on',k=='female')});
+ const go=reg=>{const n=$('un').value.trim(),p=$('pw').value,k='u_'+n,has=Object.prototype.hasOwnProperty.call(users,k),err=t=>$('err').textContent=t;
+  if(!/^\w{3,16}$/.test(n)||p.length<3)return err('Enter a username of 3–16 characters and a password of at least 3.');
+  if(reg){if(has)return err('That username is taken. Log in instead.');users[k]={pw:hash(n+p),save:{gender:G,cash:0,bank:0,tier:1,gear:false,raw:0,edit:0,videos:[]}}}
+  else if(!has||users[k].pw!==hash(n+p))return err('Username or password is wrong.');
+  user=n;S=users[k].save;migrate();S.gender=S.gender||'male';save();setPlayer(S.gender);['hud','obj','map'].forEach(i=>$(i).classList.remove('h'));close();toast('Walk to a green pad and press E to claim a studio plot.')};
+ btn('li',()=>go(false));btn('rg',()=>go(true))}
 
 /* ===== AUDIO ===== */
 let ac;
