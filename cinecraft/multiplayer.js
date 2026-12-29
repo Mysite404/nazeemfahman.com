@@ -166,4 +166,51 @@ function spatial(){if(!mic)return;const right=new THREE.Vector3(1,0,0).applyQuat
   p.gain.gain.value=mutes.v.includes(id)?0:v;if(p.pan)p.pan.pan.value=pan}}
 $('vjoin').onclick=()=>mic?leaveVoice():joinVoice();$('vmic').onclick=toggleMic;
 addEventListener('keydown',e=>{if(e.code==='KeyV'&&!e.repeat&&!ui&&!/INPUT|TEXTAREA/.test(e.target.tagName))toggleMic()});
+
+/* ===== REMOTE STUDIOS ===== */
+let studiosData={},sent='';const remote={};
+const sref=()=>db.ref('studios/'+pid);
+/* Snapshot awam sahaja: tiada wang, video, gaji, nama staf atau kunci save */
+function spec(){const rooms={};for(const k in S.staff||{}){const l=[].concat(S.staff[k]);if(l.length&&/^[a-z]{1,10}$/.test(k))rooms[k]=l[0].f?'f':'m'}
+ return{ownerId:pid,ownerName:user,companyName:(S.companyName||user+' Studio').slice(0,60),ssmRegistered:!!S.ssmRegistered,tier:S.tier||1,level:S.level||1,rebirths:S.rebirths||0,plotIdx:mine,floorsUnlocked:1,cinemaUnlocked:false,rooms}}
+function sync(){if(!pid||dead||solo||!online)return;const d=mine>=0?spec():null,j=JSON.stringify(d);if(j===sent)return;sent=j;
+ if(!d)return sref().remove().catch(e=>console.warn(e));
+ sref().onDisconnect().remove();sref().set({...d,updatedAt:TS}).catch(e=>{console.warn('studios: semak Rules',e)})}
+
+function destroy(i){const r=remote[i];if(!r)return;scene.remove(r.group);r.group.traverse(o=>o.geometry&&o.geometry.dispose());
+ for(const w of r.walls){const k=walls.indexOf(w);if(k>=0)walls.splice(k,1)}delete remote[i]}
+
+/* Guna build() asal dengan menukar global seketika, kemudian pulihkan */
+function buildRemoteStudio(i,d){destroy(i);
+ const keep={home,base,baseWalls,S,user,hrAt,studioFloor,probeT,npcs:npcs.slice()};
+ let r=null;
+ try{home=plots[i];base=null;user=String(d.ownerName||'Player').slice(0,16);
+  const staff={};for(const k in d.rooms||{})staff[k]=[{n:user+' '+k,f:d.rooms[k]==='f',sk:3,mood:80,mot:80,sal:0}];
+  S={tier:Math.max(1,Math.min(5,d.tier|0)),level:d.level|0,companyName:String(d.companyName||'').slice(0,60),ssmRegistered:!!d.ssmRegistered,staff,videos:[],cash:0,bank:0};
+  build();r={group:base,walls:baseWalls,staff:npcs.slice()}}
+ catch(e){console.warn('Studio jauh gagal dibina',e);if(base)scene.remove(base)}
+ finally{({home,base,baseWalls,S,user,hrAt,studioFloor,probeT}=keep);npcs.length=0;npcs.push(...keep.npcs)}
+ if(!r)return;
+ const lights=[];r.group.traverse(o=>{if(o.isLight)lights.push(o)});lights.forEach(l=>l.parent.remove(l)); /* elak lampu tambahan melambatkan FPS */
+ walls.push(...r.walls);remote[i]=r}
+
+function refresh(){const want={};
+ for(const id in studiosData){const d=studiosData[id],i=d&&d.plotIdx,q=Number.isInteger(i)&&plots[i]&&locked(i);
+  if(q&&q.ownerId===id&&plots[i]!==home)want[i]=d}
+ for(const i in remote)if(!want[i])destroy(i);
+ for(const i in want){const{updatedAt,...d}=want[i],j=JSON.stringify(d);
+  if(!remote[i]||remote[i].json!==j){buildRemoteStudio(+i,want[i]);if(remote[i])remote[i].json=j}}}
+
+let subscribed=false;
+setInterval(()=>{if(!pid||dead){for(const i in remote)destroy(i);return}
+ if(!subscribed&&!solo){subscribed=true;db.ref('studios').on('value',s=>{studiosData=s.val()||{};refresh()},e=>console.warn('studios: semak Rules',e))}
+ sync();refresh()},1000);
+
+let before=performance.now();
+(function alive(t){requestAnimationFrame(alive);const dt=Math.min(.05,(t-before)/1000);before=t;
+ for(const i in remote){const r=remote[i],near=r.group.position.distanceTo(P.position);r.group.visible=near<160;
+  if(near<45)for(const n of r.staff)animateStaff(n,dt,clock)}})(before);
+
+const logout0=window.mpLogout;
+window.mpLogout=()=>{const gone=pid&&!dead&&!solo?sref().remove().catch(e=>console.warn(e)):null;return Promise.all([gone,logout0()])};
 })();
