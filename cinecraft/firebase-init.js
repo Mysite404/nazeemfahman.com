@@ -32,10 +32,15 @@ async function pull(n,p){
    try{localStorage.setItem('cc_users',JSON.stringify(users))}catch(e){}
   }
   show('☁ Cloud disambungkan');
- }catch(e){console.warn('Cloud load gagal',e);show('☁ Offline (semak Rules Firebase)')}
+ }catch(e){
+  /* Jangan upload kalau load gagal: data lama boleh menimpa save cloud yang lebih baru */
+  key=null;console.warn('Cloud load gagal',e);show('☁ Offline: cloud save dimatikan, log masuk semula')}
 }
 
-async function push(){
+/* Satu upload pada satu masa, supaya logout boleh tunggu sampai habis */
+let chain=Promise.resolve();
+const push=()=>chain=chain.then(upload);
+async function upload(){
  if(!dirty||!key||!user||!S)return;dirty=false;
  /* disimpan sebagai string supaya array kosong tidak hilang */
  const body=JSON.stringify({json:JSON.stringify(S),savedAt:S.savedAt||Date.now()});
@@ -46,12 +51,19 @@ async function push(){
  }catch(e){dirty=true;console.warn('Cloud save gagal',e);show('☁ Gagal simpan')}
 }
 
-window.ccCloudPush=push;
 const localSave=save;
 save=function(){if(user&&S)S.savedAt=Date.now();localSave();dirty=true};
 setInterval(push,8000);
 addEventListener('pagehide',push);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)push()});
+
+/* Logout: tunggu cloud save + pembersihan multiplayer (maksimum 4 saat) sebelum reload */
+const pause0=pause;
+pause=()=>{const was=ui;pause0();const lo=$('lo');if(was||!lo)return;
+ lo.onclick=async()=>{lo.disabled=true;lo.textContent='Logging out…';save();
+  const jobs=[push(),window.mpLogout&&window.mpLogout()];
+  await Promise.race([Promise.allSettled(jobs),new Promise(r=>setTimeout(r,4000))]);
+  location.reload()}};
 
 /* Tarik data cloud dahulu, kemudian teruskan Log in / Register asal */
 document.addEventListener('click',async e=>{

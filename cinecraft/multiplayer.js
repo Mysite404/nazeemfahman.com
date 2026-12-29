@@ -5,7 +5,7 @@ try{firebase.initializeApp({databaseURL:'https://cinecraft-server-default-rtdb.a
 catch(e){console.warn('Multiplayer mati: semak <VERSION> dalam index.html',e);return}
 const TS=firebase.database.ServerValue.TIMESTAMP,sid=Math.random().toString(36).slice(2)+Date.now().toString(36);
 try{sessionStorage.setItem('cc_sid',sid)}catch(e){}
-let pid=null,me,all={},plots_={},others={},msgs=[],unread=0,online=false,dead=false,offset=0,mine=-1,busy=false,last='',sentAt=0;
+let pid=null,me,all={},plots_={},others={},msgs=[],unread=0,online=false,dead=false,offset=0,mine=-1,busy=false,last='',sentAt=0,solo=false;
 let mutes={v:[],c:[]};try{mutes=JSON.parse(localStorage.getItem('cc_mutes'))||mutes}catch(e){}
 const now=()=>Date.now()+offset,isOn=p=>p&&p.online&&now()-p.lastSeen<75000;
 const studio=()=>((S.companyName||user+' Studio')+(S.ssmRegistered?' SDN. BHD.':'')).slice(0,60);
@@ -29,7 +29,10 @@ function publish(force){if(!pid||dead||!online)return;const s=state(),j=JSON.str
  if(mine>=0&&plots_[mine]&&plots_[mine].ownerId===pid&&plots_[mine].companyName!==s.companyName)db.ref('plots/'+mine).update({companyName:s.companyName}).catch(fail);
  return p}
 async function connected(){last='';await publish(true);me.onDisconnect().update({online:false,lastSeen:TS});db.ref('rtc/'+pid).onDisconnect().remove();if(mine>=0)take(mine)}
-function join(){pid='u_'+user.toLowerCase();me=db.ref('presence/'+pid);ui_.classList.remove('h');
+async function join(){pid='u_'+user.toLowerCase();me=db.ref('presence/'+pid);
+ /* "Aiman" dan "aiman" kongsi ID awam: jangan rampas pemain yang sedang online */
+ try{const v=(await me.once('value')).val();if(v&&v.online&&v.username!==user){solo=true;toast('Nama "'+v.username+'" sedang online. Guna username lain untuk multiplayer.');return}}catch(e){console.warn(e)}
+ ui_.classList.remove('h');
  db.ref('.info/serverTimeOffset').on('value',s=>offset=s.val()||0);
  db.ref('.info/connected').on('value',s=>{online=!!s.val();if(online&&!dead)connected().catch(fail)});
  db.ref('presence').on('value',s=>{all=s.val()||{};const m=all[pid];
@@ -53,7 +56,7 @@ async function take(i){busy=true;const ref=db.ref('plots/'+i);
   toast('Plot '+(i+1)+' sudah diambil.');return false}
  catch(e){fail(e);return false}finally{busy=false}}
 const claim0=claim;
-claim=async p=>{if(busy||home)return;if(dead||!online)return toast('Tiada sambungan multiplayer. Cuba lagi.');if(await take(plots.indexOf(p))){claim0(p);paint()}};
+claim=async p=>{if(solo)return claim0(p);if(busy||home)return;if(dead||!online)return toast('Tiada sambungan multiplayer. Cuba lagi.');if(await take(plots.indexOf(p))){claim0(p);paint()}};
 const interact0=interact;
 interact=()=>{if(!home){const i=plots.findIndex(q=>Math.hypot(P.position.x-q.x,P.position.z-q.z)<3.5),q=i>=0&&locked(i);if(q)return{t:'Claimed by '+q.ownerName,go:()=>toast('Claimed by '+q.ownerName)}}return interact0()};
 const signs=[];
@@ -63,7 +66,8 @@ function paint(){plots.forEach((p,i)=>{const q=locked(i),text=q?q.companyName.to
 const map0=drawMap;
 drawMap=()=>{map0();const dot=(x,z,c,s)=>{mg.fillStyle=c;mg.fillRect(90+x*.69-s/2,90+z*.69-s/2,s,s)};
  plots.forEach((p,i)=>{if(locked(i))dot(p.x,p.z,'#ff4040',12)});for(const id in others)dot(others[id].a.position.x,others[id].a.position.z,'#00e5ff',6)};
-document.addEventListener('click',e=>{if(e.target.id!=='lo'||!pid||dead)return;leaveVoice();if(mine>=0){db.ref('plots/'+mine).remove();mine=-1}me.update({online:false,plotIdx:-1,lastSeen:TS})},true);
+window.mpLogout=()=>{if(!pid||dead||solo)return Promise.resolve();leaveVoice();dead=true;const t=[me.update({online:false,plotIdx:-1,lastSeen:TS})];
+ if(mine>=0){const r=db.ref('plots/'+mine);mine=-1;t.push(r.remove())}return Promise.all(t)};
 
 /* ===== REMOTE PLAYERS ===== */
 function spawn(d){const real=Math.random;let seed=hash(d.username)%2147483646+1,a;

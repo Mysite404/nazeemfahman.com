@@ -24,9 +24,14 @@ button{padding:9px 16px;margin:8px 6px 0 0;border:0;border-radius:4px;background
 #plist{right:8px;top:108px;width:min(290px,92vw);max-height:50vh;overflow:auto}
 .row{padding:8px;border-bottom:1px solid #fff2}.row i{display:inline-block;width:9px;height:9px;border-radius:50%;background:#888;margin-right:6px}.row i.on{background:#3ccf7a}
 .row div{display:flex;gap:4px;margin-top:6px}#mp .row button{font-size:11px;padding:4px 8px}.row.talk b{text-shadow:0 0 8px #35ffd0;color:#35ffd0}
-#cbtn{position:fixed;left:8px;bottom:44px;z-index:4}#badge:not(:empty){background:#e5484d;color:#fff;border-radius:9px;padding:0 6px}
+#cbtn{position:fixed;left:8px;bottom:60px;z-index:4}#badge:not(:empty){background:#e5484d;color:#fff;border-radius:9px;padding:0 6px}
 #cbtn.ping{animation:ping .5s 4}@keyframes ping{50%{filter:brightness(1.5) drop-shadow(0 0 10px #ffd45a)}}
-#chat{left:8px;bottom:92px;width:min(340px,92vw)}#log{height:220px;max-height:35vh;overflow-y:auto;overflow-wrap:anywhere;font-size:13px}#log p{margin:4px 0}#log a{color:#8fd8ff;cursor:pointer;font-weight:bold}
+#chat{left:8px;bottom:108px;width:min(340px,92vw)}#log{height:220px;max-height:35vh;overflow-y:auto;overflow-wrap:anywhere;font-size:13px}#log p{margin:4px 0}#log a{color:#8fd8ff;cursor:pointer;font-weight:bold}
 .at{background:#f2b63d44;color:#ffd45a;border-radius:8px;padding:0 5px}.at.me{background:#ffd45a;color:#17213a;box-shadow:0 0 10px #ffd45a}
 #ac{background:#1e2a48;border-radius:8px}#ac div{padding:5px 10px;cursor:pointer}#ac .sel{background:#f2b63d55}
 #vmic.talk{outline:3px solid #35ffd0}
+/* Skrin kecil: peta dikecilkan, kawalan multiplayer dipindah ke bawah */
+@media (max-width:700px){
+#map{width:120px;height:120px}#cc-cloud-badge{right:136px!important}
+#mpbar{top:auto;bottom:136px}#plist{top:auto;bottom:184px}
+}
