@@ -11,8 +11,31 @@ const firebaseConfig = {
   messagingSenderId: '789632795646',
   appId: '1:789632795646:web:18549305d8dee990e536af'
 };
-// Add a TURN server here for strict mobile/office networks.
-const ICE = { iceServers: [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302'] }] };
+/* ---- METERED.CA TURN: paste from your Metered dashboard ----
+   Copy the hostname too: it depends on plan and region
+   (free plans may show standard.relay.metered.ca). */
+const TURN_HOST = 'global.relay.metered.ca';
+const TURN_USER = 'YOUR_METERED_USERNAME';
+const TURN_PASS = 'YOUR_METERED_CREDENTIAL';
+const TURN_READY = !TURN_USER.startsWith('YOUR_') && !TURN_PASS.startsWith('YOUR_');
+const ICE = {
+  iceCandidatePoolSize: 10,
+  iceServers: [
+    { urls: ['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302'] },
+    ...(TURN_READY ? [{
+      urls: [
+        `turn:${TURN_HOST}:80`,                    // UDP
+        `turn:${TURN_HOST}:80?transport=tcp`,      // TCP
+        `turn:${TURN_HOST}:443`,                   // UDP
+        `turns:${TURN_HOST}:443?transport=tcp`     // TLS over TCP
+      ],
+      username: TURN_USER,
+      credential: TURN_PASS
+    }] : [])
+  ]
+};
+const log = (...args) => console.log('[meet]', ...args);
+if (!TURN_READY) console.warn('[meet] TURN is not configured: calls across networks may fail');
 const LEVELS = [{ h: 1080, br: 2500000 }, { h: 720, br: 1200000 }, { h: 480, br: 500000 }];
 
 const $ = id => document.getElementById(id);
@@ -106,9 +129,11 @@ function listen() {
     for (const [id, p] of Object.entries(people)) {
       if (id === me || !p.name) continue;
       addTile(id);
-      // The newer participant makes the offer, so offers never collide.
-      const iOffer = joinedAt > p.joinedAt || (joinedAt === p.joinedAt && me > id);
-      if (!peers[id] && iOffer) createPeer(id, true, Date.now());
+      // Only the lexicographically greater ID offers, so offers never collide.
+      if (!peers[id]) {
+        if (me > id) createPeer(id, true, Date.now());
+        else log('waiting for offer from', id);
+      }
     }
     // The last person's disconnect wipes the chat.
     const alone = Object.keys(people).length === 1 && people[me];
@@ -143,22 +168,46 @@ function listen() {
   });
 }
 
-const send = (to, cid, data) => ref.child('signals/' + to).push({ from: me, cid, ...data });
+const send = (to, cid, data) => {
+  log('send', data.sdp?.type || 'candidate', '->', to);
+  return ref.child('signals/' + to).push({ from: me, cid, ...data })
+    .catch(err => console.error('[meet] signal write failed', err));
+};
+const early = {}; // candidates that arrive before their peer connection exists
 
 function createPeer(id, offerer, cid) {
   const pc = new RTCPeerConnection(ICE);
-  const peer = peers[id] = { pc, cid, offerer, level: 0, good: 0, bad: 0, pending: [], streams: [], audio: [] };
-  pc.onicecandidate = e => e.candidate && send(id, cid, { candidate: e.candidate.toJSON() });
+  const peer = peers[id] = { pc, cid, offerer, level: 0, good: 0, bad: 0, pending: early[id + cid] || [], audio: [] };
+  delete early[id + cid];
+  log('new peer', id, offerer ? '(offerer)' : '(answerer)');
+  pc.onicecandidate = e => {
+    if (!e.candidate) return log('ICE gathering finished', id);
+    log('local candidate type:', e.candidate.type, e.candidate.protocol); // "relay" means TURN works
+    send(id, cid, { candidate: e.candidate.toJSON() });
+  };
+  pc.onicecandidateerror = e => console.warn('[meet] ICE server error', e.url, e.errorCode, e.errorText);
+  pc.oniceconnectionstatechange = () => log('iceConnectionState', id, pc.iceConnectionState);
+  pc.onsignalingstatechange = () => log('signalingState', id, pc.signalingState);
   pc.ontrack = e => {
     const i = pc.getTransceivers().indexOf(e.transceiver); // 0 mic, 1 video, 2 screen audio
     const stream = new MediaStream([e.track]);
-    if (i === 1) { addTile(id).video.srcObject = stream; return; }
+    log('ontrack', id, e.track.kind, 'slot', i);
+    if (i === 1) {
+      const video = addTile(id).video;
+      const play = () => video.play().catch(err => console.warn('[meet] video play:', err.name));
+      video.srcObject = stream;
+      e.track.onunmute = play; // fires when a camera or screen starts later
+      play();
+      syncUI();
+      return;
+    }
     const el = Object.assign(new Audio(), { srcObject: stream, autoplay: true, muted: deaf });
     peer.audio.push(el);
     el.play().catch(() => $('status').textContent = 'Tap anywhere to enable sound');
     if (i === 0) meter(id, e.track);
   };
   pc.onconnectionstatechange = () => {
+    log('connectionState', id, pc.connectionState);
     if (pc.connectionState === 'failed' && offerer) offer(id, true);
     syncUI();
   };
@@ -178,17 +227,22 @@ async function offer(id, iceRestart = false) {
 }
 
 async function onSignal({ from, cid, sdp, candidate }) {
+  log('received', sdp?.type || 'candidate', '<-', from);
   let peer = peers[from];
   if (sdp?.type === 'offer' && peer?.cid !== cid) { closePeer(from); peer = createPeer(from, false, cid); }
-  if (!peer || peer.cid !== cid) return;
+  if (!peer || peer.cid !== cid) {
+    if (candidate) (early[from + cid] ||= []).push(candidate);
+    return;
+  }
   const pc = peer.pc;
   if (candidate) {
-    if (pc.remoteDescription) await pc.addIceCandidate(candidate);
+    if (pc.remoteDescription) await addCandidate(pc, candidate);
     else peer.pending.push(candidate);
     return;
   }
   await pc.setRemoteDescription(sdp);
-  for (const c of peer.pending.splice(0)) await pc.addIceCandidate(c);
+  log('remote description set, flushing', peer.pending.length, 'candidates');
+  for (const c of peer.pending.splice(0)) await addCandidate(pc, c);
   if (sdp.type === 'offer') {
     const tracks = [micTrack, screenTrack || camTrack, screenAudio];
     for (const [i, t] of pc.getTransceivers().entries()) {
@@ -200,6 +254,9 @@ async function onSignal({ from, cid, sdp, candidate }) {
   }
   tune(peer);
 }
+
+// One bad candidate must not stop the rest of the handshake.
+const addCandidate = (pc, c) => pc.addIceCandidate(c).catch(err => console.warn('[meet] addIceCandidate:', err.message));
 
 function closePeer(id) {
   const peer = peers[id];
@@ -220,6 +277,8 @@ function addTile(id) {
   pin.onclick = () => { pinned = pinned === id ? null : id; syncUI(); };
   full.onclick = () => tile.requestFullscreen ? (document.fullscreenElement ? document.exitFullscreen() : tile.requestFullscreen()) : tile.video.webkitEnterFullscreen?.();
   tools.append(pin, full);
+  tile.video.setAttribute('autoplay', '');
+  tile.video.setAttribute('playsinline', '');
   tile.append(tile.video, make('div', 'avatar'), make('span', 'name'), make('span', 'quality'), tools);
   $('grid').append(tile);
   lucide.createIcons();
@@ -407,6 +466,7 @@ $('leave').onclick = async () => {
 setInterval(() => $('clock').textContent = new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }), 1000);
 document.addEventListener('click', () => {
   audioCtx?.resume();
+  for (const tile of $('grid').children) if (tile.video.srcObject) tile.video.play().catch(() => {});
   Object.values(peers).forEach(p => p.audio.forEach(a => a.paused && a.play().catch(() => {})));
   if ($('status').textContent.startsWith('Tap')) $('status').textContent = '';
 });
