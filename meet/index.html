@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Meet</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap">
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<main id="landing">
+  <form id="joinForm" class="glass card">
+    <h1>Meet</h1>
+    <input id="name" placeholder="Display name" maxlength="30" required autocomplete="nickname">
+    <button id="primary" class="primary">Create room</button>
+    <div id="codeRow" class="row">
+      <input id="code" placeholder="Room code" maxlength="6" autocapitalize="characters">
+      <button type="button" id="joinCode">Join</button>
+    </div>
+    <p id="error" role="alert"></p>
+  </form>
+</main>
+
+<section id="call" hidden>
+  <header><span id="clock"></span><b id="roomLabel"></b><span id="status"></span></header>
+  <div id="grid"></div>
+
+  <nav class="glass dock">
+    <button id="mic" title="Mute or unmute"><i data-lucide="mic"></i></button>
+    <button id="deaf" title="Deafen"><i data-lucide="headphones"></i></button>
+    <button id="cam" title="Camera"><i data-lucide="video"></i></button>
+    <button id="share" title="Share screen"><i data-lucide="monitor-up"></i></button>
+    <label id="audioOpt" title="Include system or tab audio"><input type="checkbox" id="shareAudio" checked>Audio</label>
+    <button id="chatBtn" title="Chat"><i data-lucide="message-square"></i><em id="badge" hidden></em></button>
+    <button id="invite" title="Invite"><i data-lucide="link"></i></button>
+    <button id="leave" class="danger" title="Leave call"><i data-lucide="phone-off"></i></button>
+  </nav>
+
+  <aside id="chat" class="glass">
+    <div class="row between"><h2>Chat</h2><button id="closeChat" title="Close"><i data-lucide="x"></i></button></div>
+    <div id="messages"></div>
+    <form id="chatForm" class="row">
+      <input id="msg" placeholder="Send a message" maxlength="1000" autocomplete="off">
+      <button class="primary" title="Send"><i data-lucide="send"></i></button>
+    </form>
+  </aside>
+</section>
+
+<div id="modal" hidden>
+  <div class="glass card" role="dialog" aria-modal="true">
+    <h2 id="modalTitle">Room created</h2>
+    <input id="link" readonly>
+    <button id="copy" class="primary">Copy link</button>
+    <button id="nativeShare">Share</button>
+    <button id="closeModal">Done</button>
+  </div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lucide@0.468.0/dist/umd/lucide.min.js"></script>
+<script src="./app.js"></script>
+</body>
+</html>
