@@ -23,8 +23,9 @@ function authScreen(){
 
 /* ===== AUDIO ===== */
 let ac;
-function tone(f,d,t=0,type='square'){const o=ac.createOscillator(),g=ac.createGain(),s=ac.currentTime+t;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(.06,s);g.gain.exponentialRampToValueAtTime(.001,s+d);o.connect(g);g.connect(ac.destination);o.start(s);o.stop(s+d)}
-function sfx(n){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume();
+const CC=Object.assign({sfx:true,sfxVol:1,music:false,musicVol:.5,preset:'Quality',dyn:true,shadows:true,fx:false},(()=>{try{return JSON.parse(localStorage.getItem('cc_settings'))||{}}catch(e){return{}}})());
+function tone(f,d,t=0,type='square'){const o=ac.createOscillator(),g=ac.createGain(),s=ac.currentTime+t;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(.06*CC.sfxVol+.0001,s);g.gain.exponentialRampToValueAtTime(.001,s+d);o.connect(g);g.connect(ac.destination);o.start(s);o.stop(s+d)}
+function sfx(n){if(!CC.sfx||!CC.sfxVol)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume();
  if(n=='click')tone(500,.05);if(n=='shutter'){tone(1800,.03);tone(900,.05,.07)}
  if(n=='cash')[988,1319,1760].forEach((f,i)=>tone(f,.2,i*.08,'sine'));
  if(n=='fanfare')[523,659,784,1047,1047].forEach((f,i)=>tone(f,.3,i*.13,'triangle'))}catch(e){}}
@@ -177,7 +178,7 @@ function cycle(){day=day<.4?.48:day<.6?.75:.13}
 let yaw=0,pitch=.4,drag=false,walk=0,held,heldT=0,mouse=false;
 function hit(x,z){return walls.concat(baseWalls).filter(a=>x>a.x1-.5&&x<a.x2+.5&&z>a.z1-.5&&z<a.z2+.5&&P.position.y<a.h-.15&&P.position.y+1.8>a.y0)}
 function move(dx,dz){const p=P.position,was=hit(p.x,p.z),ok=(x,z)=>hit(x,z).every(a=>was.includes(a));if(ok(p.x+dx,p.z))p.x=Math.max(-395,Math.min(395,p.x+dx));if(ok(p.x,p.z+dz))p.z=Math.max(-395,Math.min(395,p.z+dz))}
-addEventListener('keydown',e=>{if(/INPUT|TEXTAREA/.test(e.target.tagName))return;keys[e.code]=true; // MP PATCH
+addEventListener('keydown',e=>{if(/INPUT|TEXTAREA/.test(e.target.tagName)||e.target.isContentEditable)return;keys[e.code]=true; // MP PATCH
 
  if(e.code=='Space'){e.preventDefault();if(ui=='edit'&&!e.repeat)cut();else if(!ui&&!rec&&!drv&&grounded&&!e.repeat){vy=7.5;grounded=false}}
  if(!ui){if(e.key=='+'||e.key=='=')setZoom(-1);if(e.key=='-')setZoom(1);if(e.code=='KeyT')cycle()}
@@ -238,13 +239,13 @@ let hrTab='all';const hrOpen=new Set();
 function newName(f){const used=new Set(everyone().map(s=>s.n)),l=f?FEMALE:MALE;let n;do{n=l[Math.random()*l.length|0]+' '+'ABCDHIKLMNRSTY'[Math.random()*14|0]+'.'}while(used.has(n));return n}
 function hr(){if(!S||rec||(ui&&ui!=='hr'))return;const reg=S.ssmRegistered,T=team(),keys=Object.keys(ROLES).filter(k=>hrTab=='all'||ROLES[k][4]==hrTab),rm=n=>'RM '+Math.floor(n).toLocaleString();S.day=S.day||0;
  const card=k=>{const[n,lo,hi,max]=ROLES[k],l=T[k]||[],full=!reg||l.length>=max;return`<div class="role${l.length?' on':''}"><b>${n}</b><div>Hired: ${l.length} / ${max} · Effect ${Math.round(eff(k)*100)}% · ${rm(l.reduce((a,s)=>a+s.sal,0))}/mo</div>`+['Junior','Mid','Senior'].map((g,j)=>`<button id="h_${k}_${j}" ${full?'disabled':''}>+ ${g}<br>${rm([lo,(lo+hi)/2,hi][j])}</button>`).join('')+(l.length?`<details data-k="${k}" ${hrOpen.has(k)?'open':''}><summary>Manage Team</summary><button id="t_${k}">Train All (${rm(2000*l.filter(s=>s.sk<5).length)})</button>`+l.map((s,i)=>`<p>${s.n} · ${s.f?'F':'M'} · ★${s.sk} · Mood ${s.mood|0} · Motivation ${s.mot|0}<br><button id="c_${k}_${i}">Coffee RM 150</button><button id="f_${k}_${i}">Fire</button></p>`).join('')+'</details>':'')+'</div>'};
- modal(`<h2>HR & Staff</h2><p class="kpi"><span>Staff ${count()}</span><span>Payroll ${rm(payroll())}/mo</span><span>Due in ${30-S.day%30} days</span><span>Available ${rm(S.cash+S.bank)}</span></p><p>Hire 2+ Cameramen to unlock Hands-Off Producer Mode.</p><div>${[['all','All'],['post','Post & VFX'],['biz','Creative & Biz'],['cam','Camera & Lighting'],['snd','Sound & Logistics']].map(([k,n])=>`<button id="tab_${k}" class="${hrTab==k?'':'g'}">${n}</button>`).join('')}</div>${reg?'':'<p class="warn">Register SDN. BHD. to hire.</p><button id="go">Go to Menara SSM</button>'}${S.due?`<p class="warn">Payroll overdue: ${rm(S.due)}</p><button id="od">Pay Salaries</button>`:''}<div class="grid">${keys.map(card).join('')}</div><details><summary>Payroll ledger</summary>${(S.payrollLog||[]).map(x=>`<p>Day ${x.d}: ${rm(x.n)} ${x.ok?'paid':'unpaid'}</p>`).join('')||'<p>No payroll yet.</p>'}</details><button id="x">Close</button>`,'hr');
+ modal(`<h2>HR & Staff</h2><p class="kpi"><span>Staff ${count()} / ${maxStaffCapacity()}</span><span>Payroll ${rm(payroll())}/mo</span><span>Due in ${30-S.day%30} days</span><span>Available ${rm(S.cash+S.bank)}</span></p><p>Hire 2+ Cameramen to unlock Hands-Off Producer Mode.</p><div>${[['all','All'],['post','Post & VFX'],['biz','Creative & Biz'],['cam','Camera & Lighting'],['snd','Sound & Logistics']].map(([k,n])=>`<button id="tab_${k}" class="${hrTab==k?'':'g'}">${n}</button>`).join('')}</div>${reg?'':'<p class="warn">Register SDN. BHD. to hire.</p><button id="go">Go to Menara SSM</button>'}${S.due?`<p class="warn">Payroll overdue: ${rm(S.due)}</p><button id="od">Pay Salaries</button>`:''}<div class="grid">${keys.map(card).join('')}</div><details><summary>Payroll ledger</summary>${(S.payrollLog||[]).map(x=>`<p>Day ${x.d}: ${rm(x.n)} ${x.ok?'paid':'unpaid'}</p>`).join('')||'<p>No payroll yet.</p>'}</details><button id="x">Close</button>`,'hr');
  const c=$('modal').firstChild;c.classList.add('hr-wide');const again=()=>{const y=c.scrollTop;changed();hr();$('modal').firstChild.scrollTop=y};btn('x',close);
  c.querySelectorAll('details[data-k]').forEach(d=>d.ontoggle=()=>d.open?hrOpen.add(d.dataset.k):hrOpen.delete(d.dataset.k));
  for(const k of['all','post','biz','cam','snd'])btn('tab_'+k,()=>{hrTab=k;hr()});
  if(!reg)btn('go',()=>{P.position.set(STOPS[0][1],0,STOPS[0][2]);close()});
  if(S.due)btn('od',()=>{if(!pay(S.due))return toast('Not enough money yet.');S.payrollLog=[{d:S.day,n:S.due,ok:true},...(S.payrollLog||[])].slice(0,6);S.due=0;again()});
- for(const k of keys){const[,lo,hi,max]=ROLES[k],l=T[k]||[];[0,1,2].forEach(j=>btn(`h_${k}_${j}`,()=>{if(!reg||l.length>=max)return;const f=Math.random()<.5;(T[k]=T[k]||[]).push({n:newName(f),f,sal:[lo,(lo+hi)/2,hi][j],sk:[2,3,5][j],mood:80,mot:80});again()}));
+ for(const k of keys){const[,lo,hi,max]=ROLES[k],l=T[k]||[];[0,1,2].forEach(j=>btn(`h_${k}_${j}`,()=>{if(!reg||l.length>=deptMax(k)||count()>=maxStaffCapacity())return toast('Studio penuh — upgrade studio / buka tingkat atas untuk tambah staf');const f=Math.random()<.5;(T[k]=T[k]||[]).push({n:newName(f),f,sal:[lo,(lo+hi)/2,hi][j],sk:[2,3,5][j],mood:80,mot:80});again()}));
   if(l.length)btn('t_'+k,()=>{for(const s of l)if(s.sk<5&&pay(2000))s.sk=Math.min(5,s.sk+.5);again()});
   l.forEach((s,i)=>{btn(`c_${k}_${i}`,()=>{if(pay(150)){s.mood=Math.min(100,s.mood+20);s.mot=Math.min(100,s.mot+15)}again()});let sure=false;btn(`f_${k}_${i}`,()=>{if(!sure){sure=true;$(`f_${k}_${i}`).textContent='Confirm fire?';return}l.splice(i,1);again()})})}}
 setInterval(()=>{if(!S||!user||!S.ssmRegistered)return;S.day=(S.day||0)+1;const slow=eff('director')?.3:.7;for(const s of everyone()){s.mood=Math.max(10,s.mood-slow);s.mot=Math.max(10,s.mot-slow)}
@@ -731,3 +732,38 @@ setInterval(()=>{const a=S&&user&&S.activeShoot;mon.classList.toggle('h',!a);if(
  const q=quality(a),f=v=>String(v/60|0).padStart(2,'0')+':'+String(v%60).padStart(2,'0');$('pinfo').textContent=`${f(a.len-a.left)} / ${f(a.len)} · Crew ${crew.length} · Quality ${q}`;
  if(a.left<=0){S.activeShoot=null;S.boost=a.b;S.paid=a.paid;S.cine=[q,q,q,q,q];if(eff('editor'))S.edit=Math.min(100,Math.round(40+eff('editor')*40+eff('vfx')*8+eff('colorist')*8));else S.raw=1;clearSet();sfx('fanfare');toast("IT'S A WRAP! "+(S.edit?'Editors finished the cut.':'Footage is ready to edit.'));hud()}
  if(!S.activeShoot||a.left%5===0)save()},1000); // MP PATCH
+/* ===== STAFF CAPACITY ===== */
+function maxStaffCapacity(){const l=S&&S.level||1;return l<5?4:l<10?12:l<15?30:l<20?45:l<25?70:l<30?90:110}
+function deptMax(k){return Math.max(1,Math.min(ROLES[k][3],Math.ceil(ROLES[k][3]*maxStaffCapacity()/100)))}
+const migrate0=migrate;
+migrate=()=>{migrate0();S.rebirths=S.rebirths||0;S.capacity=maxStaffCapacity();S.cinemaUnlocked=(S.level||1)>=20};
+const hud1=hud;
+hud=()=>{hud1();if(!S)return;S.capacity=maxStaffCapacity();S.cinemaUnlocked=S.level>=20;
+ $('hud').insertAdjacentHTML('beforeend',(S.ssmRegistered?`<span>Staff <b>${count()} / ${S.capacity}</b></span>`:'')+'<button onclick="ccSettings()">⚙ Settings</button>')};
+
+/* ===== AUDIO, GRAPHICS, SETTINGS ===== */
+let musicGain=null,dynScale=1,frames=0,fpsAt=performance.now(),chord=0;
+function applySettings(){try{localStorage.setItem('cc_settings',JSON.stringify(CC))}catch(e){}
+ const base={'DLSS-Off':1,Ultra:1,Quality:.85,Balanced:.72,Performance:.58}[CC.preset]||.85,max=Math.min(devicePixelRatio,CC.preset=='Ultra'?2:1.5);
+ R.setPixelRatio(Math.max(.5,max*base*(CC.dyn?dynScale:1)));R.setSize(innerWidth,innerHeight);sun.castShadow=CC.shadows;
+ fxEl.style.display=CC.fx?'block':'none';if(musicGain)musicGain.gain.value=CC.music?CC.musicVol*.05:0}
+const fxEl=document.body.appendChild(document.createElement('div'));fxEl.id='ccfx';
+function startMusic(){if(musicGain||!CC.music)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume();musicGain=ac.createGain();musicGain.connect(ac.destination);applySettings();
+ const play=()=>{if(!CC.music||document.hidden)return;const notes=[[262,330,392],[220,262,330],[175,220,262],[196,247,294]][chord++%4];
+  for(const f of notes){const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.frequency.value=f;g.gain.setValueAtTime(.001,t);g.gain.linearRampToValueAtTime(.3,t+1.2);g.gain.linearRampToValueAtTime(.001,t+4.2);o.connect(g);g.connect(musicGain);o.start(t);o.stop(t+4.3)}};
+ play();setInterval(play,4000)}catch(e){}}
+addEventListener('pointerdown',startMusic);
+(function tick(now){requestAnimationFrame(tick);frames++;if(now-fpsAt<2000)return;const fps=frames*1000/(now-fpsAt);frames=0;fpsAt=now;
+ if(!CC.dyn||document.hidden)return;const next=fps<45?Math.max(.6,dynScale-.1):fps>56?Math.min(1,dynScale+.05):dynScale;if(next!==dynScale){dynScale=next;applySettings()}})(performance.now());
+function ccSettings(tab='audio'){if(!S||rec||(ui&&ui!=='settings'&&ui!=='pause'))return;
+ const tog=(k,n)=>`<label class="opt">${n}<input type="checkbox" id="c_${k}" ${CC[k]?'checked':''}></label>`,sl=(k,n)=>`<label class="opt">${n}<input type="range" id="c_${k}" min="0" max="1" step=".05" value="${CC[k]}"></label>`;
+ const body=tab=='audio'?tog('music','Music')+sl('musicVol','Music volume')+tog('sfx','Sound FX')+sl('sfxVol','SFX volume'):
+  tab=='graphics'?`<label class="opt">Preset<select id="c_preset">${['DLSS-Off','Quality','Balanced','Performance','Ultra'].map(p=>`<option ${CC.preset==p?'selected':''}>${p}</option>`).join('')}</select></label>`+tog('dyn','Dynamic resolution')+tog('shadows','Shadows')+tog('fx','Film grain & vignette')+'<p><small>Browser tidak boleh guna DLSS sebenar. Ini penskalaan resolusi sahaja.</small></p>':
+  `<p>${esc(user)} · Reborn ${S.rebirths||0}</p><p class="warn">AMARAN: Reborn memadam cash, bank, tier, level, staf, video, kereta, shoot dan kemajuan studio secara KEKAL, termasuk cloud save.</p><label class="opt">Saya faham<input type="checkbox" id="sure"></label><input id="word" placeholder="Taip RESET"><button id="reborn" class="danger">Confirm Reborn</button>`;
+ modal(`<div class="rbxhead"><h2>Settings</h2><button id="x">✕</button></div><div class="tabs">${[['audio','Audio'],['graphics','Graphics'],['account','Account / Reborn']].map(([k,n])=>`<button id="t_${k}" class="${k==tab?'on':''}">${n}</button>`).join('')}</div>${body}`,'settings');
+ $('modal').firstChild.classList.add('rbx');btn('x',close);for(const k of['audio','graphics','account'])btn('t_'+k,()=>ccSettings(k));
+ for(const k in CC){const el=$('c_'+k);if(el)el.onchange=()=>{CC[k]=el.type=='checkbox'?el.checked:el.type=='range'?+el.value:el.value;if(k=='preset'||k=='dyn')dynScale=1;applySettings();startMusic()}}
+ if(tab=='account')btn('reborn',()=>{if(!$('sure').checked||$('word').value.trim()!=='RESET')return toast('Tanda kotak dan taip RESET dahulu.');
+  S=users['u_'+user].save={gender:S.gender,cash:0,bank:0,tier:1,level:1,gear:false,raw:0,edit:0,videos:[],staff:{},rebirths:(S.rebirths||0)+1};migrate();save();
+  close();pause();$('lo').click()})}
+applySettings();

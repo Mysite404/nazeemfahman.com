@@ -35,3 +35,12 @@ button{padding:9px 16px;margin:8px 6px 0 0;border:0;border-radius:4px;background
 #map{width:120px;height:120px}#cc-cloud-badge{right:136px!important}
 #mpbar{top:auto;bottom:136px}#plist{top:auto;bottom:184px}
 }
+/* ===== Settings (gaya Roblox) ===== */
+.card.rbx{background:#191b1ff2;border:1px solid #fff2;border-image:none;border-radius:12px;width:min(520px,94vw);backdrop-filter:blur(12px)}
+.rbxhead{display:flex;justify-content:space-between;align-items:center}.rbx button{background:#393b3d;color:#fff}
+.tabs{display:flex;border-bottom:1px solid #fff2;margin-bottom:8px}.rbx .tabs button{flex:1;margin:0;background:none;border-radius:0;border-bottom:3px solid transparent}.rbx .tabs button.on{border-bottom-color:#fff}
+.opt{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 4px;border-bottom:1px solid #ffffff14}
+.rbx input,.rbx select{width:auto;margin:0;accent-color:#00a2ff}.rbx input#word{width:100%;margin:8px 0}.rbx select{padding:6px;border-radius:6px}
+.rbx input[type=checkbox]{width:22px;height:22px}.rbx button.danger{background:#d93636}
+#toast{z-index:9!important}
+#ccfx{display:none;position:fixed;inset:0;pointer-events:none;z-index:1;background:radial-gradient(transparent 55%,#0008),repeating-radial-gradient(circle at 17% 32%,#fff1 0 1px,transparent 1px 3px);mix-blend-mode:multiply}
