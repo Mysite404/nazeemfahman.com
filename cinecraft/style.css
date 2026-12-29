@@ -44,3 +44,7 @@ button{padding:9px 16px;margin:8px 6px 0 0;border:0;border-radius:4px;background
 .rbx input[type=checkbox]{width:22px;height:22px}.rbx button.danger{background:#d93636}
 #toast{z-index:9!important}
 #ccfx{display:none;position:fixed;inset:0;pointer-events:none;z-index:1;background:radial-gradient(transparent 55%,#0008),repeating-radial-gradient(circle at 17% 32%,#fff1 0 1px,transparent 1px 3px);mix-blend-mode:multiply}
+/* ===== Voice gate, Admin, pemilih mikrofon ===== */
+.gate{position:fixed;inset:0;z-index:20;background:#0b1022e6;display:flex;align-items:center;justify-content:center}
+.admin{background:#d93636;color:#fff;border-radius:6px;padding:0 6px;font-size:11px}
+#vmic-select{max-width:160px;border-radius:6px;background:#10203a;color:#fff;border:1px solid #fff3;padding:4px}

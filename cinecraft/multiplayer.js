@@ -95,7 +95,7 @@ let prev=performance.now();
 let shown='';
 function list(){if($('plist').classList.contains('h'))return;
  const h=Object.entries(all).sort((a,b)=>isOn(b[1])-isOn(a[1])||a[1].username.localeCompare(b[1].username)).map(([id,d])=>{const n=Object.keys(plots_).find(i=>plots_[i].ownerId===id);
-  return`<div class="row" data-row="${id}"><b><i class="${isOn(d)?'on':''}"></i>${esc(d.username)}${id===pid?' (you)':''}</b> ${isOn(d)?'Online':'Offline · Last seen '+Math.max(0,(now()-d.lastSeen)/6e4|0)+'m ago'}<br><small>${esc(d.companyName||'')} · Lv ${+d.level||1}${n!==undefined?' · Plot '+(+n+1):''}</small>${id===pid?'':`<div><button data-a="at" data-id="${id}">@</button><button data-a="v" data-id="${id}">${mutes.v.includes(id)?'Unmute':'Mute'} voice</button><button data-a="c" data-id="${id}">${mutes.c.includes(id)?'Unmute':'Mute'} chat</button></div>`}</div>`}).join('');
+  return`<div class="row" data-row="${id}"><b><i class="${isOn(d)?'on':''}"></i>${esc(d.username)}${id===pid?' (you)':''}${isAdmin(d.username)?' <span class="admin">ADMIN</span>':''}</b>${tools(id,d)} ${isOn(d)?'Online':'Offline · Last seen '+Math.max(0,(now()-d.lastSeen)/6e4|0)+'m ago'}<br><small>${esc(d.companyName||'')} · Lv ${+d.level||1}${n!==undefined?' · Plot '+(+n+1):''}</small>${id===pid?'':`<div><button data-a="at" data-id="${id}">@</button><button data-a="v" data-id="${id}">${mutes.v.includes(id)?'Unmute':'Mute'} voice</button><button data-a="c" data-id="${id}">${mutes.c.includes(id)?'Unmute':'Mute'} chat</button></div>`}</div>`}).join('');
  if(h!==shown)$('plist').innerHTML=shown=h}
 $('plist').onclick=e=>{const{a,id}=e.target.dataset;if(!a)return;if(a==='at')return mention(all[id].username);
  const m=mutes[a],i=m.indexOf(id);i<0?m.push(id):m.splice(i,1);try{localStorage.setItem('cc_mutes',JSON.stringify(mutes))}catch(x){}list();render()};
@@ -152,7 +152,7 @@ async function handle(from,m){const d=JSON.parse(m.data);if(!mic||d.to!==sid||!a
 function onSignal(s){s.forEach(f=>{f.forEach(c=>{if(seen.has(c.key))return;seen.add(c.key);const m=c.val(),from=f.key;queue=queue.then(()=>handle(from,m)).catch(e=>console.warn('rtc',e));c.ref.remove()})})}
 async function joinVoice(){if(joining||mic||dead)return;joining=true;
  try{ctx=ctx||new(window.AudioContext||window.webkitAudioContext)();ctx.resume();
-  mic=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
+  mic=listenOnly?ctx.createMediaStreamDestination().stream:await navigator.mediaDevices.getUserMedia({audio:audioOpts(micId()?{ideal:micId()}:null)});
   myAn=analyser(ctx.createMediaStreamSource(mic));
   for(const id in all)if(id!==pid&&isOn(all[id]))send(id,'ice',{hello:1})}
  catch(e){toast(e.name==='NotAllowedError'?'Kebenaran mikrofon ditolak.':'Mikrofon tidak tersedia.')}
@@ -213,4 +213,46 @@ let before=performance.now();
 
 const logout0=window.mpLogout;
 window.mpLogout=()=>{const gone=pid&&!dead&&!solo?sref().remove().catch(e=>console.warn(e)):null;return Promise.all([gone,logout0()])};
+
+/* ===== VOICE GATE & MIKROFON ===== */
+let listenOnly=false;
+const micId=()=>{try{return localStorage.getItem('cc_mic_id')}catch(e){return null}};
+function audioOpts(deviceId){return{echoCancellation:true,noiseSuppression:true,autoGainControl:true,...(deviceId?{deviceId}:{})}}
+const micSel=document.createElement('select');micSel.id='vmic-select';$('mpbar').appendChild(micSel);
+async function devices(){if(!navigator.mediaDevices||!navigator.mediaDevices.enumerateDevices)return;const l=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='audioinput');
+ micSel.innerHTML=l.map((d,i)=>`<option value="${esc(d.deviceId)}">${esc(d.label||'Mikrofon '+(i+1))}</option>`).join('');if(l.some(d=>d.deviceId===micId()))micSel.value=micId()}
+micSel.onchange=async()=>{const id=micSel.value;try{localStorage.setItem('cc_mic_id',id)}catch(e){}if(!mic)return;
+ try{const ns=await navigator.mediaDevices.getUserMedia({audio:audioOpts(id?{exact:id}:null)}),t=ns.getAudioTracks()[0];t.enabled=listenOnly||mic.getAudioTracks()[0].enabled;
+  for(const k in peers){const s=peers[k].pc.getSenders().find(s=>s.track&&s.track.kind==='audio');if(s)await s.replaceTrack(t)}
+  mic.getTracks().forEach(x=>x.stop());mic=ns;listenOnly=false;myAn=analyser(ctx.createMediaStreamSource(ns));voiceUI()}catch(e){toast('Mikrofon gagal ditukar: '+e.name)}};
+if(navigator.mediaDevices&&navigator.mediaDevices.addEventListener)navigator.mediaDevices.addEventListener('devicechange',devices);
+const screen=html=>{const d=document.body.appendChild(document.createElement('div'));d.className='gate';d.innerHTML='<div class="card">'+html+'</div>';document.exitPointerLock&&document.exitPointerLock();for(const k in keys)keys[k]=false;return d};
+addEventListener('keydown',e=>{if(document.querySelector('.gate')&&!['Tab','Enter','Space'].includes(e.code)){e.stopImmediatePropagation();e.preventDefault()}},true);
+const unlock=d=>{d.remove();if(ui==='gate')ui=null};
+async function tryJoin(d){await joinVoice();if(mic){unlock(d);devices();return}
+ d.innerHTML='<div class="card"><h2>Mikrofon tidak tersedia</h2><button id="vr">Retry Mic</button><button id="vl">Listen-Only</button><button id="vs">Main tanpa suara</button></div>';
+ $('vr').onclick=()=>tryJoin(d);$('vl').onclick=async()=>{listenOnly=true;await joinVoice();unlock(d)};$('vs').onclick=()=>unlock(d)}
+const gateWait=setInterval(()=>{if(!pid||solo||dead||!S||ui)return;clearInterval(gateWait);ui='gate';
+ const d=screen('<h2>Garis Panduan Voice Chat</h2><p>• Hormati pemain lain.<br>• Tiada spam, NSFW atau ucapan benci.<br>• Guna mute jika perlu.</p><button id="va">Agree & Join Voice</button>');
+ $('va').onclick=()=>{$('va').disabled=true;tryJoin(d)}},500);
+
+/* ===== ADMIN, TINDAKAN PEMAIN, DUIT ===== */
+function isAdmin(n){return String(n).toLowerCase()==='nazeemfahman'}
+function tools(id,d){if(id===pid)return'';return`<div><button data-x="pay" data-id="${esc(id)}">Send RM</button>${isAdmin(user)&&!isAdmin(d.username)?`<button data-x="warn" data-id="${esc(id)}">Warn</button><button data-x="kick" data-id="${esc(id)}">Kick</button>`:''}</div>`}
+function moderate(id,kick){if(!isAdmin(user))return;const why=prompt((kick?'Sebab KICK':'Sebab amaran')+' (spam / kata kesat / gangguan)','spam');if(!why)return;
+ db.ref('moderation/'+id).transaction(c=>({warnCount:((c&&c.warnCount)||0)+(kick?0:1),lastReason:why.slice(0,120),kickedAt:kick?now():(c&&c.kickedAt)||0,by:user,ts:now()})).then(()=>toast('Dihantar.'),fail)}
+function send$(id){const to=all[id];if(!to)return;const n=Math.floor(+prompt('Jumlah RM (10 – 100,000). Fi 2%.'));if(!(n>=10&&n<=100000))return toast('Jumlah tidak sah.');
+ const total=n+Math.ceil(n*.02);if(S.cash+S.bank<total)return toast('Duit tak cukup.');const note=(prompt('Nota (pilihan)')||'').slice(0,80);
+ if(!confirm(`Hantar RM ${n} kepada ${to.username}? Jumlah ditolak RM ${total}.`)||S.cash+S.bank<total)return;
+ const c=Math.min(S.cash,total);S.cash-=c;S.bank-=total-c;save();hud();
+ db.ref('transfers/'+id).push().transaction(cur=>cur?undefined:{from:pid,fromName:user,amount:n,note,claimed:false,ts:TS},undefined,false)
+  .then(r=>{if(!r.committed)throw new Error('gagal');toast('RM '+n+' dihantar kepada '+to.username)}).catch(e=>{S.cash+=c;S.bank+=total-c;save();hud();fail(e)})}
+$('plist').addEventListener('click',e=>{const{x,id}=e.target.dataset;if(x==='pay')send$(id);else if(x)moderate(id,x==='kick')});
+function onMod(v){if(!v)return;const k='cc_mod_'+pid,left=v.kickedAt&&now()-v.kickedAt<600000;let last=0;try{last=+localStorage.getItem(k)||0;localStorage.setItem(k,v.ts)}catch(e){}
+ if(left){if(dead&&ui==='gate')return;save();window.mpLogout();ui='gate';document.querySelectorAll('.gate').forEach(x=>x.remove());const d=screen(`<h2>Anda di-kick</h2><p>${esc(v.lastReason)}</p><p>Cuba semula selepas 10 minit.</p><button id="rl">Reload</button>`);$('rl').onclick=()=>location.reload()}
+ else if(v.ts>last&&v.warnCount){sfx('shutter');setTimeout(()=>sfx('shutter'),250);toast(`⚠ AMARAN ${v.warnCount}: ${v.lastReason}`);const d=screen(`<h2>⚠ Amaran ${+v.warnCount}</h2><p>${esc(v.lastReason)}</p><button id="ok">Faham</button>`),was=ui;ui='gate';$('ok').onclick=()=>{d.remove();ui=was==='gate'?'gate':null}}}
+const social=setInterval(()=>{if(!pid||solo||!S)return;clearInterval(social);
+ db.ref('moderation/'+pid).on('value',s=>onMod(s.val()),e=>console.warn('moderation: semak Rules',e));
+ db.ref('transfers/'+pid).on('child_added',s=>{if(dead||s.val().claimed)return;s.ref.transaction(c=>c===null?c:c.claimed?undefined:{...c,claimed:true},(e,ok,snap)=>{const t=snap&&snap.val();if(e||!ok||!t)return;const a=Math.floor(t.amount);if(!(a>=10&&a<=100000))return;
+  S.bank+=a;S.txLog=[...(S.txLog||[]),{from:t.fromName,a,ts:t.ts}].slice(-20);save();hud();toast(`💸 ${t.fromName} hantar RM ${a}${t.note?': '+t.note:''}`)},false)},e=>console.warn('transfers: semak Rules',e))},600);
 })();

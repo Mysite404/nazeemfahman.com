@@ -178,7 +178,7 @@ function cycle(){day=day<.4?.48:day<.6?.75:.13}
 let yaw=0,pitch=.4,drag=false,walk=0,held,heldT=0,mouse=false;
 function hit(x,z){return walls.concat(baseWalls).filter(a=>x>a.x1-.5&&x<a.x2+.5&&z>a.z1-.5&&z<a.z2+.5&&P.position.y<a.h-.15&&P.position.y+1.8>a.y0)}
 function move(dx,dz){const p=P.position,was=hit(p.x,p.z),ok=(x,z)=>hit(x,z).every(a=>was.includes(a));if(ok(p.x+dx,p.z))p.x=Math.max(-395,Math.min(395,p.x+dx));if(ok(p.x,p.z+dz))p.z=Math.max(-395,Math.min(395,p.z+dz))}
-addEventListener('keydown',e=>{if(/INPUT|TEXTAREA/.test(e.target.tagName)||e.target.isContentEditable)return;keys[e.code]=true; // MP PATCH
+addEventListener('keydown',e=>{if(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)||e.target.isContentEditable)return;keys[e.code]=true; // MP PATCH
 
  if(e.code=='Space'){e.preventDefault();if(ui=='edit'&&!e.repeat)cut();else if(!ui&&!rec&&!drv&&grounded&&!e.repeat){vy=7.5;grounded=false}}
  if(!ui){if(e.key=='+'||e.key=='=')setZoom(-1);if(e.key=='-')setZoom(1);if(e.code=='KeyT')cycle()}
@@ -199,6 +199,7 @@ function hud(){if(!S)return;const t=TIERS[S.tier];
  $('obj').innerHTML='<b>Current objective</b><p>'+o+'</p>'}
 function interact(){const p=P.position,d=(x,z)=>Math.hypot(p.x-x,p.z-z);
  if(home&&hrAt&&d(hrAt.x,hrAt.z)<2.4)return{t:'HR & Payroll Desk',go:hr};
+ if(d(-50,-5)<3.5)return{t:'Masuk Kedai Kamera',go:()=>cameraShop()};
  const bs=STOPS.find(b=>d(b[1],b[2])<3.5);if(bs)return{t:'Pondok Bas: fast travel (RM 2)',go:busMenu};
  if(!home){const q=plots.find(q=>d(q.x,q.z)<3.5);return q&&{t:'Claim this plot',go:()=>claim(q)}}
  for(const k in ST){const w=world(ST[k][0],ST[k][1]);if(d(w.x,w.z)<2.3)return{
@@ -220,7 +221,7 @@ function pc(){
  if(S.raw){game={hits:[],x:0,v:1,z:.2+Math.random()*.5};modal('<h2>Cut the footage</h2><p>Press Space or Cut when the white line is in the green area. Make 5 cuts.</p><div id="bar"><div id="zone"></div><div id="mark"></div></div><p id="cn">Cuts: 0 / 5</p><button id="ct">Cut</button>','edit');$('zone').style.cssText=`left:${game.z*100}%;width:18%`;$('ct').onclick=cut}
  else if(S.edit){const a=['I Tried','The Truth About','24 Hours at','Secrets of','We Filmed'],b=['a Haunted Fountain','Sunset Hill','the Neon Plaza','Indie Filmmaking','a RM 1 Movie'],r=x=>x[Math.random()*5|0];
   modal(`<h2>Upload video</h2><p>Edit quality: ${S.edit}/100</p><input id="ti" maxlength="60" value="${r(a)} ${r(b)}"><button id="go">Upload & Monetize</button><button id="x">Close</button>`,'up');btn('x',close);
-  btn('go',()=>{const views=Math.round(400*TIERS[S.tier].m*(.4+S.edit/60)*(S.boost||1)*(.85+Math.random()*.3)),likes=Math.round(views*(.02+S.edit/1500)),res=result(),rev=Math.round(S.paid?{3:12000,4:70000,5:250000}[S.paid]*res.m*(.5+S.edit/200):views*.2*(S.tier>1?Math.min(res.m,1.2):1)),title=$('ti').value.trim()||'Untitled';
+  btn('go',()=>{const views=Math.round(400*TIERS[S.tier].m*(.4+S.edit/60)*(S.boost||1)*gearMult()*(.85+Math.random()*.3)),likes=Math.round(views*(.02+S.edit/1500)),res=result(),rev=Math.round(S.paid?gearMult()*{3:12000,4:70000,5:250000}[S.paid]*res.m*(.5+S.edit/200):views*.2*(S.tier>1?Math.min(res.m,1.2):1)),title=$('ti').value.trim()||'Untitled';
    const base=Math.round(rev*.35*(1+eff('mkt')*.3)*(1+(eff('design')?.2:0)+eff('design')*.15));if(S.paid){S.bank+=Math.round(rev*(1+eff('dist')*.25));S.videos.push({title,views,likes,rev})}else S.videos.push({title,views:0,rev:0,base,born:Date.now(),frac:0,q:S.edit,grade:res.g});const nv=S.videos[S.videos.length-1];if(!S.paid&&Math.random()<chance(nv))goViral(nv);S.edit=0;save();sfx('cash');hud();modal(`<h2>${esc(title)}</h2><p>${S.paid?'RM '+Math.round(rev*(1+eff('dist')*.25)).toLocaleString()+' net producer revenue sent to your bank':'Live on YouTube, starting at RM '+base.toLocaleString()+' per minute'}</p>${res.html}<button id="x">Done</button>`,'res');btn('x',close)})}
  else{const live=S.videos.filter(v=>v.base);modal(`<h2>YouTube Studio</h2><p>Live income: <b>RM ${Math.round(live.reduce((a,v)=>a+rate(v),0)).toLocaleString()}/min</b></p>`+(S.videos.slice(-8).reverse().map(v=>{const m=v.born?(Date.now()-v.born)/6e4:99;return`<p>${viralOn(v)?v.tag:v.base?m<2?'🔥 TRENDING':m<10?'📈 STEADY':'🕰️ EVERGREEN':'🎬 RELEASED'} ${esc(v.title)}<br>${Math.round(v.views).toLocaleString()} views · RM ${Math.round(v.rev).toLocaleString()}</p>`}).join('')||'<p>No videos yet.</p>')+'<button id="x">Close</button>','lib');btn('x',close)}}
 const viralOn=v=>v.until>Date.now();
@@ -371,7 +372,7 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/
  const gear=S&&S.gear;animate(av,dt,clock,speed,grounded?0:vy,grounded,turn,land,gear);extras.forEach((n,i)=>animate(n,dt,clock+i*3,0,0,true,0,0,false));npcs.forEach((n,i)=>animateStaff(n,dt,clock+i*1.7));
  if(gear&&(!held||heldT!=S.tier)){if(held)held.parent.remove(held);held=camModel(S.tier,av.arms[0].h);held.position.set(0,-.12,.05);held.rotation.x=1.6;heldT=S.tier}
  if(gear&&vmT!=S.tier){if(vm)cam.remove(vm);vm=camModel(S.tier,cam);vm.position.set(.42,-.34,-.9);vm.rotation.y=Math.PI;vm.scale.setScalar(.7);vmT=S.tier}
- av.visible=!fp;if(vm)vm.visible=fp&&!!gear;
+ av.visible=!fp;if(vm)vm.visible=fp&&!!gear&&!S.stowed;if(held)held.visible=!(S&&S.stowed);
  if(rec){if(mouse||keys.KeyE)rec.p+=dt/4;$('rec').style.width=Math.min(1,rec.p)*100+'%';
   cam.position.copy(p).addScaledVector(rec.dir,4.5);cam.position.y=p.y+2.2;cam.lookAt(p.x,p.y+1.6,p.z);
   if(rec.p>=1){S.raw=1;S.boost=rec.q.b;stopRec();sfx('shutter');save();hud();toast('Raw footage saved. Take it to your Editing PC.')}}
@@ -384,7 +385,7 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/
  if(S&&S.tier==5&&(passive+=dt)>10){passive=0;const n=Math.round(S.videos.slice(-10).reduce((a,v)=>a+v.rev,0)*.01);if(n){S.bank+=n;save();hud();toast('Film royalties: '+money(n)+' added to your bank.')}}
  near=!ui&&!rec&&!drv&&user?interact():null;toastT-=dt;
  const text=near?'[E] '+near.t:toastT>0?msg:'';$('prompt').textContent=near&&toastT>0?msg+'  |  '+text:text;$('prompt').classList.toggle('h',!text||!!ui||!!rec);
- beam.visible=!!home&&Math.hypot(p.x-home.x,p.z-home.z)>18;if(user){mg.fillStyle='#2f5a3a';mg.fillRect(0,0,180,180);mg.save();mg.translate(-p.x*.69,-p.z*.69);drawMap();for(const[x,z,c,s]of[[-215,-45,'#3ac7b5',16],[205,-14,'#ff8a3d',10],...STOPS.map(b=>[b[1],b[2],'#4da3ff',6])]){mg.fillStyle=c;mg.fillRect(90+x*.69-s/2,90+z*.69-s/2,s,s)}mg.restore()}R.render(scene,cam)}
+ beam.visible=!!home&&Math.hypot(p.x-home.x,p.z-home.z)>18;if(user){mg.fillStyle='#2f5a3a';mg.fillRect(0,0,180,180);mg.save();mg.translate(-p.x*.69,-p.z*.69);drawMap();for(const[x,z,c,s]of[[-50,-12,'#b36bff',10],[-215,-45,'#3ac7b5',16],[205,-14,'#ff8a3d',10],...STOPS.map(b=>[b[1],b[2],'#4da3ff',6])]){mg.fillStyle=c;mg.fillRect(90+x*.69-s/2,90+z*.69-s/2,s,s)}mg.restore()}R.render(scene,cam)}
 /* ===== HIGHLAND, LAKE PARK, BUS STOPS ===== */
 const extras=[],ty=getTerrainHeight;
 const sway=(color,amp)=>{const m=new THREE.MeshLambertMaterial({color:lin(color)});m.onBeforeCompile=s=>{s.uniforms.t=U.t;s.vertexShader='uniform float t;\n'+s.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>\nfloat w=sin(t*1.8+instanceMatrix[3].x*.3+instanceMatrix[3].z*.2);transformed.x+=w*${amp}*max(position.y+.3,0.);`)};return m};
@@ -767,3 +768,22 @@ function ccSettings(tab='audio'){if(!S||rec||(ui&&ui!=='settings'&&ui!=='pause')
   S=users['u_'+user].save={gender:S.gender,cash:0,bank:0,tier:1,level:1,gear:false,raw:0,edit:0,videos:[],staff:{},rebirths:(S.rebirths||0)+1};migrate();save();
   close();pause();$('lo').click()})}
 applySettings();
+/* ===== KEDAI KAMERA & INVENTORY ===== */
+const GEAR={camera:['Cameras',[['phone','Smartphone Rig',0,0],['mirrorless','Mirrorless Creator',3000,.08],['cinema','Cinema Rig',18000,.18],['dualcam','Dual-Cam Cinema Pro',60000,.3]]],
+ light:['Lighting',[['ring','Ring Light',300,.02],['led','Bi-Color LED Panel',2500,.06],['softbox','Softbox Key Kit',9000,.11],['spot','Cine Spot + Haze',28000,.18]]],
+ rig:['Shooting Equipment',[['tripod','Mini Tripod',100,.01],['gimbal','Gimbal Stabilizer',2000,.05],['dolly','Dolly Track',12000,.1],['boom','Boom + Wireless Audio',8000,.09]]]};
+const inv=()=>(S.inventory=Array.isArray(S.inventory)?S.inventory:['phone'],S.loadout=S.loadout||{camera:'phone'},S.inventory);
+function gearMult(){inv();return Object.entries(GEAR).reduce((m,[c,[,l]])=>{const it=l.find(i=>i[0]===S.loadout[c]);return m+(it?it[3]:0)},1)}
+function cameraShop(){inv();modal('<h2>Kedai Kamera</h2>'+Object.entries(GEAR).map(([c,[n,l]])=>`<h3>${n}</h3>`+l.map(([id,nm,p,b])=>`<button id="g_${id}">${nm} · ${S.loadout[c]===id?'✓ dipakai':inv().includes(id)?'Pakai':'RM '+p.toLocaleString()} (+${Math.round(b*100)}%)</button>`).join('')).join('')+'<button id="x">Tutup</button>','kedai');btn('x',close);
+ for(const[c,[,l]]of Object.entries(GEAR))for(const[id,nm,p]of l)btn('g_'+id,()=>{if(!inv().includes(id)){if(S.cash+S.bank<p)return toast('Duit tak cukup.');const k=Math.min(S.bank,p);S.bank-=k;S.cash-=p-k;S.inventory.push(id)}S.loadout[c]=id;save();hud();cameraShop()})}
+function inventory(){if(!S||rec||drv||(ui&&ui!=='inv'))return;inv();
+ modal(`<h2>Inventory</h2><button id="stow">${S.stowed?'Keluarkan kamera':'Simpan kamera / phone'}</button>`+Object.entries(GEAR).map(([c,[n,l]])=>`<h3>${n}</h3>`+(l.filter(i=>S.inventory.includes(i[0])).map(([id,nm])=>`<button id="i_${id}">${S.loadout[c]===id?'✓ ':''}${nm}</button>`).join('')||'<p>Tiada</p>')).join('')+'<button id="x">Tutup</button>','inv');
+ btn('x',close);btn('stow',()=>{S.stowed=!S.stowed;save();inventory()});
+ for(const[c,[,l]]of Object.entries(GEAR))for(const[id]of l)if(S.inventory.includes(id))btn('i_'+id,()=>{S.loadout[c]=S.loadout[c]===id?null:id;save();inventory()})}
+addEventListener('keydown',e=>{if(e.code=='KeyI'&&!e.repeat&&!/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))ui=='inv'?close():inventory()});
+const hud2=hud;hud=()=>{hud2();if(S)$('hud').insertAdjacentHTML('beforeend','<button onclick="inventory()">🎒 Inventory (I)</button>')};
+/* bangunan kedai dan hiasan downtown */
+box(12,8,10,0x2b2140,-50,4,-12);box(12.4,.4,10.4,0x44495a,-50,8.2,-12);box(9,3,.2,0x9fd8f0,-50,1.6,-6.9);box(12.6,.25,2,0xd9362f,-50,3.6,-6);
+label('📷 KEDAI KAMERA',-50,6,-6.6,scene,10);for(let x=-54;x<=-46;x+=4)box(2,1,.1,0xfffbe8,x,4.8,-6.95);walls.push(rect(-50,-12,12,10,8));
+cyl(1.4,1.4,.12,new THREE.MeshBasicMaterial({color:0xb36bff}),-50,.2,-5);
+[[-70,-14],[-55,12],[-80,14],[70,-14],[55,12],[82,14]].forEach(([x,z],i)=>{const f=z<0?5.6:-5.6;box(9,.2,1.6,[0xd9362f,0x1f8fd6,0xf2b63d][i%3],x,3,z+f);for(let k=-3;k<=3;k+=3)box(1.8,1.6,.12,0xfffbe8,x+k,1.5,z+f*.93);label(['KOPITIAM','PASARAYA','HOTEL','BANK','BUTIK','ARKED'][i],x,4.4,z+f*1.1,scene,5)});
