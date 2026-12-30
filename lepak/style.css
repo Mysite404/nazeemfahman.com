@@ -61,3 +61,25 @@ em{position:absolute;top:-4px;right:-4px;background:var(--red);border-radius:99p
   #audioOpt{display:none}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+#preview{position:relative;aspect-ratio:16/9;border-radius:20px;overflow:hidden;background:#0b0d14;border:1px solid var(--line);display:grid;place-items:center}
+#preview video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
+#preview div{position:absolute;bottom:8px;display:flex;gap:8px}
+#preview button{width:42px;height:42px;padding:0;display:grid;place-items:center;background:#0009}
+#preview button.on{background:var(--red)}
+#joinForm label{display:grid;gap:4px;font-size:12px}
+select{width:100%;min-width:0;font:inherit;color:inherit;padding:10px 14px;border-radius:20px;border:1px solid var(--line);background:var(--glass);text-overflow:ellipsis}
+option{background:#171925}
+#live{font-size:12px;padding:3px 10px;border-radius:99px;background:var(--red);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;animation:pulse 1.6s infinite}
+@keyframes pulse{50%{opacity:.6}}
+header{align-items:center}
+#call{transition:padding .3s}
+body.cinema{background:#000}
+body.cinema #grid.spotlight{grid-template-columns:minmax(0,1fr) 150px;grid-auto-rows:90px;animation:dim .4s}
+body.cinema .tile.main{background:#000;border-color:transparent}
+@keyframes dim{from{opacity:.3}}
+@media(min-width:900px){body.cinema #call:has(#chat.open){padding-right:384px}}
+@media(max-width:700px){
+  body.cinema #grid.spotlight{grid-template-columns:none;grid-template-rows:minmax(0,1fr) 80px;grid-auto-columns:110px}
+  #clock{display:none}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}

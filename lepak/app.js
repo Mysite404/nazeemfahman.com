@@ -34,8 +34,8 @@ const ICE = {
     }] : [])
   ]
 };
-const log = (...args) => console.log('[meet]', ...args);
-if (!TURN_READY) console.warn('[meet] TURN is not configured: calls across networks may fail');
+const log = (...args) => console.log('[lepak]', ...args);
+if (!TURN_READY) console.warn('[lepak] TURN is not configured: calls across networks may fail');
 const LEVELS = [{ h: 1080, br: 2500000 }, { h: 720, br: 1200000 }, { h: 480, br: 500000 }];
 
 const $ = id => document.getElementById(id);
@@ -43,7 +43,7 @@ const clean = s => s.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6);
 let room = clean(new URLSearchParams(location.search).get('room') || '');
 let db, ref, me, myName, joinedAt, micTrack, camTrack, screenTrack, screenAudio, audioCtx;
 let mic = true, cam = true, deaf = false, micBeforeDeaf = true, pinned = null, unread = 0;
-let people = {};
+let people = {}, watch = false;
 const peers = {}, meters = {};
 
 const icon = (el, name) => { el.querySelector('svg,i')?.remove(); el.insertAdjacentHTML('afterbegin', `<i data-lucide="${name}"></i>`); lucide.createIcons(); };
@@ -68,13 +68,78 @@ const getTrack = async (kind) => {
   const constraints = kind === 'audio'
     ? { audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } }
     : { video: { width: { ideal: 1920 }, height: { ideal: 1080 }, frameRate: { ideal: 30 }, facingMode: 'user' } };
-  try { return (await navigator.mediaDevices.getUserMedia(constraints)).getTracks()[0]; }
+  const get = async c => (await navigator.mediaDevices.getUserMedia(c)).getTracks()[0];
+  const id = load(kind === 'audio' ? 'lepak_mic' : 'lepak_cam');
+  if (id) {
+    const exact = { [kind]: { ...constraints[kind], deviceId: { exact: id } } };
+    if (kind === 'video') delete exact.video.facingMode;
+    try { return await get(exact); } catch (err) { console.warn('[lepak] saved device unavailable', err.name); }
+  }
+  try { return await get(constraints); }
   catch { return null; }
 };
+
+/* ---------- Lobby: cached name, devices, preview ---------- */
+function load(key) { try { return localStorage.getItem(key); } catch { return null; } }
+function save(key, value) { try { localStorage.setItem(key, value); } catch {} }
+$('name').value = load('lepak_name') || '';
+$('name').oninput = () => save('lepak_name', $('name').value.trim());
+
+let lobbyQueue = Promise.resolve(); // one device change at a time
+const inLobby = fn => lobbyQueue = lobbyQueue.then(fn).catch(console.warn);
+
+function renderLobby() {
+  $('previewVideo').srcObject = camTrack ? new MediaStream([camTrack]) : null;
+  $('previewOff').hidden = !!camTrack;
+  for (const [id, on, name] of [['preMic', mic && micTrack, 'mic'], ['preCam', camTrack, 'video']]) {
+    icon($(id), on ? name : name + '-off');
+    $(id).classList.toggle('on', !on);
+  }
+}
+async function listDevices() {
+  const devices = await navigator.mediaDevices.enumerateDevices();
+  for (const [select, kind, track, key] of [['micSelect', 'audioinput', micTrack, 'lepak_mic'], ['camSelect', 'videoinput', camTrack, 'lepak_cam']]) {
+    const found = devices.filter(d => d.kind === kind && d.deviceId);
+    $(select).replaceChildren(...found.map((d, i) => new Option(d.label || `${select === 'micSelect' ? 'Microphone' : 'Camera'} ${i + 1}`, d.deviceId)));
+    if (!found.length) $(select).add(new Option('Default (allow access to choose)', ''));
+    const current = track?.getSettings().deviceId || load(key);
+    if (found.some(d => d.deviceId === current)) $(select).value = current;
+  }
+}
+inLobby(async () => {
+  [micTrack, camTrack] = await Promise.all([getTrack('audio'), getTrack('video')]);
+  mic = !!micTrack; cam = !!camTrack;
+  if (!mic || !cam) $('error').textContent = 'Camera or mic unavailable. Check browser permissions; you can still join.';
+  renderLobby();
+  await listDevices();
+});
+$('preMic').onclick = () => inLobby(async () => {
+  if (!micTrack) { micTrack = await getTrack('audio'); mic = !!micTrack; await listDevices(); }
+  else mic = !mic;
+  if (micTrack) micTrack.enabled = mic;
+  renderLobby();
+});
+$('preCam').onclick = () => inLobby(async () => {
+  if (camTrack) { camTrack.stop(); camTrack = null; } else camTrack = await getTrack('video');
+  cam = !!camTrack;
+  renderLobby(); await listDevices();
+});
+$('micSelect').onchange = () => inLobby(async () => {
+  save('lepak_mic', $('micSelect').value);
+  micTrack?.stop(); micTrack = await getTrack('audio');
+  mic = mic && !!micTrack; if (micTrack) micTrack.enabled = mic;
+  renderLobby();
+});
+$('camSelect').onchange = () => inLobby(async () => {
+  save('lepak_cam', $('camSelect').value);
+  if (camTrack) { camTrack.stop(); camTrack = await getTrack('video'); cam = !!camTrack; }
+  renderLobby();
+});
 
 async function join(created) {
   myName = $('name').value.trim();
   if (!myName) return;
+  save('lepak_name', myName);
   $('primary').disabled = true;
   try {
     audioCtx = new (window.AudioContext || window.webkitAudioContext)();
@@ -90,12 +155,11 @@ async function join(created) {
     if (existing.numChildren() >= 8) throw new Error('This room is full (8 people).');
     if (!existing.exists()) await Promise.all([ref.child('messages').remove(), ref.child('signals').remove()]);
 
-    micTrack = await getTrack('audio');
-    camTrack = await getTrack('video');
-    mic = !!micTrack; cam = !!camTrack;
+    await lobbyQueue;
     me = ref.child('participants').push().key;
 
     $('landing').hidden = true; $('call').hidden = false;
+    $('previewVideo').srcObject = null;
     $('roomLabel').textContent = room;
     if (!micTrack || !camTrack) $('status').textContent = 'Check mic and camera permissions';
     addTile(me);
@@ -112,7 +176,7 @@ async function join(created) {
 }
 
 /* ---------- Presence, signaling, chat ---------- */
-const state = () => ({ name: myName, mic, cam, deaf, screen: !!screenTrack, joinedAt: joinedAt || firebase.database.ServerValue.TIMESTAMP });
+const state = () => ({ name: myName, mic, cam, deaf, screen: !!screenTrack, watchParty: watch, joinedAt: joinedAt || firebase.database.ServerValue.TIMESTAMP });
 
 async function announce() {
   const mine = ref.child('participants/' + me);
@@ -171,7 +235,7 @@ function listen() {
 const send = (to, cid, data) => {
   log('send', data.sdp?.type || 'candidate', '->', to);
   return ref.child('signals/' + to).push({ from: me, cid, ...data })
-    .catch(err => console.error('[meet] signal write failed', err));
+    .catch(err => console.error('[lepak] signal write failed', err));
 };
 const early = {}; // candidates that arrive before their peer connection exists
 
@@ -185,7 +249,7 @@ function createPeer(id, offerer, cid) {
     log('local candidate type:', e.candidate.type, e.candidate.protocol); // "relay" means TURN works
     send(id, cid, { candidate: e.candidate.toJSON() });
   };
-  pc.onicecandidateerror = e => console.warn('[meet] ICE server error', e.url, e.errorCode, e.errorText);
+  pc.onicecandidateerror = e => console.warn('[lepak] ICE server error', e.url, e.errorCode, e.errorText);
   pc.oniceconnectionstatechange = () => log('iceConnectionState', id, pc.iceConnectionState);
   pc.onsignalingstatechange = () => log('signalingState', id, pc.signalingState);
   pc.ontrack = e => {
@@ -194,7 +258,7 @@ function createPeer(id, offerer, cid) {
     log('ontrack', id, e.track.kind, 'slot', i);
     if (i === 1) {
       const video = addTile(id).video;
-      const play = () => video.play().catch(err => console.warn('[meet] video play:', err.name));
+      const play = () => video.play().catch(err => console.warn('[lepak] video play:', err.name));
       video.srcObject = stream;
       e.track.onunmute = play; // fires when a camera or screen starts later
       play();
@@ -256,7 +320,7 @@ async function onSignal({ from, cid, sdp, candidate }) {
 }
 
 // One bad candidate must not stop the rest of the handshake.
-const addCandidate = (pc, c) => pc.addIceCandidate(c).catch(err => console.warn('[meet] addIceCandidate:', err.message));
+const addCandidate = (pc, c) => pc.addIceCandidate(c).catch(err => console.warn('[lepak] addIceCandidate:', err.message));
 
 function closePeer(id) {
   const peer = peers[id];
@@ -299,7 +363,11 @@ function syncUI() {
   }
   const ids = [...$('grid').children].map(t => t.id.slice(2));
   const sharer = ids.find(id => id === me ? screenTrack : people[id]?.screen);
-  const main = pinned || sharer;
+  const host = ids.find(id => id === me ? watch : people[id]?.watchParty);
+  const main = host || pinned || sharer;
+  document.body.classList.toggle('cinema', !!host);
+  $('live').hidden = !host;
+  if (host) $('live').textContent = `LIVE WATCH PARTY · ${host === me ? myName : people[host].name}`;
   ids.forEach(id => $('t-' + id).classList.toggle('main', id === main));
   $('grid').classList.toggle('spotlight', !!main);
   $('grid').style.setProperty('--cols', Math.ceil(Math.sqrt(ids.length)));
@@ -309,11 +377,13 @@ function syncUI() {
   icon($('mic'), mic ? 'mic' : 'mic-off');
   icon($('cam'), cam ? 'video' : 'video-off');
   icon($('deaf'), deaf ? 'headphone-off' : 'headphones');
-  icon($('share'), screenTrack ? 'monitor-off' : 'monitor-up');
+  icon($('share'), screenTrack && !watch ? 'monitor-off' : 'monitor-up');
+  icon($('watch'), watch ? 'square' : 'clapperboard');
+  $('watch').classList.toggle('on', watch);
   $('mic').classList.toggle('on', !mic);
   $('cam').classList.toggle('on', !cam);
   $('deaf').classList.toggle('on', deaf);
-  $('share').classList.toggle('on', !!screenTrack);
+  $('share').classList.toggle('on', !!screenTrack && !watch);
   $('badge').textContent = unread; $('badge').hidden = !unread;
 }
 
@@ -362,22 +432,31 @@ $('cam').onclick = async () => {
   $('cam').disabled = false;
 };
 
-if (!navigator.mediaDevices?.getDisplayMedia) $('share').hidden = $('audioOpt').hidden = true;
-$('share').onclick = async () => {
-  if (screenTrack) return stopShare();
+if (!navigator.mediaDevices?.getDisplayMedia) $('share').hidden = $('watch').hidden = $('audioOpt').hidden = true;
+async function capture(movie) {
+  if (screenTrack && watch === movie) return stopShare();
   try {
-    const stream = await navigator.mediaDevices.getDisplayMedia({ video: { frameRate: { ideal: 30 } }, audio: $('shareAudio').checked });
+    const stream = await navigator.mediaDevices.getDisplayMedia(movie
+      ? { video: { frameRate: { ideal: 30, max: 60 }, width: { ideal: 1920 }, height: { ideal: 1080 } }, audio: true }
+      : { video: { frameRate: { ideal: 30 } }, audio: $('shareAudio').checked });
+    screenTrack?.stop(); screenAudio?.stop(); // switching between share and movie
+    watch = movie;
     screenTrack = stream.getVideoTracks()[0];
     screenAudio = stream.getAudioTracks()[0] || null;
-    screenTrack.contentHint = 'detail'; // keeps text sharp; use 'motion' for games/video
+    screenTrack.contentHint = movie ? 'motion' : 'detail';
+    $('status').textContent = movie && !screenAudio ? 'No movie sound: share a tab and turn on tab audio' : '';
     screenTrack.onended = stopShare;
     await replace(1, screenTrack); await replace(2, screenAudio);
     setLocalVideo(); publish();
   } catch (err) { if (err.name !== 'NotAllowedError') $('status').textContent = 'Screen share failed'; }
-};
+}
+$('share').onclick = () => capture(false);
+$('watch').onclick = () => capture(true);
 async function stopShare() {
   screenTrack?.stop(); screenAudio?.stop();
   screenTrack = screenAudio = null;
+  watch = false;
+  $('status').textContent = '';
   await replace(1, camTrack); await replace(2, null);
   setLocalVideo(); publish();
 }
@@ -452,7 +531,7 @@ $('copy').onclick = async () => {
   try { await navigator.clipboard.writeText(roomUrl()); $('copy').textContent = 'Copied!'; }
   catch { $('link').select(); $('copy').textContent = 'Press Ctrl+C to copy'; }
 };
-$('nativeShare').onclick = () => navigator.share({ title: 'Join my call', url: roomUrl() }).catch(() => {});
+$('nativeShare').onclick = () => navigator.share({ title: 'Join me on Lepak', url: roomUrl() }).catch(() => {});
 
 $('leave').onclick = async () => {
   ref.off();

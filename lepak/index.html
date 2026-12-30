@@ -3,14 +3,19 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Meet</title>
+<title>Lepak</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap">
 <link rel="stylesheet" href="./style.css">
 </head>
 <body>
 <main id="landing">
   <form id="joinForm" class="glass card">
-    <h1>Meet</h1>
+    <h1>Lepak</h1>
+    <div id="preview"><video id="previewVideo" autoplay playsinline muted></video><span id="previewOff">Camera off</span>
+      <div><button type="button" id="preMic" title="Microphone"><i data-lucide="mic"></i></button><button type="button" id="preCam" title="Camera"><i data-lucide="video"></i></button></div>
+    </div>
+    <label>Microphone<select id="micSelect"></select></label>
+    <label>Camera<select id="camSelect"></select></label>
     <input id="name" placeholder="Display name" maxlength="30" required autocomplete="nickname">
     <button id="primary" class="primary">Create room</button>
     <div id="codeRow" class="row">
@@ -22,7 +27,7 @@
 </main>
 
 <section id="call" hidden>
-  <header><span id="clock"></span><b id="roomLabel"></b><span id="status"></span></header>
+  <header><span id="clock"></span><b id="roomLabel"></b><span id="live" hidden></span><span id="status"></span></header>
   <div id="grid"></div>
 
   <nav class="glass dock">
@@ -30,6 +35,7 @@
     <button id="deaf" title="Deafen"><i data-lucide="headphones"></i></button>
     <button id="cam" title="Camera"><i data-lucide="video"></i></button>
     <button id="share" title="Share screen"><i data-lucide="monitor-up"></i></button>
+    <button id="watch" title="Watch Movies"><i data-lucide="clapperboard"></i></button>
     <label id="audioOpt" title="Include system or tab audio"><input type="checkbox" id="shareAudio" checked>Audio</label>
     <button id="chatBtn" title="Chat"><i data-lucide="message-square"></i><em id="badge" hidden></em></button>
     <button id="invite" title="Invite"><i data-lucide="link"></i></button>
